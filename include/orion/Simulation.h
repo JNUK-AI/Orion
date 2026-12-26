@@ -57,6 +57,17 @@ enum class MouseMode {
 /// @details Populate before opening a project. Saved keys must remain stable between sessions.
 class Registry {
 public:
+    /// @brief Declare one installed capability.
+    /// @details Only linked application code supplies keys. Reject duplicate or malformed keys.
+    /// @param key Versioned module or schema identifier.
+    void provide(std::string key);
+
+    /// @brief Check a required capability without loading code.
+    /// @details Match the entire identifier including its version.
+    /// @param key Required module or schema identifier.
+    /// @return True for an installed capability.
+    bool supports(const std::string& key) const;
+
     /// @brief Install the built-in geometry.
     /// @details New registries contain a plane, cube, cylinder and sphere. Project registration supplies
     /// behaviours.
@@ -150,6 +161,7 @@ public:
 
 private:
     std::optional<PhysicalProfile> m_selection; ///< Validated settings for future sessions.
+    std::set<std::string> m_capabilities { "schema:orion.world/1" }; ///< Installed contracts.
     std::vector<std::pair<std::string, System>> m_systems; ///< Ordered system prototypes.
     std::map<std::string, Mesh> m_meshes; ///< Shared immutable mesh library.
     std::map<std::string, std::shared_ptr<const DetailMaps>> m_details; ///< Optional tiles by mesh key.

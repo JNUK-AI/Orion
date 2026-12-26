@@ -207,3 +207,10 @@ The transition model assumes fair resolution of a pending candidate.
 
 Floating point rounding, data provenance and accuracy outside the declared fixtures remain empirical.
 No solver can infer a stability limit for another equation from these fixtures.
+
+## Authoring and package capabilities
+
+`R531` models omission with an existing valid angle. `R533` checks exact endpoint values in degrees.
+`R532` assumes two independent membership decisions and checks the admission predicate.
+The runtime tests cover parsing, rounding, negotiation, undo, file protection and host launch.
+Trust the linked application to register its installed capabilities accurately. This check does not authenticate a module or prevent concurrent file replacement.

@@ -1,0 +1,18 @@
+{
+  "schema": "claim/1",
+  "id": "history-cap",
+  "requirement": "R02",
+  "owner": "Orion",
+  "guarantee": "A commit at capacity evicts one entry.",
+  "scope": "One invocation of the production eviction predicate",
+  "method": "ESBMC bounded model check",
+  "bounds": "Unsigned depth 0 through 64 before one insertion",
+  "assumptions": [],
+  "dependencies": [
+    "src/orion/History.h",
+    "verification/toolchain.lock"
+  ],
+  "revision": "1aee6a81e17e04dfe8762a3862e19a4a1ecb0d3e",
+  "result": "passed",
+  "evidence": "verification/bmc/History.cpp#assert(size == (depth == 64u ? 64u : depth + 1u))"
+}

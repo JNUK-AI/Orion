@@ -2,9 +2,8 @@
 string(RANDOM LENGTH 12 suffix)
 set(project "${CMAKE_CURRENT_BINARY_DIR}/mcp-${suffix}.world")
 set(input "${project}.requests")
-file(WRITE "${input}" [=[
-{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"integration","version":"1"}}}
-{"jsonrpc":"2.0","method":"notifications/initialized"}
+file(READ "${CMAKE_CURRENT_LIST_DIR}/handshake.jsonl" handshake)
+file(WRITE "${input}" "${handshake}" [=[
 {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"orion_capture","arguments":{}}}
 {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"orion_edit","arguments":{"edits":[{"op":"create","name":"From MCP","mesh":"Cube","color":[1,0,0]}]}}}
 {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"orion_capture","arguments":{}}}

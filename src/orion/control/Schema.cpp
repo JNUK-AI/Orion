@@ -1,6 +1,7 @@
 #include "Tools.h"
 #include <cmath>
 #include <cstddef>
+#include <orion/World.h>
 #include <stdexcept>
 
 namespace orion::control {
@@ -57,6 +58,18 @@ Json nullable(Json field)
     return field;
 }
 
+/// @brief Advertise the authored cone in degrees.
+/// @details The two alternatives describe a cone or the omnidirectional default.
+/// @return Optional numeric field with the shared domain and inspection identifier.
+Json coneSchema()
+{
+    Json cone { { "minimum", LightCone::minimum }, { "exclusiveMaximum", LightCone::limit } };
+    Json omni { { "const", LightCone::omni } };
+    return { { "type", "number" }, { "default", LightCone::omni },
+        { "description", "Degrees about local negative Z. Writable in drafts and read-only in preview." },
+        { "x-orion-field", LightCone::schema }, { "oneOf", Json::array({ cone, omni }) } };
+}
+
 /// @brief Describe a discoverable MCP operation.
 /// @details Adds the input schema and annotations limiting the tool to the local project.
 /// @param name Protocol method name.
@@ -79,13 +92,16 @@ Json tool(const char* name, const char* description, Json params, bool readOnly 
 /// @return JSON schema object describing one edit entry.
 static Json makeEditSchema(const Json& key, const Json& boolean, const Json& number, const Json& unit)
 {
+    constexpr double maximumIntensity = 1e6;
+
     Json id        = range(1.0, 4294967294.0, "integer");
     Json reference = range(0.0, 4294967294.0, "integer");
     Json vec       = array(number, 3, 3);
     Json rgb       = array(unit, 3, 3);
     Json lens      = object({ { "verticalFov", range(5.0, 150.0) } });
-    Json lamp      = object({ { "color", rgb }, { "intensity", range(0.0, 1e6) } });
-    Json script    = object(
+    Json lamp
+        = object({ { "color", rgb }, { "intensity", range(0.0, maximumIntensity) }, { LightCone::key, coneSchema() } });
+    Json script = object(
         { { "key", key }, { "parameters", { { "type", "object" }, { "additionalProperties", number } } } }, { "key" });
     return object({ { "op", choice({ "create", "update", "delete", "duplicate" }) }, { "id", id }, { "name", key },
                       { "parent", reference }, { "enabled", boolean }, { "position", vec }, { "rotation", vec },
@@ -101,6 +117,8 @@ static Json makeEditSchema(const Json& key, const Json& boolean, const Json& num
 /// @return Array of supported tool descriptors.
 Json makeDefinitions()
 {
+    constexpr double pageSize = 32;
+
     const Json key { { "type", "string" }, { "minLength", 1 }, { "maxLength", 128 } };
     const Json boolean { { "type", "boolean" } };
     Json number    = range(-1e7, 1e7);
@@ -111,8 +129,11 @@ Json makeDefinitions()
     Json edit      = makeEditSchema(key, boolean, number, unit);
     return Json::array({ tool("orion_inspect",
                              "Read the live world, selection, view, revision, registered mesh keys and behaviour "
-                             "defaults. Returns up to 32 entities after the given ID. Inspect before editing.",
-                             object({ { "after", reference }, { "limit", range(1.0, 32.0, "integer") } }), true),
+                             "defaults. Returns up to 32 entities after the given ID. Inspect before editing. Request "
+                             "lightSchema for cone angles.",
+                             object({ { "lightSchema", choice({ LightCone::schema }) }, { "after", reference },
+                                 { "limit", range(1.0, pageSize, "integer") } }),
+                             true),
         tool("orion_edit",
             "Stage one undoable batch. Create needs name. Other ops need id. Delete/duplicate affect entire subtrees "
             "and take only op and id. Parent 0 unparents. XYZ local metres, Euler rotation and vertical FOV in "
@@ -224,6 +245,23 @@ void checkArray(const Json& schema, const Json& value, const std::string& path)
     for (size_t i = 0; i < value.size(); ++i)
         check(schema.at("items"), value[i], path + "[" + std::to_string(i) + "]");
 }
+
+/// @brief Apply the declared numeric field constraints.
+/// @details Use the cone descriptor for the negotiated light field.
+/// @param schema Discovered numeric schema.
+/// @param number Candidate in the field unit.
+/// @param path Location in the request for rejection diagnostics.
+void checkNumber(const Json& schema, double number, const std::string& path)
+{
+    if (schema.value("x-orion-field", std::string()) == LightCone::schema) {
+        require(path, LightCone::accepts(number), "outside the light cone domain");
+        return;
+    }
+    require(path,
+        std::isfinite(number) && (number >= schema.at("minimum").get<double>())
+            && (number <= schema.at("maximum").get<double>()),
+        "outside the allowed range");
+}
 }
 
 void check(const Json& schema, const Json& value, const std::string& path)
@@ -242,11 +280,7 @@ void check(const Json& schema, const Json& value, const std::string& path)
         require(path, value.is_boolean(), "must be boolean");
     else {
         require(path, kind == "integer" ? value.is_number_integer() : value.is_number(), "must be a " + kind);
-        auto number = value.get<double>();
-        require(path,
-            std::isfinite(number) && (number >= schema.at("minimum").get<double>())
-                && (number <= schema.at("maximum").get<double>()),
-            "outside the allowed range");
+        checkNumber(schema, value.get<double>(), path);
     }
 }
 }

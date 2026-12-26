@@ -1,10 +1,18 @@
 #include "Publication.h"
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <fstream>
 #include <orion/Project.h>
+#include <orion/Simulation.h>
+#include <orion/World.h>
+#include <set>
 #include <stdexcept>
+#include <string_view>
 #include <unistd.h>
+#include <utility>
+#include <vector>
+#include <yaml-cpp/node/parse.h>
 #include <yaml-cpp/yaml.h>
 
 namespace orion {
@@ -60,8 +68,7 @@ static void validateEntityOptics(const Entity& e)
 {
     if (e.light)
         require(inRange(e.light->color, 0, 1) && (e.light->intensity >= 0) && (e.light->intensity <= 1e6f)
-                && ((orion::exactEqual(e.light->halfAngle, 180))
-                    || ((e.light->halfAngle >= 1) && (e.light->halfAngle < 90))),
+                && LightCone::accepts(e.light->halfAngle),
             "Invalid light on " + e.name);
     if (e.camera)
         require((e.camera->verticalFov >= 5) && (e.camera->verticalFov <= 150), "Invalid camera on " + e.name);
@@ -136,8 +143,9 @@ Node encode(const Entity& e, const fs::path& directory)
     if (e.light) {
         node["light"]["color"]     = vectorNode(e.light->color);
         node["light"]["intensity"] = e.light->intensity;
-        if (!orion::exactEqual(e.light->halfAngle, 180))
-            node["light"]["halfAngle"] = e.light->halfAngle;
+        if (!orion::exactEqual(e.light->halfAngle, LightCone::omni)) {
+            node["light"].force_insert(LightCone::key, e.light->halfAngle);
+        }
     }
     for (const Script& script : e.scripts) {
         Node attachment;
@@ -197,9 +205,13 @@ Entity decode(const Node& node, const fs::path& directory, const Registry& regis
     if (lens)
         e.camera = Lens { lens.as<float>() };
     Node lamp = node["light"];
-    if (lamp)
-        e.light = Light { readVector(lamp["color"]), lamp["intensity"].as<float>(),
-            lamp["halfAngle"] ? lamp["halfAngle"].as<float>() : 180.f };
+    if (lamp) {
+        const double angle = lamp[LightCone::key] ? lamp[LightCone::key].as<double>() : LightCone::omni;
+        require(LightCone::accepts(angle), "Invalid light on " + e.name);
+        e.light = Light { .color = readVector(lamp["color"]),
+            .intensity           = lamp["intensity"].as<float>(),
+            .halfAngle           = static_cast<float>(angle) };
+    }
     Node scripts = node["scripts"];
     if (scripts) {
         require(scripts.IsSequence(), "Expected a list of behaviours");
@@ -239,10 +251,79 @@ void publishFile(const fs::path& path, const std::string& data)
     }
 }
 
+void Registry::provide(std::string key)
+{
+    constexpr size_t prefixSize = std::string_view("module:").size();
+    const size_t separator      = key.find('/');
+    const bool kind             = key.starts_with("module:") || key.starts_with("schema:");
+    require(kind && (separator > prefixSize) && (separator < key.size() - 1), "Invalid capability name");
+    require(key.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789.-_", prefixSize) == separator,
+        "Invalid capability key");
+    require((key.at(separator + 1) != '0') && (key.find_first_not_of("0123456789", separator + 1) == std::string::npos),
+        "Invalid capability version");
+    require(m_capabilities.insert(std::move(key)).second, "Duplicate installed capability");
+}
+
+bool Registry::supports(const std::string& key) const
+{
+    return m_capabilities.contains(key);
+}
+
+World World::admit(const Registry& registry, std::vector<std::string> keys)
+{
+    World result;
+    std::set<std::string> seen;
+    for (const std::string& key : keys) {
+        require(seen.insert(key).second, "Duplicate capability " + key);
+        require(registry.supports(key), "Read-only project. Missing installed capability " + key);
+    }
+    result.m_requirements = std::move(keys);
+    return result;
+}
+
+const std::vector<std::string>& World::requirements() const
+{
+    return m_requirements;
+}
+
+namespace {
+/// @brief Read the project header before any asset access.
+/// @details Reject ambiguous capability declarations. Older projects need no explicit keys.
+/// @param root Parsed project document.
+/// @return Ordered unique capability names.
+std::vector<std::string> requiredKeys(const Node& root)
+{
+    require(root.IsMap(), "Expected a project header");
+    std::set<std::string> fields;
+    for (const Node::iterator::value_type& field : root) {
+        require(field.first.IsScalar() && fields.insert(field.first.Scalar()).second, "Ambiguous project header");
+    }
+    require(root["version"].as<int>() == 1, "Unsupported project version");
+    const Node keys = root["requires"];
+    if (!keys) {
+        return { };
+    }
+    require(keys.IsSequence(), "Expected a capability list");
+    std::vector<std::string> result;
+    for (const Node& entry : keys) {
+        require(entry.IsScalar(), "Expected a capability key");
+        result.push_back(entry.Scalar());
+    }
+    return result;
+}
+}
+
 void saveProject(const std::filesystem::path& path, const World& world)
 {
+    if (fs::exists(path)) {
+        const std::vector<std::string> keys = requiredKeys(YAML::LoadFile(path.string()));
+        require(keys.empty() || (keys == world.requirements()), "Read-only project. Different required capabilities");
+    }
     Node root;
-    root["version"]    = 1;
+    root["version"] = 1;
+    if (!world.requirements().empty()) {
+        root.force_insert("requires", world.requirements());
+    }
     root["entities"]   = Node(YAML::NodeType::Sequence);
     fs::path directory = fs::absolute(path).parent_path();
     for (auto& [id, entity] : world.entities()) {
@@ -257,10 +338,9 @@ void saveProject(const std::filesystem::path& path, const World& world)
 World loadProject(const std::filesystem::path& path, const Registry& registry)
 {
     const Node root = YAML::LoadFile(path.string());
-    require(root["version"].as<int>() == 1, "Unsupported project version");
-    Node entities = root["entities"];
+    World result    = World::admit(registry, requiredKeys(root));
+    Node entities   = root["entities"];
     require(entities.IsSequence(), "Expected an entity list");
-    World result;
     AssetCache assets;
     fs::path directory = fs::absolute(path).parent_path();
     for (Node::iterator::value_type node : entities) {

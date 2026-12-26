@@ -1,0 +1,20 @@
+version: 1
+entities:
+  - id: 1
+    name: A
+    parent: 0
+    enabled: true
+    position: [0, 0, 0]
+    rotation: [0, 0, 0]
+    scale: [1, 1, 1]
+    futureField: unrecognised
+    light: {color: [1, 1, 1], intensity: 4, halfAngle: 30}
+    scripts: [{key: Drive, parameters: {speed: 19}}]
+  - id: 2
+    name: B
+    parent: 1
+    enabled: true
+    position: [1, 0, 0]
+    rotation: [0, 0, 0]
+    scale: [1, 1, 1]
+    surface: {obj: part.obj, color: [1, 1, 1], metallic: 0, roughness: 0.83}

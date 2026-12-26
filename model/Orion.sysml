@@ -13158,4 +13158,88 @@ package OrionDesign {
             runtimeTest = "tests/CorePhysics002Tests.cpp";
         }
     }
+
+    requirement <R531> lightAuthoring {
+        subject system : Orion;
+        doc /* Orion shall use one light half angle descriptor for files, controls and the editor. Accept degrees from 1 inclusive to 90 exclusive or exactly 180. Preserve omitted angles through edits and undo. Expose the angle only on request. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Authoring and package capabilities";
+            clause = "R531";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy lightAuthoring by editor;
+    verification def LightAuthoring {
+        subject sut : Orion;
+        doc /* An omitted angle retains its previous valid value after an edit. */
+        objective { verify lightAuthoring; }
+        @VerificationTrace {
+            requirementId = "R531";
+            subsystem = "lightAuthoring";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "An omitted angle retains its previous valid value after an edit.";
+            smtProof = "verification/smt/R531.py";
+            component = "include/orion/World.h, src/orion/World.cpp, src/orion/control/Schema.cpp, src/orion/control/Tools.cpp, editor/Inspector.cpp";
+            runtimeTest = "tests/ControlTests.cpp";
+        }
+    }
+
+    requirement <R532> packageAdmission {
+        subject system : Orion;
+        doc /* Orion shall resolve all declared capabilities against the installed registry before decoding entities. Reject missing requirements without changing the draft or destination. Retain declarations on save. Data cannot install code. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Authoring and package capabilities";
+            clause = "R532";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy packageAdmission by editor;
+    verification def PackageAdmission {
+        subject sut : Orion;
+        doc /* A missing required capability prevents admission even if another capability matches. */
+        objective { verify packageAdmission; }
+        @VerificationTrace {
+            requirementId = "R532";
+            subsystem = "packageAdmission";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A missing required capability prevents admission even if another capability matches.";
+            smtProof = "verification/smt/R532.py";
+            component = "src/orion/Project.cpp, include/orion/Simulation.h, include/orion/World.h";
+            runtimeTest = "tests/DataTests.cpp";
+        }
+    }
+
+    requirement <R533> lightPlayback {
+        subject system : Orion;
+        doc /* The player shall load a saved 30 degree light and reject 90 degrees with the same rule as the editor. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Authoring and package capabilities";
+            clause = "R533";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy lightPlayback by player;
+    verification def LightPlayback {
+        subject sut : Orion;
+        doc /* The open upper endpoint rejects a right angle and permits an omnidirectional light. */
+        objective { verify lightPlayback; }
+        @VerificationTrace {
+            requirementId = "R533";
+            subsystem = "lightPlayback";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "The open upper endpoint rejects a right angle and permits an omnidirectional light.";
+            smtProof = "verification/smt/R533.py";
+            component = "src/orion/Project.cpp, player/Main.cpp";
+            runtimeTest = "tests/HostTests.cpp";
+        }
+    }
 }

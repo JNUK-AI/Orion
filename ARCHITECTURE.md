@@ -1512,3 +1512,11 @@ The verification harness uses the core library. The editor owns evidence checks 
 **`R520`** Orion shall detect non-finite physical values before committing candidate state. See [`solverLimitsFiniteState`](src/orion/SolverLimits.cpp).
 
 **`R521`** Orion shall enforce declared numerical stability limits during physical integration. See [`solverLimitsStability`](src/orion/SolverLimits.cpp).
+
+## Authoring and package capabilities
+
+**`R531`** Orion shall use one light half angle descriptor for files, controls and the editor. Accept degrees from 1 inclusive to 90 exclusive or exactly 180. Preserve omitted angles through edits and undo. Expose the angle only on request. See [LightAuthoring](tests/ControlTests.cpp).
+
+**`R532`** Orion shall resolve all declared capabilities against the installed registry before decoding entities. Reject missing requirements without changing the draft or destination. Retain declarations on save. Data cannot install code. See [PackageAdmission](tests/DataTests.cpp).
+
+**`R533`** The player shall load a saved 30 degree light and reject 90 degrees with the same rule as the editor. See [LightPlayback](tests/HostTests.cpp).

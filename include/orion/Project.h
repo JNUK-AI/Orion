@@ -22,13 +22,13 @@ Surface importObj(const std::filesystem::path& path);
 void validateEntity(const Entity& e);
 
 /// @brief Save a project atomically on Linux.
-/// @details Validates components and writes a temporary sibling before renaming it over the destination.
+/// @details Reject a conflicting capability list before temporary output. Validate components before replacement.
 /// @param path Destination project file.
 /// @param world Authored state to serialise.
 void saveProject(const std::filesystem::path& path, const World& world);
 
 /// @brief Load a complete project.
-/// @details Resolves assets and validates parent links before publishing the result. Errors leave the
+/// @details Check installed capabilities before assets and parent links. Errors leave the
 /// caller’s world untouched.
 /// @param path Project file used as the base for relative assets.
 /// @param registry Available mesh and behaviour definitions.

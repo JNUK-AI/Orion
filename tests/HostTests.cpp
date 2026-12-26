@@ -1,7 +1,12 @@
+#include <cstddef>
 #include <filesystem>
+#include <fstream>
 #include <gtest/gtest.h>
+#include <iterator>
 #include <orion/Project.h>
+#include <orion/World.h>
 #include <spawn.h>
+#include <string>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -37,6 +42,29 @@ int run(std::string binary, std::string flag, std::string path, std::string samp
         return WEXITSTATUS(status);
     return -1;
 }
+}
+
+/// @brief Launch the player with a cone authored in a temporary project.
+/// @details Check admission at the executable boundary for both angle cases.
+TEST(LightPlayback, ReadsSavedCone)
+{
+    const std::filesystem::path path
+        = std::filesystem::temp_directory_path() / ("orion-lamp-" + std::to_string(getpid()) + ".world");
+    ASSERT_FALSE(std::filesystem::exists(path));
+    constexpr float degrees = 30;
+    World scene;
+    const Id lamp        = scene.create("lamp");
+    scene.at(lamp).light = Light { .halfAngle = degrees };
+    saveProject(path, scene);
+    EXPECT_EQ(run(PLAYER_PATH, "--smoke", path), 0);
+    std::ifstream input(path);
+    std::string text(std::istreambuf_iterator<char>(input), { });
+    const size_t start = text.find("halfAngle: 30");
+    ASSERT_NE(start, std::string::npos);
+    text.replace(start, std::string("halfAngle: 30").size(), "halfAngle: 90");
+    std::ofstream(path) << text;
+    EXPECT_NE(run(PLAYER_PATH, "--smoke", path), 0);
+    std::filesystem::remove(path);
 }
 
 /// @brief Exercise editor-to-player handoff.

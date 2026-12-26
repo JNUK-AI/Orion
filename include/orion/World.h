@@ -13,6 +13,7 @@
 
 /// Public model, authoring, simulation and graphics interfaces.
 namespace orion {
+class Registry;
 /// @brief Compare two arithmetic values for exact IEEE-754 equality.
 /// @details Uses ordered comparisons on the common type so NaN compares false and signed zeroes compare equal without
 /// direct floating-point equality operators.
@@ -263,7 +264,23 @@ struct Surface {
     bool operator==(const Surface& other) const;
 };
 
-/// @brief Emit light in every direction.
+/// @brief Describe the optional authored cone field.
+/// @details Local negative Z is the axis. The field remains visible but immutable in a running preview.
+struct LightCone final {
+    static constexpr const char* schema = "orion.light/1"; ///< Inspection capability.
+    static constexpr const char* key    = "halfAngle"; ///< Wire and project key.
+    static constexpr float minimum      = 1; ///< Inclusive lower bound in degrees.
+    static constexpr float limit        = 90; ///< Excluded upper bound in degrees.
+    static constexpr float omni         = 180; ///< Default omnidirectional setting in degrees.
+
+    /// @brief Test a candidate before storage.
+    /// @details Reject nonfinite input and values that round to the excluded endpoint.
+    /// @param degrees Requested angle about the local light axis.
+    /// @return True for a supported cone or the default setting.
+    static bool accepts(double degrees) noexcept;
+};
+
+/// @brief Emit light in a cone or in every direction.
 /// @details Intensity falls with the inverse square of distance from the transformed entity origin.
 struct Light {
     /// Linear RGB weights per channel.
@@ -271,12 +288,12 @@ struct Light {
     /// Relative energy before distance attenuation.
     float intensity { 15 };
     /// Outer half-angle in degrees around local negative Z, or 180 for omnidirectional.
-    float halfAngle { 180 };
+    float halfAngle { LightCone::omni };
 
     /// @brief Compare light settings.
     /// @details Entity position is stored separately in the transform.
     /// @param other Light to compare.
-    /// @return True for equal colour and intensity.
+    /// @return True for equal colour, intensity and cone.
     bool operator==(const Light& other) const;
 };
 
@@ -407,6 +424,18 @@ struct SoundCue {
 /// @details Parent links must remain acyclic. Reacquire references after deletion or snapshot replacement.
 class World {
 public:
+    /// @brief Admit an empty project with its required capabilities.
+    /// @details Reject missing providers before entity decoding.
+    /// @param registry Trusted definitions from the application.
+    /// @param keys Required versioned capabilities.
+    /// @return Empty draft with the exact requirements retained for saves.
+    static World admit(const Registry& registry, std::vector<std::string> keys);
+
+    /// @brief Read the admitted capability list.
+    /// @details A legacy world has no explicit requirements.
+    /// @return Borrowed keys valid until world replacement.
+    const std::vector<std::string>& requirements() const;
+
     /// @brief Create an entity at the root.
     /// @details Throws std::invalid_argument for zero, the maximum ID or an ID already in use.
     /// @param name Display name, which can repeat.
@@ -497,6 +526,7 @@ private:
     std::vector<Id> branch(Id root) const;
     std::map<Id, Entity> m_entities; ///< Components indexed by live ID.
     std::map<Id, Id> m_parents; ///< One direct parent per live ID, zero at the root.
+    std::vector<std::string> m_requirements; ///< Required installed capabilities.
     Id m_next { 1 }; ///< Next identity available for creation.
 };
 }

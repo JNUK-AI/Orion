@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <orion/Project.h>
+#include <orion/World.h>
 #include <stdexcept>
 
 namespace orion::control {
@@ -57,16 +58,17 @@ View camera(const ControlTarget& target)
 /// @brief Describe a single entity for model inspection.
 /// @details Reports component and hierarchy data without reading linked files or exposing their paths.
 /// @param world World used to resolve transforms and visibility.
-/// @param id Live entity identity.
+/// @param identity Live entity identity.
 /// @param entity Component bundle associated with the identity.
+/// @param cone Include the negotiated cone field.
 /// @return Entity description for a page of results.
-Json describe(const World& world, Id id, const Entity& entity)
+Json describe(const World& world, Id identity, const Entity& entity, bool cone)
 {
     const Transform& t = entity.transform;
-    Json result { { "id", id }, { "name", entity.name }, { "parent", world.parent(id) }, { "enabled", entity.enabled },
-        { "visible", world.visible(id) }, { "position", vector(t.position) }, { "rotation", vector(t.rotation) },
-        { "scale", vector(t.scale) }, { "worldPosition", vector(glm::vec3(world.matrix(id)[3])) },
-        { "behaviours", Json::array() } };
+    Json result { { "id", identity }, { "name", entity.name }, { "parent", world.parent(identity) },
+        { "enabled", entity.enabled }, { "visible", world.visible(identity) }, { "position", vector(t.position) },
+        { "rotation", vector(t.rotation) }, { "scale", vector(t.scale) },
+        { "worldPosition", vector(glm::vec3(world.matrix(identity)[3])) }, { "behaviours", Json::array() } };
     if (entity.surface) {
         const Surface& s    = *entity.surface;
         result["mesh"]      = s.key.empty() ? "(linked OBJ)" : s.key;
@@ -78,6 +80,9 @@ Json describe(const World& world, Id id, const Entity& entity)
         result["camera"] = { { "verticalFov", entity.camera->verticalFov } };
     if (entity.light)
         result["light"] = { { "intensity", entity.light->intensity }, { "color", vector(entity.light->color) } };
+    if (entity.light.has_value() && cone) {
+        result.at("light").emplace(LightCone::key, entity.light->halfAngle);
+    }
     for (const Script& script : entity.scripts)
         result["behaviours"].push_back({ { "key", script.key }, { "parameters", script.parameters } });
     return result;
@@ -100,7 +105,7 @@ Json inspect(const ControlTarget& target, const Json& args)
     decltype(entities.begin()) it        = entities.upper_bound(args.value("after", Id { 0 }));
     size_t limit                         = args.value("limit", 32u);
     while (it != entities.end() && (result["entities"].size() < limit)) {
-        result["entities"].push_back(describe(world, it->first, it->second));
+        result.at("entities").push_back(describe(world, it->first, it->second, args.contains("lightSchema")));
         ++it;
     }
     if (it != entities.end())
@@ -162,6 +167,9 @@ void components(Entity& entity, const Json& edit, const Registry& registry)
             Light light = entity.light.value_or(Light());
             if (lamp.contains("color"))
                 light.color = coordinates(lamp["color"]);
+            const double degrees = lamp.value<double>(LightCone::key, light.halfAngle);
+            require(LightCone::accepts(degrees), "Invalid light half angle");
+            light.halfAngle = static_cast<float>(degrees);
             light.intensity = lamp.value("intensity", light.intensity);
             entity.light    = light;
         }

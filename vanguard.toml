@@ -294,6 +294,7 @@ sources = [
     "tests/CoreTests.cpp",
     "tests/CorePhysics001Tests.cpp",
     "tests/CorePhysics002Tests.cpp",
+    "tests/CoreLegacyTests.cpp",
     "tests/CoreMotionTests.cpp",
     "tests/CoreVehicleTests.cpp",
     "tests/CoreTrafficTests.cpp",
@@ -312,7 +313,7 @@ id = "unit_core"
 category = "unit"
 driver = "ctest"
 label = "unit"
-min_tests = 453
+min_tests = 457
 
 [[testing.gates]]
 id = "unit_python_features"
@@ -326,7 +327,7 @@ id = "smoke_control"
 category = "smoke"
 driver = "ctest"
 label = "smoke"
-min_tests = 12
+min_tests = 13
 
 [[testing.gates]]
 id = "integration_host"
@@ -363,8 +364,8 @@ id = "performance_core"
 category = "performance"
 driver = "command"
 cmd = ["{build_dir}/core_tests", "--gtest_brief=1"]
-stdout_regex = "\\[  PASSED  \\] 453 tests\\."
-tests_run = 453
+stdout_regex = "\\[  PASSED  \\] 457 tests\\."
+tests_run = 457
 max_wall_s = 15.0
 max_rss_kb = 512000
 

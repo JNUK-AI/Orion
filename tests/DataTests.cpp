@@ -1,10 +1,16 @@
+#include "PersistenceFixture.h"
+#include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
+#include <iterator>
 #include <orion/Frame.h>
 #include <orion/Project.h>
+#include <orion/Simulation.h>
 #include <orion/Terrain.h>
+#include <orion/World.h>
 #include <sstream>
-#include <unistd.h>
+#include <stdexcept>
+#include <string>
 
 /// @file
 /// @brief Exercises the data contracts shared by the player and editor.
@@ -77,30 +83,6 @@ TEST(Assets, PrimitivesContainFiniteNonzeroNormals)
             EXPECT_NEAR(glm::length(vertex.normal), 1, 0.0001);
     }
 }
-
-/// @brief Isolate filesystem persistence checks.
-/// @details Each test owns a temporary project directory and an independent registry.
-class Persistence : public testing::Test {
-protected:
-    std::filesystem::path root = std::filesystem::temp_directory_path()
-        / ("orion-tests-" + std::to_string(getpid())); ///< Isolated test directory.
-    std::filesystem::path file = root / "test.world"; ///< Default project destination.
-    Registry registry; ///< Definitions used during reload.
-
-    /// @brief Create the fixture directory.
-    /// @details Fails the test if a new isolated directory cannot be created.
-    void SetUp() override
-    {
-        ASSERT_TRUE(std::filesystem::create_directory(root));
-    }
-
-    /// @brief Clean up fixture files.
-    /// @details Removes the temporary directory and the projects and linked assets created inside it.
-    void TearDown() override
-    {
-        std::filesystem::remove_all(root);
-    }
-};
 
 /// @brief Round-trip an authored scene.
 /// @details Reloads hierarchy, components and a linked asset from a temporary project.
@@ -309,6 +291,84 @@ TEST_F(Persistence, RejectsCyclesMissingModulesAndBrokenLinks)
     saveProject(file, world);
     std::filesystem::remove(root / "mesh.obj");
     EXPECT_THROW(loadProject(file, registry), std::runtime_error);
+}
+
+namespace {
+/// @brief Isolate package admission tests.
+/// @details Reuse the temporary project and registry from persistence tests.
+class PackageAdmission : public Persistence { };
+
+/// @brief Require rejection at the project boundary.
+/// @details Let unrelated errors propagate to the test runner.
+/// @tparam Operation Function which submits a project operation.
+/// @param operation Load, save or registration attempt.
+/// @return The diagnostic or an empty string on unexpected success.
+template <typename Operation> std::string rejection(const Operation& operation)
+{
+    try {
+        operation();
+    } catch (const std::runtime_error& error) {
+        return error.what();
+    }
+    return { };
+}
+
+/// @brief Check malformed requirements independently of entity decoding.
+/// @details Rewrite only the temporary input.
+/// @param file Temporary project.
+/// @param registry Installed engine definitions.
+void checkDeclarations(const std::filesystem::path& file, const Registry& registry)
+{
+    for (const char* entry : { "[schema:orion.world/2]", "[./plugin.so]",
+             "[schema:orion.world/1, schema:orion.world/1]", "null", "{}", "[]\nrequires: [module:absent/1]" }) {
+        std::ofstream(file) << "version: 1\nrequires: " << entry << "\nentities: []\n";
+        EXPECT_FALSE(rejection([&]() { loadProject(file, registry); }).empty());
+    }
+}
+
+/// @brief Compare the destination with the original project.
+/// @details Read all bytes after an attempted save.
+/// @param file Temporary path.
+/// @param source Expected bytes.
+void checkBytes(const std::filesystem::path& file, const std::string& source)
+{
+    std::ifstream input(file);
+    EXPECT_EQ(std::string(std::istreambuf_iterator<char>(input), { }), source);
+}
+
+/// @brief Check that failed admission protects memory and disk.
+/// @details Compare the original bytes after a forbidden save.
+/// @param file Temporary project.
+/// @param registry Engine definitions without project code.
+/// @param source Original project bytes.
+void checkProtection(const std::filesystem::path& file, const Registry& registry, const std::string& source)
+{
+    World live;
+    live.create("keep");
+    const std::string error = rejection([&]() { live = loadProject(file, registry); });
+    EXPECT_NE(error.find("module:absent/1"), std::string::npos);
+    EXPECT_EQ(live.at(1).name, "keep");
+    const std::string failure = rejection([&]() { saveProject(file, live); });
+    EXPECT_FALSE(failure.empty());
+    checkBytes(file, source);
+}
+}
+
+/// @brief Check admission before decoding or writing a project.
+/// @details The temporary destination retains its bytes when the module is absent.
+TEST_F(PackageAdmission, ProtectsUnsupportedDrafts)
+{
+    const std::string source = "version: 1\nrequires: [module:absent/1, schema:orion.world/1]\nentities: []\n";
+    checkDeclarations(file, registry);
+    std::ofstream(file) << source;
+    checkProtection(file, registry, source);
+    EXPECT_FALSE(rejection([&]() { registry.provide("./plugin.so"); }).empty());
+    registry.provide("module:absent/1");
+    EXPECT_FALSE(rejection([&]() { registry.provide("module:absent/1"); }).empty());
+    const World live = loadProject(file, registry);
+    saveProject(file, live);
+    EXPECT_EQ(loadProject(file, registry), live);
+    EXPECT_FALSE(rejection([&]() { saveProject(file, World()); }).empty());
 }
 
 /// @brief Round-trip a blank project.

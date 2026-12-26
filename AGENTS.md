@@ -4,6 +4,12 @@ Orion is an extensible C++23 graphics engine for Linux. Keep the default editor 
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md) for ownership and dependencies. Use the [README](README.md) for setup and controls. Run the commands below from the Orion root.
 
+## Known transient vertex colour errors
+
+The maintainer knows about intermittent `Invalid vertex paint` failures with `green=1.0625` across unrelated meshes. Do not investigate this transient signature unless the maintainer requests it.
+
+Record the failure and rerun the affected check unchanged. Report both outcomes. Keep all validation and Vanguard gates active. A persistent failure or a different error still requires normal handling.
+
 ## Prevent recurring defects in Orion
 
 Apply this rule to existing fixes as well as new work. When investigating a defect, audit related workarounds and replace them with a reusable prevention rule in Orion. Reproduce the example, identify the underlying failure, and check other affected locations or projects. Do not key corrective behaviour to coordinates, bounding boxes, feature IDs, names or a combination of tags chosen just to single out one case. Moving a patch into a configuration table or into Orion does not generalise it.

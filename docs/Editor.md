@@ -41,3 +41,25 @@ The editor and player default to **4× MSAA**. Choose **View → MSAA** in the e
 Drop an OBJ file into the editor or press **Ctrl+I**. Orion reads positions and convex polygon faces and generates flat normals. It ignores UVs, external materials and supplied normals. Asset paths are relative to the world file, so keep the same directory structure when moving a project.
 
 For procedural surfaces, see [material detail](Extensions.md#material-detail).
+
+## Light cones
+
+Select a light and enter its half angle in degrees. The cone points along local negative Z.
+Enter a value from 1 inclusive to 90 exclusive. Use 180 for all directions.
+An invalid entry leaves the last valid value intact. Saving a default light omits the angle.
+
+## Required capabilities
+
+A version 1 project can list exact installed keys at the root.
+
+```yaml
+version: 1
+requires: [schema:orion.world/1, module:example/1]
+entities: []
+```
+
+The base registry supplies the world schema. A trusted extension calls `registry.provide("module:example/1")` after registration.
+A project cannot supply an executable path. Use a compatible host to open a project with missing capabilities.
+
+The editor keeps its current draft on failure. It cannot save over an existing project with a conflicting list.
+A legacy file without this list still opens with its usual registry.

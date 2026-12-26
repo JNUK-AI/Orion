@@ -1,4 +1,5 @@
 #include "../tools/Codex.h"
+#include <cmath>
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
 #include <orion/Control.h>
@@ -263,6 +264,88 @@ TEST(ModelEditing, Accepts64EditsAsOneCommitAndRejects65)
     EXPECT_EQ(client.call("orion_edit", { { "edits", edits } })["isError"], true);
     EXPECT_TRUE(client.document.draft().entities().empty());
     EXPECT_EQ(client.success("orion_history", { { "action", "redo" } })["count"], 64);
+}
+
+namespace {
+/// @brief Prepare one partial update.
+/// @details The test document contains one lamp.
+/// @param angle Candidate cone half angle in degrees.
+/// @return Complete tool arguments.
+Json changeCone(double angle)
+{
+    return batch({ { "op", "update" }, { "id", 1 }, { "light", { { "halfAngle", angle } } } });
+}
+
+/// @brief Read the first authored cone.
+/// @details Request expanded inspection for this page only.
+/// @param client Active test session.
+/// @return Stored angle in degrees.
+double readCone(Client& client)
+{
+    return client.success("orion_inspect", { { "lightSchema", "orion.light/1" } })
+        .at("entities")
+        .at(0)
+        .at("light")
+        .at("halfAngle")
+        .get<double>();
+}
+
+/// @brief Check legacy compatibility after an unsupported request.
+/// @details No request can change the next default inspection.
+/// @param client Active test session.
+void checkLegacyLamp(Client& client)
+{
+    EXPECT_TRUE(client.call("orion_inspect", { { "lightSchema", "unknown" } }).at("isError").get<bool>());
+    EXPECT_EQ(client.success("orion_inspect").at("entities").at(0).at("light").size(), 2U);
+}
+
+/// @brief Check rejection without partial publication.
+/// @details Include a value which rounds to 180 in single precision.
+/// @param client Active test session.
+void checkRejectedCones(Client& client)
+{
+    for (double angle : { 0.0, 90.0, 120.0, 179.9999999, 181.0 }) {
+        EXPECT_TRUE(client.call("orion_edit", changeCone(angle)).at("isError").get<bool>());
+    }
+}
+
+/// @brief Exercise both cone endpoints and the separate default.
+/// @details Test the highest supported single precision angle below 90.
+/// @param client Active test session.
+void checkValidCones(Client& client)
+{
+    constexpr float limit = 90;
+    for (float angle : { 1.F, std::nextafter(limit, 0.F), 180.F }) {
+        client.success("orion_edit", changeCone(angle));
+        EXPECT_DOUBLE_EQ(readCone(client), angle);
+    }
+}
+}
+
+/// @brief Exercise negotiated light inspection and partial updates.
+/// @details Keep legacy responses stable through dry runs, rejection and undo.
+TEST(LightAuthoring, RetainsCone)
+{
+    constexpr double initial   = 30;
+    constexpr double omni      = 180;
+    constexpr double intensity = 8;
+    Client client;
+    client.connect();
+    client.success(
+        "orion_edit", batch({ { "op", "create" }, { "name", "Lamp" }, { "light", { { "halfAngle", initial } } } }));
+    checkLegacyLamp(client);
+    Json dry = changeCone(omni);
+    dry.emplace("dryRun", true);
+    client.success("orion_edit", dry);
+    checkRejectedCones(client);
+    EXPECT_DOUBLE_EQ(readCone(client), initial);
+    client.success("orion_edit", changeCone(omni));
+    EXPECT_DOUBLE_EQ(readCone(client), omni);
+    client.success("orion_history", { { "action", "undo" } });
+    client.success(
+        "orion_edit", batch({ { "op", "update" }, { "id", 1 }, { "light", { { "intensity", intensity } } } }));
+    EXPECT_DOUBLE_EQ(readCone(client), initial);
+    checkValidCones(client);
 }
 
 /// @brief Check component units at their limits.

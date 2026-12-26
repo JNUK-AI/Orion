@@ -4,6 +4,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <limits>
 #include <orion/Document.h>
+#include <orion/World.h>
 #include <stdexcept>
 
 namespace orion {
@@ -318,6 +319,12 @@ bool Surface::operator==(const Surface& other) const
     return sameSurfaceAppearance(*this, other) && sameSurfaceRuntime(*this, other);
 }
 
+bool LightCone::accepts(double degrees) noexcept
+{
+    return exactEqual(degrees, omni)
+        || ((degrees >= minimum) && (degrees < limit) && (static_cast<float>(degrees) < limit));
+}
+
 bool Light::operator==(const Light& other) const
 {
     return (color == other.color) && exactEqual(intensity, other.intensity) && exactEqual(halfAngle, other.halfAngle);
@@ -361,6 +368,6 @@ bool World::operator==(const World& other) const
 {
     return (apertures == other.apertures) && (ambience == other.ambience) && (sounds == other.sounds)
         && (ambientMix == other.ambientMix) && (m_entities == other.m_entities) && (m_parents == other.m_parents)
-        && (m_next == other.m_next);
+        && (m_next == other.m_next) && (m_requirements == other.m_requirements);
 }
 }

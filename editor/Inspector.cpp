@@ -1,6 +1,9 @@
 #include "Editor.h"
+#include <format>
 #include <glm/gtc/type_ptr.hpp>
+#include <imgui.h>
 #include <misc/cpp/imgui_stdlib.h>
+#include <orion/World.h>
 
 namespace Studio {
 namespace UI = ImGui;
@@ -199,6 +202,24 @@ void Editor::parentSelector()
     }
 }
 
+namespace {
+/// @brief Edit the cone of an authored light.
+/// @details Check the full input before conversion to single precision.
+/// @param lamp Selected draft light.
+void editCone(Orion::Light& lamp)
+{
+    double degrees = lamp.halfAngle;
+    if (UI::InputDouble("Half angle (degrees)", &degrees, 0, 0, "%.9g")) {
+        if (Orion::LightCone::accepts(degrees)) {
+            lamp.halfAngle = static_cast<float>(degrees);
+        }
+    }
+    static const std::string guidance = std::format("{} to below {}, or {} for all directions",
+        Orion::LightCone::minimum, Orion::LightCone::limit, Orion::LightCone::omni);
+    UI::TextUnformatted(guidance.c_str());
+}
+}
+
 void Editor::visualComponents(Orion::Entity& entity) const
 {
     if (entity.surface) {
@@ -207,9 +228,10 @@ void Editor::visualComponents(Orion::Entity& entity) const
             entity.surface.reset();
     }
     if (entity.light) {
-        UI::SeparatorText("POINT LIGHT");
+        UI::SeparatorText("LIGHT");
         UI::ColorEdit3("Colour", glm::value_ptr(entity.light->color));
         UI::DragFloat("Intensity", &entity.light->intensity, .1f, 0, 1e6f, "%.1f", ImGuiSliderFlags_AlwaysClamp);
+        editCone(*entity.light);
         if (UI::SmallButton("Remove light"))
             entity.light.reset();
     }

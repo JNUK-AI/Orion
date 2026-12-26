@@ -103,3 +103,24 @@ The MCP client receives requested project data and images. A cloud client can fo
 A malformed protocol message produces a JSON-RPC error. Rejected tool operations return `isError` with a diagnostic. Failed edit batches discard their working copy. A failing preview callback stops the simulation. The engine never saves on a model's behalf unless the save tool is called.
 
 [Public adapter](../include/orion/Control.h) · [Tool definitions](../src/orion/control/Schema.cpp) · [Editor transport](../editor/ModelChannel.cpp) · [Verification](Verification.md)
+
+## Light cone capability
+
+The default `orion_inspect` light object still contains only `color` and `intensity`.
+Check `tools/list` for the `lightSchema` argument. Request it on each inspection page.
+An unknown schema produces an error and leaves the next default request unchanged.
+
+```json
+{"lightSchema":"orion.light/1"}
+```
+
+With this option, each light also reports `halfAngle` in degrees about local negative Z.
+Set the field with `orion_edit`. For example, validate a 30 degree cone on entity 1.
+
+```json
+{"edits":[{"op":"update","id":1,"light":{"halfAngle":30}}],"dryRun":true}
+```
+
+The angle must stay between 1 inclusive and 90 exclusive after conversion to the stored precision.
+Exactly 180 selects all directions. A new light defaults to 180.
+An intensity change preserves the existing cone. Inspection can read a preview. Edits require the authored draft.
