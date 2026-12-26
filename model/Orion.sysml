@@ -13466,4 +13466,60 @@ package OrionDesign {
             runtimeTest = "tests/CoreSpatialTests.cpp";
         }
     }
+
+    requirement <R542> exactSchedule {
+        subject system : Orion;
+        doc /* Orion shall plan exact rational offsets from one scenario origin for a 60 Hz host. Check input periods, output periods, maximum steps, event splits and arithmetic limits before dispatch. Order simultaneous actions by phase and key. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Scenario and historical time";
+            clause = "R542";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy exactSchedule by editor;
+    verification def ExactSchedule {
+        subject sut : Orion;
+        doc /* Sixty host periods and one hundred output periods span the same second on a common lattice. */
+        objective { verify exactSchedule; }
+        @VerificationTrace {
+            requirementId = "R542";
+            subsystem = "exactSchedule";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Sixty host periods and one hundred output periods span the same second on a common lattice.";
+            smtProof = "verification/smt/R542.py";
+            component = "include/orion/Schedule.h, src/orion/Schedule.cpp";
+            runtimeTest = "tests/CoreScheduleTests.cpp";
+        }
+    }
+
+    requirement <R543> scheduleCommit {
+        subject system : Orion;
+        doc /* Orion shall consume consecutive whole host ticks only. Commit all scheduled actions for a host tick together. Retain the last completed boundary on refusal. Pause permits only explicit preview steps. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Scenario and historical time";
+            clause = "R543";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy scheduleCommit by editor;
+    verification def ScheduleCommit {
+        subject sut : Orion;
+        doc /* A failed tick preserves the committed index and a successful tick advances it once. */
+        objective { verify scheduleCommit; }
+        @VerificationTrace {
+            requirementId = "R543";
+            subsystem = "scheduleCommit";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A failed tick preserves the committed index and a successful tick advances it once.";
+            smtProof = "verification/smt/R543.py";
+            component = "include/orion/Schedule.h, src/orion/Schedule.cpp";
+            runtimeTest = "tests/CoreScheduleTests.cpp";
+        }
+    }
 }

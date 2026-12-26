@@ -1542,3 +1542,9 @@ The verification harness uses the core library. The editor owns evidence checks 
 **`R540`** Orion shall resolve one acyclic rigid path per frame at a given instant in binary64. Distinguish points, displacements, directions and velocities. Reject missing motion and expired links. Subtract the camera origin before narrowing. Preserve a 10 mm gap at 6400 km within 0.1 mm. See [RigidFrames](tests/CoreSpatialTests.cpp).
 
 **`R541`** Orion shall distinguish energy from torque and gauge pressure from absolute pressure. Require an absolute reference for each gauge reading. Reject negative absolute results and nonfinite values. See [QuantityKinds](tests/CoreSpatialTests.cpp).
+
+## Scenario and historical time
+
+**`R542`** Orion shall plan exact rational offsets from one scenario origin for a 60 Hz host. Check input periods, output periods, maximum steps, event splits and arithmetic limits before dispatch. Order simultaneous actions by phase and key. See [ExactSchedule](tests/CoreScheduleTests.cpp).
+
+**`R543`** Orion shall consume consecutive whole host ticks only. Commit all scheduled actions for a host tick together. Retain the last completed boundary on refusal. Pause permits only explicit preview steps. See [ScheduleCommit](tests/CoreScheduleTests.cpp).

@@ -237,3 +237,13 @@ The caller supplies a consistent revision, epoch and motion for each moving fram
 `R541` proves the reference offset for real pressures. It assumes compatible measurements at one instant.
 Compile checks distinguish the kinds. Runtime tests check missing data and the range of absolute pressure.
 The proof cannot verify a sensor or a physical pressure model.
+
+## Scenario and historical time
+
+`R542` assumes a positive common multiple of 300 units per second. It checks agreement between two exact periods over one second.
+It does not prove integer range checks, event order or the accuracy of any solver.
+
+`R543` checks the committed index for a binary decision on one tick.
+The participant state must have independent value copies and a swap that cannot throw.
+The callback must confine all effects to the candidate. Do not call the same schedule recursively.
+[Tests](../tests/CoreScheduleTests.cpp) check refusal, replay, pause and control of the actual Play clock.
