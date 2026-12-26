@@ -6,6 +6,12 @@
 #include <set>
 
 namespace orion {
+/// @brief Immutable environment for a Play session.
+/// @details See Environment.h for sampling.
+class EnvironmentField;
+/// @brief Spatial pressure configuration.
+/// @details The registry copies this input.
+struct PressureField;
 /// @brief Collect optional first-person input.
 /// @details Behaviours consume angular displacement and a speed modifier independently of movement axes.
 struct Controls {
@@ -77,6 +83,14 @@ public:
     /// @details A new batch starts from Earth. Invalid input throws invalid_argument and preserves the prior selection.
     /// @param settings Up to four distinct local measurements.
     void selectEnvironment(std::initializer_list<EnvironmentSetting> settings);
+    /// @brief Select a spatial provider for subsequent sessions.
+    /// @details Invalid input leaves the previous provider intact.
+    /// @param field Versioned pressure cells and coverage policy.
+    void selectFields(const PressureField& field);
+    /// @brief Bind the provider for a new session.
+    /// @details Local scenes without a spatial provider use the selected profile.
+    /// @return Immutable environment with shared ownership.
+    std::shared_ptr<const EnvironmentField> sessionFields() const;
 
     /// @brief Construct the next session snapshot.
     /// @details An absent selection uses the legacy defaults.
@@ -161,6 +175,7 @@ public:
 
 private:
     std::optional<PhysicalProfile> m_selection; ///< Validated settings for future sessions.
+    std::shared_ptr<const EnvironmentField> m_environment; ///< Immutable field binding.
     std::set<std::string> m_capabilities { "schema:orion.world/1" }; ///< Installed contracts.
     std::vector<std::pair<std::string, System>> m_systems; ///< Ordered system prototypes.
     std::map<std::string, Mesh> m_meshes; ///< Shared immutable mesh library.
@@ -199,6 +214,10 @@ public:
     /// @details Throws bad_optional_access while stopped. Stop invalidates the reference.
     /// @return Borrowed immutable session snapshot.
     const PhysicalProfile& physics() const;
+    /// @brief Inspect the environment bound at Play.
+    /// @details Stop invalidates the reference. Throw bad_optional_access while stopped.
+    /// @return Session provider.
+    const EnvironmentField& environment() const;
 
     /// @brief Suspend or resume updates.
     /// @details Pausing clears pending look input. A stopped session remains stopped.
@@ -252,6 +271,7 @@ private:
     unsigned m_pendingActions { 0 }; ///< Coalesced action presses awaiting a fixed tick.
     glm::vec2 m_pendingLook { 0 }; ///< Undispatched angular displacement in degrees.
     std::optional<PhysicalProfile> m_physics; ///< Immutable during Play.
+    std::shared_ptr<const EnvironmentField> m_environment; ///< Immutable field binding.
     std::optional<World> m_world; ///< Disposable runtime copy while active.
 
     /// @brief Reconcile runtime callbacks with the world.

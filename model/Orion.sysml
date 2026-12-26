@@ -13522,4 +13522,60 @@ package OrionDesign {
             runtimeTest = "tests/CoreScheduleTests.cpp";
         }
     }
+
+    requirement <R544> pinnedFields {
+        subject system : Orion;
+        doc /* Orion shall bind an immutable versioned field provider at Play. Sample only at a framed point, an exact instant and a named snapshot. Return provenance and validity or an explicit unavailable result. Preserve the existing motion profile. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Fields and evidence";
+            clause = "R544";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy pinnedFields by editor;
+    verification def PinnedFields {
+        subject sut : Orion;
+        doc /* A sample at the common boundary of two adjacent cells belongs only to the second cell. */
+        objective { verify pinnedFields; }
+        @VerificationTrace {
+            requirementId = "R544";
+            subsystem = "pinnedFields";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A sample at the common boundary of two adjacent cells belongs only to the second cell.";
+            smtProof = "verification/smt/R544.py";
+            component = "include/orion/FieldProvider.h, src/orion/FieldProvider.cpp, include/orion/Simulation.h, src/orion/Simulation.cpp";
+            runtimeTest = "tests/CoreFieldTests.cpp";
+        }
+    }
+
+    requirement <R545> evidenceLinks {
+        subject system : Orion;
+        doc /* Orion shall identify a field by object and property. Require stable source, revision and locator references. Identify simulated ancestry by a scenario. Require a generator, parameters and random stream declaration for derivations. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Fields and evidence";
+            clause = "R545";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy evidenceLinks by editor;
+    verification def EvidenceLinks {
+        subject sut : Orion;
+        doc /* A scenario marker on either of two inputs prevents a historical result. */
+        objective { verify evidenceLinks; }
+        @VerificationTrace {
+            requirementId = "R545";
+            subsystem = "evidenceLinks";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A scenario marker on either of two inputs prevents a historical result.";
+            smtProof = "verification/smt/R545.py";
+            component = "include/orion/Evidence.h, src/orion/Evidence.cpp";
+            runtimeTest = "tests/CoreFieldTests.cpp";
+        }
+    }
 }

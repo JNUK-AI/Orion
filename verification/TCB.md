@@ -247,3 +247,13 @@ It does not prove integer range checks, event order or the accuracy of any solve
 The participant state must have independent value copies and a swap that cannot throw.
 The callback must confine all effects to the candidate. Do not call the same schedule recursively.
 [Tests](../tests/CoreScheduleTests.cpp) check refusal, replay, pause and control of the actual Play clock.
+
+## Fields and evidence
+
+`R544` checks one axis of two adjacent cells using exact integers.
+The [tests](../tests/CoreFieldTests.cpp) cover registry replacement, local settings, time bounds and an uncovered location.
+Providers must supply stable configuration and state names. The proof cannot certify coverage or the physical accuracy of any reading.
+
+`R545` models two nonnegative ancestry markers with zero for historical inputs.
+The proof checks that neither parent can supply a prediction to a historical result.
+The regional importer must preserve the markers and check source identity. This proof does not authenticate the source.

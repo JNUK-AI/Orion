@@ -1548,3 +1548,9 @@ The verification harness uses the core library. The editor owns evidence checks 
 **`R542`** Orion shall plan exact rational offsets from one scenario origin for a 60 Hz host. Check input periods, output periods, maximum steps, event splits and arithmetic limits before dispatch. Order simultaneous actions by phase and key. See [ExactSchedule](tests/CoreScheduleTests.cpp).
 
 **`R543`** Orion shall consume consecutive whole host ticks only. Commit all scheduled actions for a host tick together. Retain the last completed boundary on refusal. Pause permits only explicit preview steps. See [ScheduleCommit](tests/CoreScheduleTests.cpp).
+
+## Fields and evidence
+
+**`R544`** Orion shall bind an immutable versioned field provider at Play. Sample only at a framed point, an exact instant and a named snapshot. Return provenance and validity or an explicit unavailable result. Preserve the existing motion profile. See [PinnedFields](tests/CoreFieldTests.cpp).
+
+**`R545`** Orion shall identify a field by object and property. Require stable source, revision and locator references. Identify simulated ancestry by a scenario. Require a generator, parameters and random stream declaration for derivations. See [EvidenceLinks](tests/CoreFieldTests.cpp).

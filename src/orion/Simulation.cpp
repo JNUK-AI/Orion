@@ -61,6 +61,7 @@ void Registry::addSystem(std::string key, System system)
 void Registry::selectEnvironment(std::initializer_list<EnvironmentSetting> settings)
 {
     m_selection = physicalProfileProfileValidation(settings);
+    m_environment.reset();
 }
 
 PhysicalProfile Registry::sessionProfile() const
@@ -86,8 +87,9 @@ void Simulation::play(const World& source, const Registry& registry)
         throw std::logic_error("Simulation is already running");
     }
     Simulation candidate;
-    candidate.m_physics = registry.sessionProfile();
-    candidate.m_world   = source;
+    candidate.m_physics     = registry.sessionProfile();
+    candidate.m_environment = registry.sessionFields();
+    candidate.m_world       = source;
     if (source.identities() != nullptr) {
         candidate.m_world->m_generation = newObject();
         candidate.m_world->m_protected  = true;
