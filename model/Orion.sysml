@@ -13634,4 +13634,88 @@ package OrionDesign {
             runtimeTest = "tests/CoreExchangeTests.cpp";
         }
     }
+
+    requirement <R548> regionalLookup {
+        subject system : Orion;
+        doc /* Orion shall bind regional enumeration to region, representation, coverage and revision. Distinguish resident, unloaded, retired, absent, unknown and unavailable results. Preserve complete local inspection. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Partition ownership and replay";
+            clause = "R548";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy regionalLookup by editor;
+    verification def RegionalLookup {
+        subject sut : Orion;
+        doc /* Partial coverage cannot establish absence for an unlisted object. */
+        objective { verify regionalLookup; }
+        @VerificationTrace {
+            requirementId = "R548";
+            subsystem = "regionalLookup";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Partial coverage cannot establish absence for an unlisted object.";
+            smtProof = "verification/smt/R548.py";
+            component = "include/orion/Residency.h, src/orion/Residency.cpp, src/orion/control/Tools.cpp";
+            runtimeTest = "tests/CoreResidencyTests.cpp";
+        }
+    }
+
+    requirement <R549> partitionAuthority {
+        subject system : Orion;
+        doc /* Orion shall keep one owner per object. Commit a boundary transfer of state and pending events with a new epoch. Reject stale writers and invalid candidates. Label read copies with revision and validity. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Partition ownership and replay";
+            clause = "R549";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy partitionAuthority by editor;
+    verification def PartitionAuthority {
+        subject sut : Orion;
+        doc /* The ownership epoch advances if and only if the transfer commits. */
+        objective { verify partitionAuthority; }
+        @VerificationTrace {
+            requirementId = "R549";
+            subsystem = "partitionAuthority";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "The ownership epoch advances if and only if the transfer commits.";
+            smtProof = "verification/smt/R549.py";
+            component = "include/orion/Residency.h, src/orion/Residency.cpp";
+            runtimeTest = "tests/CoreResidencyTests.cpp";
+        }
+    }
+
+    requirement <R550> executionProfile {
+        subject system : Orion;
+        doc /* Orion shall validate replay dependencies and supported worker settings. Order simultaneous events by phase, system, subject and sequence. Key trial streams by scenario, process and persistent object. Reject incomplete checkpoint support. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Partition ownership and replay";
+            clause = "R550";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy executionProfile by editor;
+    verification def ExecutionProfile {
+        subject sut : Orion;
+        doc /* A lower phase cannot move a later event ahead of an earlier boundary. */
+        objective { verify executionProfile; }
+        @VerificationTrace {
+            requirementId = "R550";
+            subsystem = "executionProfile";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A lower phase cannot move a later event ahead of an earlier boundary.";
+            smtProof = "verification/smt/R550.py";
+            component = "include/orion/Replay.h, src/orion/Replay.cpp, include/orion/Exchange.h, src/orion/Exchange.cpp";
+            runtimeTest = "tests/CoreResidencyTests.cpp";
+        }
+    }
 }

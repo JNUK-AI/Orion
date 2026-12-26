@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <limits>
 #include <map>
+#include <optional>
 #include <orion/Namespace.h>
 #include <random>
 #include <string>
@@ -122,6 +123,7 @@ struct Participant final {
     std::int64_t initial   = 0; ///< Private initial value.
     std::string debit; ///< Output to subtract from stock.
     std::string credit; ///< Output to add to stock.
+    std::optional<std::uint32_t> stream; ///< Optional seed. Absence retains the phase seed.
 };
 
 /// @brief Declare an exact account.

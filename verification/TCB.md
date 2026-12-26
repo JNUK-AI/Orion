@@ -267,3 +267,13 @@ It assumes exact integer amounts, sufficient opening stock and a strictly later 
 The [group tests](../tests/CoreExchangeTests.cpp) check port validation, phase order, feedback, validity and rollback.
 The caller supplies pure scripts with checked arithmetic and no hidden writes.
 One thread owns the group. Effects are entries in a committed log. External delivery and process failure are outside this claim.
+
+## Partition ownership and replay
+
+`R548` assumes an unlisted subject. A provider declares coverage and supplies a fresh revision for each changed set.
+`R549` models a serial handover below the maximum epoch. A single coordinator holds each authoritative record.
+`R550` checks that phase priority cannot move an input across a time boundary.
+
+The [runtime tests](../tests/CoreResidencyTests.cpp) exercise other key components, replica expiry and the event queue.
+The project must keep the module inventory accurate. The set comparison alone cannot prove the contents of a checkpoint.
+This scope excludes concurrent writers, storage durability and arbitrary callback state.

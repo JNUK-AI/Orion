@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <orion/Project.h>
+#include <orion/Residency.h>
 #include <orion/Spatial.h>
 #include <orion/World.h>
 #include <stdexcept>
@@ -107,16 +108,14 @@ Json inspect(const ControlTarget& target, const Json& args)
         result["meshes"].push_back(key);
     for (auto& [key, entry] : target.registry.behaviours())
         result["behaviours"][key] = entry.first;
-    const World& world                   = current(target);
-    const std::map<Id, Entity>& entities = world.entities();
-    decltype(entities.begin()) it        = entities.upper_bound(args.value("after", Id { 0 }));
-    size_t limit                         = args.value("limit", 32u);
-    while (it != entities.end() && (result["entities"].size() < limit)) {
-        result.at("entities").push_back(describe(world, it->first, it->second, args.contains("lightSchema")));
-        ++it;
+    const World& world   = current(target);
+    const LocalPage page = localPage(world, args.value("after", Id { 0 }), args.value("limit", 32u));
+    for (const Id handle : page.ids) {
+        result.at("entities").push_back(describe(world, handle, world.at(handle), args.contains("lightSchema")));
     }
-    if (it != entities.end())
-        result["nextAfter"] = result["entities"].back()["id"];
+    if (page.more) {
+        result["nextAfter"] = page.ids.back();
+    }
     View view = camera(target);
     result["view"]
         = { { "eye", vector(view.eye) }, { "target", vector(view.target) }, { "verticalFov", view.verticalFov } };

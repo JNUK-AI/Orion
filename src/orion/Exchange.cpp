@@ -69,7 +69,7 @@ ExchangePorts collect(const ExchangePlan& plan, ExchangeState& state)
         admit(member.debit.empty() || member.credit.empty());
         checkStock(member, member.debit);
         checkStock(member, member.credit);
-        state.streams.try_emplace(member.name, member.phase);
+        state.streams.try_emplace(member.name, member.stream.value_or(member.phase));
         for (const auto& [key, port] : member.writes) {
             admit(!key.empty() && ports.emplace(key, port).second);
             checkPort(port);

@@ -12,7 +12,7 @@ A scenario can reproduce the selected revision without changing the evidence beh
 
 On 26 December 2026 Jonathan Noble approved decision 002 and the migration scope of decision 008 for Phase D. Jonathan Noble approved decisions 001 and 003 for Phase E on 26 December 2026. Jonathan Noble approved decision 004 for Phase F on 26 December 2026.
 
-Jonathan Noble approved decision 005 and the field scope of decision 003 for Phase G on 26 December 2026. Jonathan Noble approved decision 006 for Phase H on 26 December 2026. Four decisions remain pending.
+Jonathan Noble approved decision 005 and the field scope of decision 003 for Phase G on 26 December 2026. Jonathan Noble approved decision 006 for Phase H on 26 December 2026. Jonathan Noble approved decisions 007 and 009 for Phase I on 26 December 2026. Two decisions remain pending.
 
 The phase letters distinguish architecture work from the numbered physics programme.
 The plan orders delivery and proposes tests. Requirement wording and allocations remain subject to separate review.
