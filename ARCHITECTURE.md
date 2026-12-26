@@ -1486,3 +1486,29 @@ Both hosts use the same core simulation. Each row has one accountable host in th
 **`R327`** Solvers shall synchronise internal time with each 60 Hz tick boundary without rounding event times to whole ticks. See [`physicalClockSubtick`](src/orion/PhysicalClock.cpp).
 
 **`R328`** Orion shall apply Earth defaults to worlds that lack profiles without changing saved data. See [`physicalProfileLegacyLoad`](src/orion/PhysicalProfile.cpp).
+
+## Physical evidence and solver limits
+
+The verification harness uses the core library. The editor owns evidence checks and the player owns numerical limits. Both hosts share the library.
+
+**`R511`** Orion shall associate each physical requirement with a distinct machine-checkable verification objective. See [`physicsEvidenceObjective`](src/orion/PhysicsEvidence.cpp).
+
+**`R512`** Orion shall verify dimensional compatibility for supported physical operations. See [`physicsEvidenceTypeSafety`](src/orion/PhysicsEvidence.cpp).
+
+**`R513`** Orion shall establish formal conservation obligations for participating physical transfers. See [`physicsEvidenceTransferProof`](src/orion/PhysicsEvidence.cpp).
+
+**`R514`** Orion shall document mathematical assumptions, numerical approximations and proof boundaries for each physical solver. See [`physicsEvidenceAssumptions`](src/orion/PhysicsEvidence.cpp).
+
+**`R515`** Orion shall provide independent reference solutions for supported physical solver benchmarks. See [`physicsReferenceOracle`](src/orion/PhysicsReference.cpp).
+
+**`R516`** Orion shall measure numerical errors against declared reference solutions. See [`physicsReferenceError`](src/orion/PhysicsReference.cpp).
+
+**`R517`** Orion shall demonstrate convergence under supported temporal and spatial refinement. See [`physicsReferenceRefinement`](src/orion/PhysicsReference.cpp).
+
+**`R518`** Orion shall reject benchmark results exceeding their approved accuracy thresholds. See [`physicsReferenceThreshold`](src/orion/PhysicsReference.cpp).
+
+**`R519`** Each physical solver shall declare applicable absolute and relative numerical tolerances. See [`solverLimitsTolerances`](src/orion/SolverLimits.cpp).
+
+**`R520`** Orion shall detect non-finite physical values before committing candidate state. See [`solverLimitsFiniteState`](src/orion/SolverLimits.cpp).
+
+**`R521`** Orion shall enforce declared numerical stability limits during physical integration. See [`solverLimitsStability`](src/orion/SolverLimits.cpp).

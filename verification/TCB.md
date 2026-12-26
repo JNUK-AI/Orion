@@ -180,3 +180,30 @@ The catalogue proof assumes the order of the eight entries. Runtime tests check 
 The session model assumes a fair stop for active sessions. It distinguishes Earth and one custom selection.
 The bounded harness checks duplicate field detection for four fields and every valid mask.
 These checks do not prove floating point precision, compiler behaviour or the accuracy of a local climate.
+
+## Physical evidence and solver limits
+
+- **`R511`** Distinct requirement numbers give distinct proof slots in the physical evidence register.
+- **`R512`** Matching all seven powers excludes a mismatch on any axis.
+- **`R513`** Equal debit and credit preserve the combined stock of two participants.
+- **`R514`** An approved record has nonempty assumptions, approximation and proof boundary.
+- **`R515`** The analytic integral of twice time at one second is independent of the trial result.
+- **`R516`** The absolute scalar error bounds the signed deviation in both directions.
+- **`R517`** Halving a positive step twice strictly reduces linear and quadratic errors.
+- **`R518`** The combined limit admits equality and rejects each positive excess.
+- **`R519`** A positive absolute tolerance gives a positive bound even at a zero reference.
+- **`R520`** One invalid component prevents replacement of the complete state.
+- **`R521`** At least four equal subdivisions of one unit keep each interval within one quarter.
+
+The proofs use exact real arithmetic, natural counts and a Boolean validity flag for each component.
+The stock identity assumes one unit and two participants. It does not establish conservation for an entire world.
+Proof slots use the numeric requirement suffix. Compiled tests check file paths and active suites.
+The analytic reference and the positive coefficients of the error models are independent assumptions.
+
+The reference for the time integral is the endpoint difference of the primitive t squared.
+The spatial mean of the square on the unit interval is one third.
+The bounded check exercises the production subdivision predicate for three refinement levels.
+The transition model assumes fair resolution of a pending candidate.
+
+Floating point rounding, data provenance and accuracy outside the declared fixtures remain empirical.
+No solver can infer a stability limit for another equation from these fixtures.

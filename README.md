@@ -29,7 +29,7 @@ Reusable code lives in Orion. Project-specific assets, regional profiles, permis
 | Walkable worlds, characters and vehicles | Swept walking collision, stairs, sliding and hinged doors, multi-landing lifts, articulated biped stride and headroom-aware camera booms. Includes four-wheel suspension and impact models, kinematic steering, and spline or flight routes. See [Navigation.h](include/orion/Navigation.h), [Character.h](include/orion/Character.h) and [Vehicle.h](include/orion/Vehicle.h). |
 | Offline geography and environment | Python pipelines for elevation mosaics, NW–SE terrain paging, road grading and crossfall repair, bridge decks and pedestrian underpasses. Fits priority junctions, roundabouts, traffic calming, crossings, parcel boundaries, buildings, roofs, vegetation, civic facilities and electricity infrastructure with geometry audits. See [Geography](docs/Geography.md) and [Environment](docs/Environment.md). |
 | Evidence-tracked utility and water networks | Generation records, demand census and daily pulses, potable supply and balancing, gravity and pumped foul collection, storm drainage, treatment works and regional transfers. Supports single-tick inspection, 1 Hz continuous publication with up to eight workers, and regional commissioning checks. See [Water networks](docs/Water.md) and [Continuity.h](include/orion/Continuity.h). |
-| Verification and engineering gates | 327 `SysML` requirements traced to GoogleTest suites and individual Z3 proofs, plus `TLA+` and `ESBMC` history checks. Enforces `ASD-STE100`, WebKit formatting, module directed acyclic graph (DAG) isolation, Clean Code, `MISRA` C++:2023 rules, Doxygen `AST` coverage, `gcov` coverage, `libFuzzer`, `ASan`/`UBSan` and an 11-category testing matrix via the pinned Vanguard revision. See [Verification](docs/Verification.md) and [TCB](verification/TCB.md). |
+| Verification and engineering gates | 338 `SysML` requirements traced to GoogleTest suites and individual Z3 proofs, plus `TLA+` and `ESBMC` history checks. Enforces `ASD-STE100`, WebKit formatting, module directed acyclic graph (DAG) isolation, Clean Code, `MISRA` C++:2023 rules, Doxygen `AST` coverage, `gcov` coverage, `libFuzzer`, `ASan`/`UBSan` and an 11-category testing matrix via the pinned Vanguard revision. See [Verification](docs/Verification.md) and [TCB](verification/TCB.md). |
 
 ## Quick start
 
@@ -117,6 +117,30 @@ Use `step.clock.physicalClockSubtick(0.25)` for an event one quarter of the way 
 The result keeps the integer tick and fraction separate. Position one gives the next boundary.
 Each solver can advance its own copy. The simulation advances the shared boundary once per completed tick at 60 Hz.
 
+## Independent solver checks
+
+[PhysicsEvidence.h](include/orion/PhysicsEvidence.h) provides four diagnostic cases.
+Each callback receives a partition count and returns a length in metres.
+Use `evaluateTrial` for 4, 8 and 16 equal intervals.
+The function checks the solver declaration, tolerances and resolution before calling the solver.
+The catalogue holds the expected value separately.
+
+| Case | Domain and method | Expected length | Absolute floor | Relative limit |
+|---|---|---:|---:|---:|
+| `Constant` | Hold the initial position for 1 s | 2 m | 0.03125 m | 1/64 |
+| `Zero` | Sum zero displacement over 1 s | 0 m | 0.001 m | 0 |
+| `Ramp` | Left endpoints for velocity increasing from 0 to 2 m/s over 1 s | 1 m | 0.0625 m | 0 |
+| `Mean` | Midpoints for the mean of a quadratic length field over 1 m | 1/3 m | 0.0004 m | 0 |
+
+Use `physicsReferenceError` for signed bias and absolute error.
+The accuracy check includes the boundary. It adds the floor to the relative limit times the reference magnitude.
+Use `physicsReferenceRefinement` to require error reduction at each level and accuracy at the last level.
+Exact solutions can retain zero error. The fixtures do not set tolerances for other equations.
+
+`publishCandidate` checks the partition, state size and every component before copying the candidate.
+Callers must use the same units and component order in both buffers.
+The [evidence report](docs/reports/commits/2026-12-26-world-physics-002.md) gives the mathematical assumptions and test results.
+
 ## Optional utility networks
 
 Start with a [two-node water network](docs/Water.md#register-a-network) or [generate a candidate](docs/Water.md#evidence-and-network-generation) from project data. Orion tracks source observations and inferred routes separately from simulated readings. Projects supply the data, permissions and operating assumptions.
@@ -145,7 +169,7 @@ ctest --preset headless
 cmake --build --preset dev --target verify_all
 ```
 
-Vanguard checks formatting, module DAG isolation, `ASD-STE100`, Clean Code, `MISRA` C++:2023 rules, Doxygen `AST` coverage, `gcov` coverage, `libFuzzer`, `ASan`/`UBSan` and the 11-category testing matrix. The [`SysML` model](model/Orion.sysml) links 327 active requirements to GoogleTest suites and individual Z3 obligations. `R02` also checks edit history transitions. See the [verification record](docs/Verification.md) and [proof assumptions](verification/TCB.md) for what those checks establish.
+Vanguard checks formatting, module DAG isolation, `ASD-STE100`, Clean Code, `MISRA` C++:2023 rules, Doxygen `AST` coverage, `gcov` coverage, `libFuzzer`, `ASan`/`UBSan` and the 11-category testing matrix. The [`SysML` model](model/Orion.sysml) links 338 active requirements to GoogleTest suites and individual Z3 obligations. `R02` also checks edit history transitions. See the [verification record](docs/Verification.md) and [proof assumptions](verification/TCB.md) for what those checks establish.
 
 [Architecture](ARCHITECTURE.md) · [Design decisions](docs/Design.md) · [Contributing](CONTRIBUTING.md) · [MIT licence](LICENSE)
 

@@ -1,10 +1,11 @@
 # World physics for Orion and Chepstow
 
-**Capture locked · 26 December 2026 · Phase 001 implemented**
+**Capture locked · 26 December 2026 · Phases 001 and 002 implemented**
 
 Feature `world-physics` · 8 areas · 25 phases · 262 additions · 8 scope amendments · 0 retirements
 
 [Phase 001](./phases/phase-001.MD) supplies quantities and session profiles. See the [engineering report](../../reports/commits/2026-12-26-world-physics-001.md).
+[Phase 002](./phases/phase-002.MD) adds independent references and solver limits. See the [evidence report](../../reports/commits/2026-12-26-world-physics-002.md).
 
  The first usable physics check is a free fall under the selected gravity in phase 004. Chepstow first selects the shared clock in phase 017. Phase 025 decides release readiness.
 

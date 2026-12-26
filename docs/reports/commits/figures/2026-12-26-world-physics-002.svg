@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 282" role="img" aria-labelledby="title desc">
+<title id="title">Error after each halving of the interval</title>
+<desc id="desc">At four, eight and sixteen intervals, the time error halves and the space error falls to one quarter. Each plot has an independent scale in millimetres.</desc>
+<rect width="800" height="282" rx="14" fill="#112837"/>
+<g font-family="sans-serif" font-size="16" fill="#eef6ff">
+<text x="40" y="36" font-weight="bold">Time · left endpoint error (mm)</text>
+<text x="424" y="36" font-weight="bold">Space · midpoint error (mm)</text>
+<path d="M45 60V201H360 M428 60V201H744" fill="none" stroke="#a0b2c2"/>
+<path d="M80 81H126V201H80Z M190 141H236V201H190Z M300 171H346V201H300Z" fill="#66ddc0"/>
+<path d="M463 81H509V201H463Z M573 171H619V201H573Z M683 193.5H729V201H683Z" fill="#ffc47e"/>
+<g text-anchor="middle">
+<text x="103" y="72">250</text><text x="213" y="132">125</text><text x="323" y="162">62.5</text>
+<text x="486" y="72">5.208</text><text x="596" y="162">1.302</text><text x="706" y="184">0.326</text>
+<text x="103" y="224">4</text><text x="213" y="224">8</text><text x="323" y="224">16</text>
+<text x="486" y="224">4</text><text x="596" y="224">8</text><text x="706" y="224">16</text>
+<text x="400" y="261">Equal subdivisions · independent vertical scales</text>
+</g></g></svg>

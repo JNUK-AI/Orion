@@ -12848,4 +12848,314 @@ package OrionDesign {
             runtimeTest = "tests/CorePhysics001Tests.cpp";
         }
     }
+
+    requirement <R511> physicsEvidenceObjective {
+        subject system : Orion;
+        doc /* Orion shall associate each physical requirement with a distinct machine-checkable verification objective. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Physical evidence and solver limits";
+            clause = "R511";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy physicsEvidenceObjective by editor;
+    verification def PhysicsEvidenceObjective {
+        subject sut : Orion;
+        doc /* Match each active suite to a unique requirement and proof file. */
+        objective { verify physicsEvidenceObjective; }
+        @VerificationTrace {
+            requirementId = "R511";
+            subsystem = "physicsEvidenceObjective";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Distinct requirement numbers give distinct proof slots in the physical evidence register.";
+            smtProof = "verification/smt/R511.py";
+            component = "src/orion/PhysicsEvidence.cpp, include/orion/PhysicsEvidence.h";
+            runtimeTest = "tests/CorePhysics002Tests.cpp";
+        }
+    }
+
+    requirement <R512> physicsEvidenceTypeSafety {
+        subject system : Orion;
+        doc /* Orion shall verify dimensional compatibility for supported physical operations. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Physical evidence and solver limits";
+            clause = "R512";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy physicsEvidenceTypeSafety by editor;
+    verification def PhysicsEvidenceTypeSafety {
+        subject sut : Orion;
+        doc /* Reject a duration where a length is required. */
+        objective { verify physicsEvidenceTypeSafety; }
+        @VerificationTrace {
+            requirementId = "R512";
+            subsystem = "physicsEvidenceTypeSafety";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Matching all seven powers excludes a mismatch on any axis.";
+            smtProof = "verification/smt/R512.py";
+            component = "src/orion/PhysicsEvidence.cpp, include/orion/PhysicsEvidence.h";
+            runtimeTest = "tests/CorePhysics002Tests.cpp";
+        }
+    }
+
+    requirement <R513> physicsEvidenceTransferProof {
+        subject system : Orion;
+        doc /* Orion shall establish formal conservation obligations for participating physical transfers. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Physical evidence and solver limits";
+            clause = "R513";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy physicsEvidenceTransferProof by editor;
+    verification def PhysicsEvidenceTransferProof {
+        subject sut : Orion;
+        doc /* Check paired entries and reject a missing credit. */
+        objective { verify physicsEvidenceTransferProof; }
+        @VerificationTrace {
+            requirementId = "R513";
+            subsystem = "physicsEvidenceTransferProof";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Equal debit and credit preserve the combined stock of two participants.";
+            smtProof = "verification/smt/R513.py";
+            component = "src/orion/PhysicsEvidence.cpp, include/orion/PhysicsEvidence.h";
+            runtimeTest = "tests/CorePhysics002Tests.cpp";
+        }
+    }
+
+    requirement <R514> physicsEvidenceAssumptions {
+        subject system : Orion;
+        doc /* Orion shall document mathematical assumptions, numerical approximations and proof boundaries for each physical solver. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Physical evidence and solver limits";
+            clause = "R514";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy physicsEvidenceAssumptions by editor;
+    verification def PhysicsEvidenceAssumptions {
+        subject sut : Orion;
+        doc /* Reject an incomplete declaration. */
+        objective { verify physicsEvidenceAssumptions; }
+        @VerificationTrace {
+            requirementId = "R514";
+            subsystem = "physicsEvidenceAssumptions";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "An approved record has nonempty assumptions, approximation and proof boundary.";
+            smtProof = "verification/smt/R514.py";
+            component = "src/orion/PhysicsEvidence.cpp, include/orion/PhysicsEvidence.h";
+            runtimeTest = "tests/CorePhysics002Tests.cpp";
+        }
+    }
+
+    requirement <R515> physicsReferenceOracle {
+        subject system : Orion;
+        doc /* Orion shall provide independent reference solutions for supported physical solver benchmarks. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Physical evidence and solver limits";
+            clause = "R515";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy physicsReferenceOracle by editor;
+    verification def PhysicsReferenceOracle {
+        subject sut : Orion;
+        doc /* Reject a missing reference and a biased trial. */
+        objective { verify physicsReferenceOracle; }
+        @VerificationTrace {
+            requirementId = "R515";
+            subsystem = "physicsReferenceOracle";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "The analytic integral of twice time at one second is independent of the trial result.";
+            smtProof = "verification/smt/R515.py";
+            component = "src/orion/PhysicsReference.cpp, include/orion/PhysicsEvidence.h";
+            runtimeTest = "tests/CorePhysics002Tests.cpp";
+        }
+    }
+
+    requirement <R516> physicsReferenceError {
+        subject system : Orion;
+        doc /* Orion shall measure numerical errors against declared reference solutions. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Physical evidence and solver limits";
+            clause = "R516";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy physicsReferenceError by editor;
+    verification def PhysicsReferenceError {
+        subject sut : Orion;
+        doc /* Measure signed and absolute errors near zero. */
+        objective { verify physicsReferenceError; }
+        @VerificationTrace {
+            requirementId = "R516";
+            subsystem = "physicsReferenceError";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "The absolute scalar error bounds the signed deviation in both directions.";
+            smtProof = "verification/smt/R516.py";
+            component = "src/orion/PhysicsReference.cpp, include/orion/PhysicsEvidence.h";
+            runtimeTest = "tests/CorePhysics002Tests.cpp";
+        }
+    }
+
+    requirement <R517> physicsReferenceRefinement {
+        subject system : Orion;
+        doc /* Orion shall demonstrate convergence under supported temporal and spatial refinement. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Physical evidence and solver limits";
+            clause = "R517";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy physicsReferenceRefinement by editor;
+    verification def PhysicsReferenceRefinement {
+        subject sut : Orion;
+        doc /* Halve time and space steps twice. */
+        objective { verify physicsReferenceRefinement; }
+        @VerificationTrace {
+            requirementId = "R517";
+            subsystem = "physicsReferenceRefinement";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Halving a positive step twice strictly reduces linear and quadratic errors.";
+            smtProof = "verification/smt/R517.py";
+            component = "src/orion/PhysicsReference.cpp, include/orion/PhysicsEvidence.h";
+            runtimeTest = "tests/CorePhysics002Tests.cpp";
+        }
+    }
+
+    requirement <R518> physicsReferenceThreshold {
+        subject system : Orion;
+        doc /* Orion shall reject benchmark results exceeding their approved accuracy thresholds. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Physical evidence and solver limits";
+            clause = "R518";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy physicsReferenceThreshold by editor;
+    verification def PhysicsReferenceThreshold {
+        subject sut : Orion;
+        doc /* Test equality and the next larger error. */
+        objective { verify physicsReferenceThreshold; }
+        @VerificationTrace {
+            requirementId = "R518";
+            subsystem = "physicsReferenceThreshold";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "The combined limit admits equality and rejects each positive excess.";
+            smtProof = "verification/smt/R518.py";
+            component = "src/orion/PhysicsReference.cpp, include/orion/PhysicsEvidence.h";
+            runtimeTest = "tests/CorePhysics002Tests.cpp";
+        }
+    }
+
+    requirement <R519> solverLimitsTolerances {
+        subject system : Orion;
+        doc /* Each physical solver shall declare applicable absolute and relative numerical tolerances. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Physical evidence and solver limits";
+            clause = "R519";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy solverLimitsTolerances by player;
+    verification def SolverLimitsTolerances {
+        subject sut : Orion;
+        doc /* Reject negative and missing limits. */
+        objective { verify solverLimitsTolerances; }
+        @VerificationTrace {
+            requirementId = "R519";
+            subsystem = "solverLimitsTolerances";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A positive absolute tolerance gives a positive bound even at a zero reference.";
+            smtProof = "verification/smt/R519.py";
+            component = "src/orion/SolverLimits.cpp, include/orion/PhysicsEvidence.h";
+            runtimeTest = "tests/CorePhysics002Tests.cpp";
+        }
+    }
+
+    requirement <R520> solverLimitsFiniteState {
+        subject system : Orion;
+        doc /* Orion shall detect non-finite physical values before committing candidate state. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Physical evidence and solver limits";
+            clause = "R520";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy solverLimitsFiniteState by player;
+    verification def SolverLimitsFiniteState {
+        subject sut : Orion;
+        doc /* Keep the old state after an invalid component. */
+        objective { verify solverLimitsFiniteState; }
+        @VerificationTrace {
+            requirementId = "R520";
+            subsystem = "solverLimitsFiniteState";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "One invalid component prevents replacement of the complete state.";
+            smtProof = "verification/smt/R520.py";
+            component = "src/orion/SolverLimits.cpp, include/orion/PhysicsEvidence.h";
+            tlaModel = "verification/tla/Candidate.tla";
+            runtimeTest = "tests/CorePhysics002Tests.cpp";
+        }
+    }
+
+    requirement <R521> solverLimitsStability {
+        subject system : Orion;
+        doc /* Orion shall enforce declared numerical stability limits during physical integration. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Physical evidence and solver limits";
+            clause = "R521";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy solverLimitsStability by player;
+    verification def SolverLimitsStability {
+        subject sut : Orion;
+        doc /* Reject an unstable step before publication. */
+        objective { verify solverLimitsStability; }
+        @VerificationTrace {
+            requirementId = "R521";
+            subsystem = "solverLimitsStability";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "At least four equal subdivisions of one unit keep each interval within one quarter.";
+            smtProof = "verification/smt/R521.py";
+            component = "src/orion/SolverLimits.cpp, include/orion/PhysicsEvidence.h, src/orion/Subdivision.h";
+            bmcProof = "verification/bmc/Subdivision.cpp";
+            runtimeTest = "tests/CorePhysics002Tests.cpp";
+        }
+    }
 }

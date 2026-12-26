@@ -27,6 +27,7 @@
 #include <orion/OperatingBundle.h>
 #include <orion/Operation.h>
 #include <orion/PhysicalProfile.h>
+#include <orion/PhysicsEvidence.h>
 #include <orion/Potable.h>
 #include <orion/Project.h>
 #include <orion/Quantity.h>

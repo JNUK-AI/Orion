@@ -2,9 +2,11 @@
 
 [Master plan](../PLAN.md) · Previous [Phase 001](./phase-001.MD) · Next [Phase 003](./phase-003.MD) · [Release gates](../PLAN.md#delivery-rules)
 
-**Planned · Orion · Areas 8**
+**Implemented · Orion · Area 8**
 
 Requires 001 · Add `O.R511–521` · Amend — · No retirements
+
+[Engineering report and verification results](../../../reports/commits/2026-12-26-world-physics-002.md)
 
 Make the evidence harness available before the first numerical solver.
 
@@ -89,7 +91,7 @@ ctest --preset headless -R '^(SourceChecks)[.]'
 
 Keep all new solvers disabled until the independent checks pass. Preserve original assets, inputs and failure traces. Re-run the listed controls before re-enabling the phase.
 
-- [ ] Validate the model and proof boundary before source changes.
-- [ ] Confirm test failure then success for each row. Check binding counts and rollback.
-- [ ] Pass the regression suites, reference checks and applicable Vanguard gates with no unexplained residuals.
-- [ ] Record both release launches and remaining limitations. Prepare the engineering report for any substantive commit.
+- [x] Validate the model and proof boundary before source changes.
+- [x] Confirm test failure then success for each row. Check binding counts and rollback.
+- [x] Pass the regression suites, reference checks and applicable Vanguard gates with no unexplained residuals.
+- [x] Record both release launches and remaining limitations. Prepare the engineering report for any substantive commit.
