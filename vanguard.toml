@@ -287,6 +287,7 @@ sources = [
     "src/orion/Residency.cpp",
     "src/orion/Replay.cpp",
     "src/orion/Assurance.cpp",
+    "src/orion/Boundary.cpp",
     "src/orion/Measure.cpp",
     "src/orion/Envelope.cpp",
     "src/orion/Generation.cpp",
@@ -316,6 +317,7 @@ sources = [
     "tests/CoreExchangeTests.cpp",
     "tests/CoreResidencyTests.cpp",
     "tests/CoreAssuranceTests.cpp",
+    "tests/CoreBoundaryTests.cpp",
     "tests/CoreMotionTests.cpp",
     "tests/CoreVehicleTests.cpp",
     "tests/CoreTrafficTests.cpp",
@@ -334,7 +336,7 @@ id = "unit_core"
 category = "unit"
 driver = "ctest"
 label = "unit"
-min_tests = 499
+min_tests = 501
 
 [[testing.gates]]
 id = "unit_python_features"
@@ -385,8 +387,8 @@ id = "performance_core"
 category = "performance"
 driver = "command"
 cmd = ["{build_dir}/core_tests", "--gtest_brief=1"]
-stdout_regex = "\\[  PASSED  \\] 499 tests\\."
-tests_run = 499
+stdout_regex = "\\[  PASSED  \\] 501 tests\\."
+tests_run = 501
 max_wall_s = 15.0
 max_rss_kb = 512000
 

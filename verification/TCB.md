@@ -288,3 +288,12 @@ The [review](assurance.py) trusts the producer of each record, its declared depe
 Digests identify content. They cannot establish authenticity or completeness.
 The [history control](history-assurance.json) covers one bounded insertion under the assumptions in the original harness.
 The review does not infer numerical accuracy or regional validity from a mathematical proof.
+
+## Regional contributions
+
+`R552` assumes two distinct endpoints and one directed network edge.
+The proof excludes the reverse direction when both endpoint identifiers agree.
+The [runtime checks](../tests/CoreBoundaryTests.cpp) also require canonical identifiers and a network relation.
+The [package reader](contribution.py) limits input to 65,536 bytes and rejects duplicate fields.
+The graph check requires a closed set of inputs and rejects cycles.
+These checks cannot establish a contributor's authority, survey accuracy or redistribution rights.

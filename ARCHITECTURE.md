@@ -1572,3 +1572,7 @@ The verification harness uses the core library. The editor owns evidence checks 
 ## Compositional assurance
 
 **`R551`** Orion shall check exact local balances and require equal transfers across one boundary with the same port and interval. The evidence review shall trace stale dependencies and block incomplete claims. See [AccountComposition](tests/CoreAssuranceTests.cpp).
+
+## Regional contributions
+
+**`R552`** Orion shall reject inconsistent directed links between adjacent regions. Bound package input and reject incomplete or cyclic dependency graphs. See [BoundaryAgreement](tests/CoreBoundaryTests.cpp).

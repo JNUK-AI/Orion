@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 100" role="img">
+<title>Bound input and Resolve inputs and Compare links</title>
+<rect x="10" y="15" width="205" height="70" rx="8" fill="#164660"/>
+<text x="112" y="56" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">Bound input</text>
+<text x="222" y="58" fill="#60819a" font-size="23">→</text>
+<rect x="250" y="15" width="205" height="70" rx="8" fill="#14645a"/>
+<text x="352" y="56" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">Resolve inputs</text>
+<text x="462" y="58" fill="#60819a" font-size="23">→</text>
+<rect x="490" y="15" width="205" height="70" rx="8" fill="#763d22"/>
+<text x="592" y="56" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">Compare links</text>
+</svg>

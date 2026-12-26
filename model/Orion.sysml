@@ -13746,4 +13746,32 @@ package OrionDesign {
             runtimeTest = "tests/CoreAssuranceTests.cpp";
         }
     }
+
+    requirement <R552> boundaryAgreement {
+        subject system : Orion;
+        doc /* Orion shall reject inconsistent directed links between adjacent regions. Bound package input and reject incomplete or cyclic dependency graphs. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Regional contributions";
+            clause = "R552";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy boundaryAgreement by editor;
+    verification def BoundaryAgreement {
+        subject sut : Orion;
+        doc /* Agreement on the two directed endpoints excludes a reversed link between distinct objects. */
+        objective { verify boundaryAgreement; }
+        @VerificationTrace {
+            requirementId = "R552";
+            subsystem = "boundaryAgreement";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Agreement on the two directed endpoints excludes a reversed link between distinct objects.";
+            smtProof = "verification/smt/R552.py";
+            component = "include/orion/Boundary.h, src/orion/Boundary.cpp, verification/contribution.py";
+            runtimeTest = "tests/CoreBoundaryTests.cpp";
+        }
+    }
 }
