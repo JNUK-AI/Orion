@@ -150,6 +150,40 @@ class Authoring(unittest.TestCase):
             raise TimeoutError("Editor response timeout")
         return json.loads(process.stdout.readline())
 
+    def test_migration(self):
+        """Use a retained v2 baseline across two fresh paths and sessions."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            legacy = root / "legacy.world"
+            migrated = root / "current.world"
+            retry = root / "retry.world"
+            output = root / "export.world"
+            edit = call("edit", edits=[dict(op="create", name="Station")])
+            exchange(EDITOR, legacy, [edit, call("save")])
+            original = legacy.read_bytes()
+            subprocess.run([EDITOR, "--migrate", legacy, migrated], check=True)
+            subprocess.run([EDITOR, "--migrate", legacy, retry, migrated], check=True)
+            self.assertEqual(migrated.read_bytes(), retry.read_bytes())
+            self.assertEqual(original, legacy.read_bytes())
+            first = self.inspect_object(migrated)
+            second = self.inspect_object(retry)
+            self.assertEqual(first["id"], second["id"])
+            self.assertEqual(first["objectId"], second["objectId"])
+            self.assertNotEqual(first["generation"], second["generation"])
+            self.assertRegex(first["objectId"], "^[0-9a-f]{32}$")
+            subprocess.run([PLAYER, "--smoke", migrated], check=True, timeout=25)
+            report = subprocess.check_output(
+                [EDITOR, "--export-v1", migrated, output], text=True
+            )
+            self.assertIn("allocator", report)
+            self.assertNotIn("objectId", self.inspect_object(output))
+
+    @staticmethod
+    def inspect_object(path):
+        """Read one object through an isolated control session."""
+        reply = exchange(EDITOR, path, [call("inspect")])[0]
+        return json.loads(reply["content"][0]["text"])["entities"][0]
+
     def test_unavailable(self):
         """Fail before entity resolution even when a client requests a save."""
         with tempfile.TemporaryDirectory() as folder:

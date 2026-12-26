@@ -29,13 +29,13 @@ A test result cannot change a decision. Record acceptance, replacement or an imp
 | Decision | Reviewer | Status | Review question |
 |---|---|---|---|
 | 001 | Jonathan Noble | Pending | Which frame preserves centimetre detail at the control offset? |
-| 002 | Jonathan Noble | Pending | Who resolves two candidate identities after an import? |
+| 002 | Jonathan Noble | [Phase D approved](2026-12-26-architecture-d.md) | Who resolves two candidate identities after an import? |
 | 003 | Jonathan Noble | Pending | Which quantities require a kind and frame before comparison? |
 | 004 | Jonathan Noble | Pending | Can a query recover the evidence known before a correction? |
 | 005 | Jonathan Noble | Pending | Can a selected pipe trace reach every source and override? |
 | 006 | Jonathan Noble | Pending | Who owns a transfer after one solver rejects a step? |
 | 007 | Jonathan Noble | Pending | Can a partition unload without losing the object owner? |
-| 008 | Jonathan Noble | [Phase C scope approved](2026-12-26-architecture-c.md) | Can a stale writer replace a newer draft? |
+| 008 | Jonathan Noble | [Phase C](2026-12-26-architecture-c.md) and [Phase D migration approved](2026-12-26-architecture-d.md) | Can a stale writer replace a newer draft? |
 | 009 | Jonathan Noble | Pending | Which inputs, tools and order reproduce a run? |
 | 010 | Jonathan Noble | Pending | Does the evidence support each guarantee within its bounds? |
 | 011 | Jonathan Noble | Pending | Can reviewers resolve identity and rights independently? |

@@ -69,6 +69,11 @@ Json describe(const World& world, Id identity, const Entity& entity, bool cone)
         { "enabled", entity.enabled }, { "visible", world.visible(identity) }, { "position", vector(t.position) },
         { "rotation", vector(t.rotation) }, { "scale", vector(t.scale) },
         { "worldPosition", vector(glm::vec3(world.matrix(identity)[3])) }, { "behaviours", Json::array() } };
+    if (world.identities() != nullptr) {
+        const ObjectHandle handle = world.handle(identity);
+        result.emplace("objectId", handle.object);
+        result.emplace("generation", handle.generation);
+    }
     if (entity.surface) {
         const Surface& s    = *entity.surface;
         result["mesh"]      = s.key.empty() ? "(linked OBJ)" : s.key;
@@ -359,7 +364,8 @@ Json summary(const ControlTarget& target, bool canSave)
                      : session.paused() ? "paused"
                                         : "playing" },
         { "count", current(target).entities().size() }, { "selected", target.selected },
-        { "dirty", target.document.dirty() }, { "canSave", canSave && !session.active() } };
+        { "dirty", target.document.dirty() },
+        { "canSave", canSave && !session.active() && !target.document.draft().readOnly() } };
 }
 
 Json execute(ControlTarget& target, const std::string& name, const Json& args, bool canSave)

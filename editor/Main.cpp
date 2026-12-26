@@ -6,6 +6,7 @@
 #include <chrono>
 #include <fstream>
 #include <iostream>
+#include <orion/Project.h>
 
 namespace {
 namespace UI = ImGui;
@@ -232,6 +233,43 @@ void Editor::checkSmoke(int frame) const
 }
 
 namespace {
+/// @brief Convert one project without opening a window.
+/// @details Require an explicit command and a fresh output path.
+/// @param arguments Conversion command and paths.
+/// @return Exit code for a conversion or no result for ordinary startup.
+std::optional<int> convertProject(std::span<char*> arguments)
+{
+    if (arguments.empty()) {
+        return { };
+    }
+    const std::string_view mode = arguments.front();
+    if ((mode != "--migrate") && (mode != "--export-v1")) {
+        return { };
+    }
+    if ((arguments.size() != 3) && !((mode == "--migrate") && (arguments.size() == 4))) {
+        throw std::invalid_argument("Expected source, fresh destination and optional migration baseline");
+    }
+    Orion::Registry registry;
+    registerProject(registry);
+    if (mode == "--export-v1") {
+        std::cout << Orion::exportLegacy(arguments[1], arguments[2], registry) << '\n';
+        return 0;
+    }
+    std::optional<Orion::MigrationMap> retry;
+    if (arguments.size() == 4) {
+        const Orion::World baseline = Orion::loadProject(arguments[3], registry);
+        if (baseline.readOnly() || (baseline.identities() == nullptr)) {
+            throw std::runtime_error("Expected a supported version 2 baseline");
+        }
+        retry = baseline.identities()->origin;
+    }
+    const Orion::MigrationMap map
+        = Orion::migrateProject(arguments[1], arguments[2], registry, retry ? &*retry : nullptr);
+    std::cout << "Namespace " << map.space << " mapped " << map.legacy.size()
+              << " objects. Earlier deletions are unknown.\n";
+    return 0;
+}
+
 /// @brief Interpret command line arguments after removing the MSAA option.
 /// @details Borrow the argument array for the duration of editor startup.
 struct Launch {
@@ -327,6 +365,10 @@ void runFrames(Studio::Editor& editor, Orion::Desktop& desktop, bool smoke)
 int main(int argc, char** argv)
 try {
     std::span<char*> arguments(argv + 1, static_cast<unsigned long>(argc - 1));
+    const std::optional<int> conversion = convertProject(arguments);
+    if (conversion) {
+        return *conversion;
+    }
     std::optional<int> samples = Orion::Desktop::takeSamples(arguments);
     const Launch launch { arguments };
     if (!samples || !launch.valid()) {

@@ -133,3 +133,11 @@ Inspect the draft before you disconnect. Keep the session open while you recover
 
 The visible editor can save a separate copy. The control channel cannot redirect the launch file.
 If the diagnostic reports uncertain durability, inspect the file on disk before any retry.
+
+## Version 2 object references
+
+Inspection of a migrated project adds `objectId` and `generation` beside the numeric `id` on each entity.
+The object key uses 32 lower case hexadecimal digits. Play preserves the object key and starts another generation.
+
+Use numeric identifiers for existing edit operations within this session. Inspect again after a reload or a change of branch.
+Do not reuse a numeric selection from another project. Use the [migration commands](Editor.md#project-migration) outside the control session.

@@ -21,6 +21,25 @@ Surface importObj(const std::filesystem::path& path);
 /// @param e Entity to validate without modification.
 void validateEntity(const Entity& e);
 
+/// @brief Migrate a legacy document into a fresh destination.
+/// @details Validate a complete round trip before publication. Unknown fields require review.
+/// @param source Existing version 1 file.
+/// @param destination New version 2 file.
+/// @param registry Installed capabilities.
+/// @param retry Optional prior assignment for the same source.
+/// @return Persistent migration decision for future attempts.
+MigrationMap migrateProject(const std::filesystem::path& source, const std::filesystem::path& destination,
+    const Registry& registry, const MigrationMap* retry = nullptr);
+
+/// @brief Export a lossy legacy copy.
+/// @details Require a fresh path and a supported version 2 source.
+/// @param source Version 2 project.
+/// @param destination Fresh version 1 path.
+/// @param registry Available components.
+/// @return List of omitted identity and relationship data.
+std::string exportLegacy(
+    const std::filesystem::path& source, const std::filesystem::path& destination, const Registry& registry);
+
 /// @brief Save a project atomically on Linux.
 /// @details Create a fresh path or replace the exact loaded parent. Advance the private parent on success.
 /// A conflict preserves the draft. Inspect the root after a durability warning. Serialise calls per draft.

@@ -8,7 +8,9 @@
 A reviewer can identify the pipe across imports, inspect both sources, retain a manual correction and reconstruct either published interpretation.
 A scenario can reproduce the selected revision without changing the evidence behind it.
 
-**Status.** Physics implementation stays on hold. Jonathan Noble approved decision 012 for Phase B only on 26 December 2026. Jonathan Noble approved decision 008 for Phase C only on 26 December 2026. Migration and the other ten decisions remain pending.
+**Status.** Physics implementation stays on hold. Jonathan Noble approved decision 012 for Phase B only on 26 December 2026. Jonathan Noble approved decision 008 for Phase C only on 26 December 2026.
+
+On 26 December 2026 Jonathan Noble approved decision 002 and the migration scope of decision 008 for Phase D. Nine decisions remain pending.
 
 The phase letters distinguish architecture work from the numbered physics programme.
 The plan orders delivery and proposes tests. Requirement wording and allocations remain subject to separate review.

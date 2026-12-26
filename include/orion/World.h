@@ -6,6 +6,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <orion/Identity.h>
 #include <orion/Namespace.h>
 #include <string>
 #include <type_traits>
@@ -424,6 +425,57 @@ struct SoundCue {
 /// @details Parent links must remain acyclic. Reacquire references after deletion or snapshot replacement.
 class World {
 public:
+    /// @brief Inspect persistent state.
+    /// @details A version 1 world has no table.
+    /// @return Borrowed table or null.
+    const ObjectTable* identities() const;
+
+    /// @brief Get a generation bound handle.
+    /// @details Throw for a missing object or a legacy world.
+    /// @param local Numeric entity identifier.
+    /// @return Handle with the durable object key.
+    ObjectHandle handle(Id local) const;
+
+    /// @brief Resolve a compact handle.
+    /// @details Reject another generation or an earlier allocation.
+    /// @param reference Handle to check.
+    /// @return Resident identifier or zero.
+    Id resolve(const ObjectHandle& reference) const;
+
+    /// @brief Locate a resident object.
+    /// @details Unloaded or retired keys have no local identifier.
+    /// @param key Persistent key.
+    /// @return Local identifier or zero.
+    Id locate(const std::string& key) const;
+
+    /// @brief Add an independent relation.
+    /// @details Reject malformed and retired keys. Permit unloaded endpoints.
+    /// @param link Typed directed connection.
+    void connect(ObjectLink link);
+
+    /// @brief Attach a revision.
+    /// @details Require a resident owner and unique representation revision.
+    /// @param form Versioned representation.
+    void represent(Representation form);
+
+    /// @brief Import another district.
+    /// @details Rebuild local references atomically. Reject collisions before changing the draft.
+    /// @param incoming Independently loaded world.
+    /// @param remap Allocate fresh incoming identities for an explicit copy.
+    /// @return Incoming to local handle translation.
+    std::map<Id, Id> merge(const World& incoming, bool remap = false);
+
+    /// @brief Detach a subtree without retirement.
+    /// @details Keep its logical endpoints. Merge the result to reload it.
+    /// @param root Independent transform root.
+    /// @return Detached district.
+    World unload(Id root);
+
+    /// @brief Check the write boundary.
+    /// @details Unknown fields and runtime branches prevent publication.
+    /// @return True for a protected file or branch.
+    bool readOnly() const;
+
     /// @brief Admit an empty project with its required capabilities.
     /// @details Reject missing providers before entity decoding.
     /// @param registry Trusted definitions from the application.
@@ -528,6 +580,19 @@ private:
     std::map<Id, Id> m_parents; ///< One direct parent per live ID, zero at the root.
     std::vector<std::string> m_requirements; ///< Required installed capabilities.
     friend class Document;
+    friend class Simulation;
+    friend struct Envelope;
+    std::optional<ObjectTable> m_table; ///< Version 2 history only.
+    std::string m_generation; ///< Session identity outside content equality.
+    bool m_protected = false; ///< Unsupported fields or runtime branch.
+    /// @brief Copy links for a duplicated subtree.
+    /// @details Translate internal edges and preserve external destinations.
+    /// @param copies Original and copied local identifiers.
+    void copyLinks(const std::map<Id, Id>& copies);
+    /// @brief Retain allocation history when restoring a gesture.
+    /// @details Preserve the durable high water mark across undo.
+    /// @param previous Prior draft.
+    void retainHistory(const World& previous);
     friend void saveProject(const std::filesystem::path& path, const World& world);
     friend World loadProject(const std::filesystem::path& path, const Registry& registry);
     mutable std::shared_ptr<const struct FileParent> m_parentFile; ///< Save metadata outside authored history.

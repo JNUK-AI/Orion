@@ -112,6 +112,13 @@ Id World::create(std::string name, std::optional<Id> restored)
     Id id = restored.value_or(m_next);
     if (!static_cast<bool>(id) || (id == std::numeric_limits<Id>::max()) || contains(id))
         throw std::invalid_argument("Invalid or duplicate entity ID");
+    if (m_table) {
+        const std::string key = newObject();
+        if ((id < m_next) || (locate(key) != 0) || m_table->retired.contains(key)) {
+            throw std::invalid_argument("Object identity collision or retired handle");
+        }
+        m_table->objects.emplace(id, key);
+    }
     m_entities[id].name = std::move(name);
     m_parents[id]       = 0;
     m_next              = std::max(m_next, id + 1);
@@ -156,6 +163,7 @@ Id World::duplicate(Id root)
         copies[source]     = copy;
         m_parents.at(copy) = source == root ? parent(source) : copies.at(parent(source));
     }
+    copyLinks(copies);
     at(copies.at(root)).name += " copy";
     return copies.at(root);
 }
@@ -163,6 +171,14 @@ Id World::duplicate(Id root)
 void World::erase(Id root)
 {
     for (Id id : branch(root)) {
+        if (m_table) {
+            const std::string key = m_table->objects.at(id);
+            m_table->retired.insert(key);
+            m_table->objects.erase(id);
+            std::erase_if(
+                m_table->links, [&](const ObjectLink& link) { return (link.from == key) || (link.to == key); });
+            std::erase_if(m_table->forms, [&](const Representation& form) { return form.object == key; });
+        }
         m_entities.erase(id);
         m_parents.erase(id);
     }
@@ -217,6 +233,7 @@ bool Document::undo()
     m_future.push_back(std::move(m_committed));
     m_committed = std::move(m_past.back());
     m_past.pop_back();
+    m_committed.retainHistory(m_draft);
     m_draft              = m_committed;
     m_draft.m_parentFile = m_saved.m_parentFile;
     return true;
@@ -230,6 +247,7 @@ bool Document::redo()
     m_past.push_back(std::move(m_committed));
     m_committed = std::move(m_future.back());
     m_future.pop_back();
+    m_committed.retainHistory(m_draft);
     m_draft              = m_committed;
     m_draft.m_parentFile = m_saved.m_parentFile;
     return true;
@@ -370,6 +388,6 @@ bool World::operator==(const World& other) const
 {
     return (apertures == other.apertures) && (ambience == other.ambience) && (sounds == other.sounds)
         && (ambientMix == other.ambientMix) && (m_entities == other.m_entities) && (m_parents == other.m_parents)
-        && (m_next == other.m_next) && (m_requirements == other.m_requirements);
+        && (m_table == other.m_table) && (m_next == other.m_next) && (m_requirements == other.m_requirements);
 }
 }

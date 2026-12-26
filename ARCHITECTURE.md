@@ -1528,3 +1528,11 @@ The verification harness uses the core library. The editor owns evidence checks 
 **`R535`** Orion shall synchronise staged bytes before rename and the directory after rename. Distinguish a conflict, a failure before rename and uncertain durability after rename. Inspect the installed root on uncertainty. See [PublicationOutcome](tests/CoreLegacyTests.cpp).
 
 **`R536`** Orion shall check the loaded or saved parent for each local generation bundle. A conflict shall preserve the active snapshot and the installed bundle. See [GenerationParent](tests/GenerationTests.cpp).
+
+## Persistent identity and migration
+
+**`R537`** In version 2 Orion shall preserve canonical 128-bit object identifiers and retired allocations across reload. Reject stale handles from another load or Play session. Retain numeric controls. See [PersistentObjects](tests/CoreIdentityTests.cpp).
+
+**`R538`** Orion shall keep typed service, network and ownership links independent of transform parents. Retain unloaded references and remap internal links on duplication. Merge distinct objects and reject identity collisions before installation. See [ObjectRelations](tests/CoreIdentityTests.cpp).
+
+**`R539`** Orion shall migrate version 1 to a fresh version 2 path with one namespace and a reusable legacy map. Validate versioned components and linked assets before publication. Protect unknown data. Require an explicit export and loss report for downgrade. See [ProjectMigration](tests/CoreIdentityTests.cpp).

@@ -13326,4 +13326,88 @@ package OrionDesign {
             runtimeTest = "tests/GenerationTests.cpp";
         }
     }
+
+    requirement <R537> persistentObjects {
+        subject system : Orion;
+        doc /* In version 2 Orion shall preserve canonical 128-bit object identifiers and retired allocations across reload. Reject stale handles from another load or Play session. Retain numeric controls. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Persistent identity and migration";
+            clause = "R537";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy persistentObjects by editor;
+    verification def PersistentObjects {
+        subject sut : Orion;
+        doc /* The next compact allocation exceeds the last issued handle even after deletion. */
+        objective { verify persistentObjects; }
+        @VerificationTrace {
+            requirementId = "R537";
+            subsystem = "persistentObjects";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "The next compact allocation exceeds the last issued handle even after deletion.";
+            smtProof = "verification/smt/R537.py";
+            component = "include/orion/World.h, include/orion/Identity.h, src/orion/Identity.cpp, src/orion/World.cpp, src/orion/Simulation.cpp, src/orion/control/Tools.cpp";
+            runtimeTest = "tests/CoreIdentityTests.cpp";
+        }
+    }
+
+    requirement <R538> objectRelations {
+        subject system : Orion;
+        doc /* Orion shall keep typed service, network and ownership links independent of transform parents. Retain unloaded references and remap internal links on duplication. Merge distinct objects and reject identity collisions before installation. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Persistent identity and migration";
+            clause = "R538";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy objectRelations by editor;
+    verification def ObjectRelations {
+        subject sut : Orion;
+        doc /* An injective remap of two endpoints preserves a distinct pair in the copied network. */
+        objective { verify objectRelations; }
+        @VerificationTrace {
+            requirementId = "R538";
+            subsystem = "objectRelations";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "An injective remap of two endpoints preserves a distinct pair in the copied network.";
+            smtProof = "verification/smt/R538.py";
+            component = "src/orion/Identity.cpp, src/orion/World.cpp, include/orion/Identity.h";
+            runtimeTest = "tests/CoreIdentityTests.cpp";
+        }
+    }
+
+    requirement <R539> projectMigration {
+        subject system : Orion;
+        doc /* Orion shall migrate version 1 to a fresh version 2 path with one namespace and a reusable legacy map. Validate versioned components and linked assets before publication. Protect unknown data. Require an explicit export and loss report for downgrade. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Persistent identity and migration";
+            clause = "R539";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy projectMigration by editor;
+    verification def ProjectMigration {
+        subject sut : Orion;
+        doc /* A migration needs a fresh destination, a valid map and a successful comparison. */
+        objective { verify projectMigration; }
+        @VerificationTrace {
+            requirementId = "R539";
+            subsystem = "projectMigration";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A migration needs a fresh destination, a valid map and a successful comparison.";
+            smtProof = "verification/smt/R539.py";
+            component = "src/orion/Project.cpp, include/orion/Project.h, src/orion/Envelope.cpp, src/orion/Envelope.h, editor/Main.cpp";
+            runtimeTest = "tests/CoreIdentityTests.cpp";
+        }
+    }
 }

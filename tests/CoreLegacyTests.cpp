@@ -128,7 +128,7 @@ TEST_F(Persistence, LegacyScene)
     expectMissingDrive(file, registry);
     registry.addBehaviour("Drive", { { "speed", 1 } }, [](Entity&, const Parameters&, const Step&) { });
     const World loaded = loadProject(file, registry);
-    saveProject(file, loaded);
+    EXPECT_THROW(saveProject(file, loaded), std::runtime_error);
     const World copy = loadProject(file, registry);
     checkChild(copy);
     checkScript(copy);
@@ -136,7 +136,7 @@ TEST_F(Persistence, LegacyScene)
     std::ifstream saved(file);
     std::stringstream contents;
     contents << saved.rdbuf();
-    EXPECT_EQ(contents.str().find("futureField"), std::string::npos);
+    EXPECT_NE(contents.str().find("futureField"), std::string::npos);
 }
 
 /// @brief Isolate independent local writers.

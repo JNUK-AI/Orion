@@ -1,3 +1,4 @@
+#include "Envelope.h"
 #include "Publication.h"
 #include <algorithm>
 #include <cmath>
@@ -273,7 +274,8 @@ std::vector<std::string> requiredKeys(const Node& root)
     for (const Node::iterator::value_type& field : root) {
         require(field.first.IsScalar() && fields.insert(field.first.Scalar()).second, "Ambiguous project header");
     }
-    require(root["version"].as<int>() == 1, "Unsupported project version");
+    const int version = root["version"].as<int>();
+    require((version == 1) || (version == 2), "Unsupported project version");
     const Node keys = root["requires"];
     if (!keys) {
         return { };
@@ -286,9 +288,14 @@ std::vector<std::string> requiredKeys(const Node& root)
     }
     return result;
 }
-}
 
-void saveProject(const std::filesystem::path& path, const World& world)
+/// @brief Build a supported document without changing the file.
+/// @details Rebase mesh links to the target path.
+/// @param path Intended location.
+/// @param world Authored components.
+/// @param legacy Emit only version 1 fields.
+/// @return Complete document bytes.
+std::string document(const fs::path& path, const World& world, bool legacy)
 {
     Node root;
     root["version"] = 1;
@@ -303,16 +310,77 @@ void saveProject(const std::filesystem::path& path, const World& world)
         node["parent"] = world.parent(id);
         root["entities"].push_back(node);
     }
-    world.m_parentFile = publishFile(path, YAML::Dump(root) + "\n", world.m_parentFile);
+    if (!legacy && (world.identities() != nullptr)) {
+        Envelope::encode(world, root);
+    }
+    return YAML::Dump(root) + "\n";
+}
+
+/// @brief Check a candidate before installation.
+/// @details Decode all assets from the new path and compare canonical content.
+/// @param path Intended destination.
+/// @param world Original world with the selected identity policy.
+/// @param registry Installed definitions.
+/// @param legacy True for an explicit downgrade.
+void publishCopy(const fs::path& path, const World& world, const Registry& registry, bool legacy)
+{
+    const std::string bytes = document(path, world, legacy);
+    const World candidate   = Envelope::decodeProject(path, bytes, registry);
+    require(!candidate.readOnly() && (document(path, candidate, legacy) == bytes), "Migration comparison failed");
+    for (const auto& [local, entity] : world.entities()) {
+        if (entity.surface) {
+            require(
+                candidate.at(local).surface.value().source == entity.surface->source, "Migration changed a mesh link");
+        }
+    }
+    publishFile(path, bytes, nullptr);
+}
+}
+
+void saveProject(const std::filesystem::path& path, const World& world)
+{
+    require(
+        !world.readOnly(), "Read-only project. Preserve the original and review unsupported fields or runtime state.");
+    world.m_parentFile = publishFile(path, document(path, world, false), world.m_parentFile);
+}
+
+MigrationMap migrateProject(const std::filesystem::path& source, const std::filesystem::path& destination,
+    const Registry& registry, const MigrationMap* retry)
+{
+    World world = loadProject(source, registry);
+    Envelope::upgrade(world, retry);
+    publishCopy(destination, world, registry, false);
+    return world.identities()->origin;
+}
+
+std::string exportLegacy(
+    const std::filesystem::path& source, const std::filesystem::path& destination, const Registry& registry)
+{
+    const World world = loadProject(source, registry);
+    require(!world.readOnly() && (world.identities() != nullptr), "Expected a supported version 2 project");
+    const ObjectTable& table = *world.identities();
+    publishCopy(destination, world, registry, true);
+    return "Removed namespace, source digest, component versions, legacy map and allocator. Objects: "
+        + std::to_string(table.objects.size()) + ", retired: " + std::to_string(table.retired.size())
+        + ", links: " + std::to_string(table.links.size()) + ", representations: " + std::to_string(table.forms.size());
 }
 
 World loadProject(const std::filesystem::path& path, const Registry& registry)
 {
     const std::shared_ptr<const FileParent> parent = readParent(path);
-    const Node root                                = YAML::Load(parent->bytes);
-    World result                                   = World::admit(registry, requiredKeys(root));
-    result.m_parentFile                            = parent;
-    Node entities                                  = root["entities"];
+    World world                                    = Envelope::decodeProject(path, parent->bytes, registry);
+    world.m_parentFile                             = parent;
+    return world;
+}
+
+World Envelope::decodeProject(const std::filesystem::path& path, const std::string& bytes, const Registry& registry)
+{
+    const std::vector<Node> documents = YAML::LoadAll(bytes);
+    require(documents.size() == 1, "Expected one project document");
+    const Node root    = documents.front();
+    World result       = World::admit(registry, requiredKeys(root));
+    result.m_protected = unknown(root);
+    Node entities      = root["entities"];
     require(entities.IsSequence(), "Expected an entity list");
     AssetCache assets;
     fs::path directory = fs::absolute(path).parent_path();
@@ -323,6 +391,9 @@ World loadProject(const std::filesystem::path& path, const Registry& registry)
     // Resolve references only once forward-declared parents exist.
     for (Node::iterator::value_type node : entities)
         require(result.reparent(node["id"].as<Id>(), node["parent"].as<Id>()), "Cyclic or missing parent");
+    if (root["version"].as<int>() == 2) {
+        restore(result, root);
+    }
     return result;
 }
 }

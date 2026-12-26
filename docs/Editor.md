@@ -73,3 +73,30 @@ The editor accepts a replacement only while the last loaded or saved file still 
 On a conflict, keep the draft open. Use **Save As** to a fresh name and compare both versions before you reconcile them.
 On a durability warning, inspect the named file before you retry. The replacement can already be visible.
 Undo changes the draft. It does not change the parent used by the next save.
+
+## Project migration
+
+Use a new path. Keep the original project and its assets. The editor checks the result before it creates the file.
+The first command allocates a namespace. The second repeats the migration with the retained assignment.
+Give all contributors the same migrated baseline before they make independent edits.
+
+```sh
+./build/dev/editor --migrate source.world baseline.world
+./build/dev/editor --migrate source.world retry.world baseline.world
+./build/dev/player --smoke baseline.world
+```
+
+A retry needs the original source bytes. The map contains only objects present in the source.
+Version 1 cannot reveal earlier deletions. Version 2 retains the next allocation and retired identities.
+New projects still use version 1 until explicit migration. Ordinary saves preserve the loaded version.
+
+An unknown optional field protects the file from save and conversion. Review that field before migration.
+A missing required capability or incompatible component schema stops loading.
+A successful conversion leaves the source untouched. Open the new file explicitly after review.
+
+For a legacy consumer, request a separate lossy export. Keep the loss report with the copy.
+The export omits identity history, component versions, logical connections and representation records.
+
+```sh
+./build/dev/editor --export-v1 baseline.world compatibility.world
+```

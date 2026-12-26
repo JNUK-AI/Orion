@@ -88,6 +88,10 @@ void Simulation::play(const World& source, const Registry& registry)
     Simulation candidate;
     candidate.m_physics = registry.sessionProfile();
     candidate.m_world   = source;
+    if (source.identities() != nullptr) {
+        candidate.m_world->m_generation = newObject();
+        candidate.m_world->m_protected  = true;
+    }
     for (const auto& [key, behaviour] : registry.behaviours()) {
         candidate.m_prototypes.emplace(key, behaviour.second);
     }

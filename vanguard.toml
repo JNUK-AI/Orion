@@ -278,6 +278,10 @@ sources = [
     "src/orion/Mesh.cpp",
     "src/orion/MeshBuilder.cpp",
     "src/orion/Project.cpp",
+    "src/orion/Identity.cpp",
+    "src/orion/Envelope.cpp",
+    "src/orion/Generation.cpp",
+    "src/orion/Utility.cpp",
     "src/orion/Publication.cpp",
     "src/orion/Frame.cpp",
     "src/orion/Character.cpp",
@@ -296,6 +300,7 @@ sources = [
     "tests/CorePhysics001Tests.cpp",
     "tests/CorePhysics002Tests.cpp",
     "tests/CoreLegacyTests.cpp",
+    "tests/CoreIdentityTests.cpp",
     "tests/CoreMotionTests.cpp",
     "tests/CoreVehicleTests.cpp",
     "tests/CoreTrafficTests.cpp",
@@ -314,7 +319,7 @@ id = "unit_core"
 category = "unit"
 driver = "ctest"
 label = "unit"
-min_tests = 462
+min_tests = 469
 
 [[testing.gates]]
 id = "unit_python_features"
@@ -365,8 +370,8 @@ id = "performance_core"
 category = "performance"
 driver = "command"
 cmd = ["{build_dir}/core_tests", "--gtest_brief=1"]
-stdout_regex = "\\[  PASSED  \\] 462 tests\\."
-tests_run = 462
+stdout_regex = "\\[  PASSED  \\] 469 tests\\."
+tests_run = 469
 max_wall_s = 15.0
 max_rss_kb = 512000
 

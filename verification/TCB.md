@@ -220,3 +220,10 @@ Trust the linked application to register its installed capabilities accurately. 
 `R534` models two writers in lock order with distinct successor identities. `R535` assumes atomic rename and models the final barrier.
 `R536` checks state retention on conflict. The obligations assume stable directories, cooperating writers and correct system calls.
 Process tests cover local Linux behaviour. They cannot establish persistence across power loss or exclusion of external writers.
+
+## Persistent identity
+
+`R537` assumes a valid high water mark. `R538` models two endpoints under a common positive translation.
+The implementation checks individual keys and uses an explicit map for copies. `R539` models the publication conditions as binary variables.
+
+Tests check file contents and failed transitions. The proofs assume distinct allocations and reliable storage. They cannot reconstruct earlier deletions.
