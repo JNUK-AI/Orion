@@ -219,6 +219,26 @@ TEST(StableGeneration, Canonical)
     EXPECT_EQ(directed->graph.links.front().from, directed->ids.at("east"));
 }
 
+/// @brief Reject a stale bundle.
+/// @details Keep the accepted run and validate the winning bytes.
+TEST(GenerationParent, RejectStale)
+{
+    Files files;
+    const std::filesystem::path path = files.root / "bundle";
+    GenerationStore writer;
+    writer.publish(fixture(), policy(), path);
+    GenerationStore other;
+    other.load(path, policy());
+    const GenerationSnapshot prior = other.current();
+    GenerationPlan plan            = fixture();
+    plan.observations.push_back({ rating, "B", "meter", 3.0, "L/s" });
+    writer.publish(plan, policy(), path);
+    EXPECT_THROW(other.publish(fixture(), policy(), path), std::runtime_error);
+    EXPECT_EQ(other.current(), prior);
+    other.load(path, policy());
+    EXPECT_EQ(other.current()->bytes, writer.current()->bytes);
+}
+
 /// @brief Compare the expected inputs and check complete output bytes.
 /// @details Corrupt metadata and file contents separately before a valid retry.
 TEST(GenerationManifest, RoundTrip)

@@ -527,6 +527,10 @@ private:
     std::map<Id, Entity> m_entities; ///< Components indexed by live ID.
     std::map<Id, Id> m_parents; ///< One direct parent per live ID, zero at the root.
     std::vector<std::string> m_requirements; ///< Required installed capabilities.
+    friend class Document;
+    friend void saveProject(const std::filesystem::path& path, const World& world);
+    friend World loadProject(const std::filesystem::path& path, const Registry& registry);
+    mutable std::shared_ptr<const struct FileParent> m_parentFile; ///< Save metadata outside authored history.
     Id m_next { 1 }; ///< Next identity available for creation.
 };
 }

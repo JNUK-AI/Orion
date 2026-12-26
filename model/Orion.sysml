@@ -13242,4 +13242,88 @@ package OrionDesign {
             runtimeTest = "tests/HostTests.cpp";
         }
     }
+
+    requirement <R534> localPublication {
+        subject system : Orion;
+        doc /* Orion shall create a project only at a free path. For replacement, lock the local directory and compare the saved parent before publication. Preserve access modes and reject stale drafts without loss. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Local publication";
+            clause = "R534";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy localPublication by editor;
+    verification def LocalPublication {
+        subject sut : Orion;
+        doc /* Two serial writers with the same parent can publish only one successor. */
+        objective { verify localPublication; }
+        @VerificationTrace {
+            requirementId = "R534";
+            subsystem = "localPublication";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Two serial writers with the same parent can publish only one successor.";
+            smtProof = "verification/smt/R534.py";
+            component = "src/orion/Publication.cpp, src/orion/Project.cpp, src/orion/World.cpp";
+            runtimeTest = "tests/CoreLegacyTests.cpp";
+        }
+    }
+
+    requirement <R535> publicationOutcome {
+        subject system : Orion;
+        doc /* Orion shall synchronise staged bytes before rename and the directory after rename. Distinguish a conflict, a failure before rename and uncertain durability after rename. Inspect the installed root on uncertainty. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Local publication";
+            clause = "R535";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy publicationOutcome by editor;
+    verification def PublicationOutcome {
+        subject sut : Orion;
+        doc /* A failed directory barrier after replacement leaves the new root visible with uncertain durability. */
+        objective { verify publicationOutcome; }
+        @VerificationTrace {
+            requirementId = "R535";
+            subsystem = "publicationOutcome";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A failed directory barrier after replacement leaves the new root visible with uncertain durability.";
+            smtProof = "verification/smt/R535.py";
+            component = "src/orion/Publication.cpp, include/orion/Publication.h, src/orion/Publication.h";
+            runtimeTest = "tests/CoreLegacyTests.cpp";
+        }
+    }
+
+    requirement <R536> generationParent {
+        subject system : Orion;
+        doc /* Orion shall check the loaded or saved parent for each local generation bundle. A conflict shall preserve the active snapshot and the installed bundle. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Local publication";
+            clause = "R536";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy generationParent by editor;
+    verification def GenerationParent {
+        subject sut : Orion;
+        doc /* A stale generation keeps both the active snapshot and the installed revision. */
+        objective { verify generationParent; }
+        @VerificationTrace {
+            requirementId = "R536";
+            subsystem = "generationParent";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A stale generation keeps both the active snapshot and the installed revision.";
+            smtProof = "verification/smt/R536.py";
+            component = "src/orion/GenerationFile.cpp, src/orion/Publication.cpp";
+            runtimeTest = "tests/GenerationTests.cpp";
+        }
+    }
 }

@@ -282,15 +282,17 @@ TEST_F(Persistence, RejectsCyclesMissingModulesAndBrokenLinks)
     std::ofstream(file) << contents;
     EXPECT_THROW(loadProject(file, registry), std::runtime_error);
 
+    EXPECT_THROW(saveProject(file, world), std::runtime_error);
+    const std::filesystem::path isolated = root / "dependencies.world";
     world.at(id).scripts.push_back({ "Unknown", { } });
-    saveProject(file, world);
-    EXPECT_THROW(loadProject(file, registry), std::exception);
+    saveProject(isolated, world);
+    EXPECT_THROW(loadProject(isolated, registry), std::exception);
     world.at(id).scripts.clear();
     std::ofstream(root / "mesh.obj") << "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n";
     world.at(id).surface = importObj(root / "mesh.obj");
-    saveProject(file, world);
+    saveProject(isolated, world);
     std::filesystem::remove(root / "mesh.obj");
-    EXPECT_THROW(loadProject(file, registry), std::runtime_error);
+    EXPECT_THROW(loadProject(isolated, registry), std::runtime_error);
 }
 
 namespace {

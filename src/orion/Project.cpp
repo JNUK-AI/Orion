@@ -9,7 +9,6 @@
 #include <set>
 #include <stdexcept>
 #include <string_view>
-#include <unistd.h>
 #include <utility>
 #include <vector>
 #include <yaml-cpp/node/parse.h>
@@ -227,30 +226,6 @@ Entity decode(const Node& node, const fs::path& directory, const Registry& regis
 }
 }
 
-/// @brief Publish a completed file.
-/// @details Writes and synchronises a unique sibling before an atomic rename. Failed writes throw
-/// std::runtime_error and leave the old file intact.
-/// @param path Final project destination.
-/// @param data Complete serialised project bytes.
-void publishFile(const fs::path& path, const std::string& data)
-{
-    std::string temporary = path.string() + ".XXXXXX";
-    int fd                = mkstemp(temporary.data());
-    require(fd >= 0, "Cannot create a file beside " + path.string());
-    size_t written = 0;
-    while (written < data.size()) {
-        ssize_t count = write(fd, data.data() + written, data.size() - written);
-        if (count <= 0)
-            break;
-        written += static_cast<size_t>(count);
-    }
-    bool complete = (written == data.size()) && !static_cast<bool>(fsync(fd));
-    if (static_cast<bool>(close(fd)) || !complete || static_cast<bool>(rename(temporary.c_str(), path.c_str()))) {
-        unlink(temporary.c_str());
-        throw std::runtime_error("Cannot save " + path.string());
-    }
-}
-
 void Registry::provide(std::string key)
 {
     constexpr size_t prefixSize = std::string_view("module:").size();
@@ -315,10 +290,6 @@ std::vector<std::string> requiredKeys(const Node& root)
 
 void saveProject(const std::filesystem::path& path, const World& world)
 {
-    if (fs::exists(path)) {
-        const std::vector<std::string> keys = requiredKeys(YAML::LoadFile(path.string()));
-        require(keys.empty() || (keys == world.requirements()), "Read-only project. Different required capabilities");
-    }
     Node root;
     root["version"] = 1;
     if (!world.requirements().empty()) {
@@ -332,14 +303,16 @@ void saveProject(const std::filesystem::path& path, const World& world)
         node["parent"] = world.parent(id);
         root["entities"].push_back(node);
     }
-    publishFile(path, YAML::Dump(root) + "\n");
+    world.m_parentFile = publishFile(path, YAML::Dump(root) + "\n", world.m_parentFile);
 }
 
 World loadProject(const std::filesystem::path& path, const Registry& registry)
 {
-    const Node root = YAML::LoadFile(path.string());
-    World result    = World::admit(registry, requiredKeys(root));
-    Node entities   = root["entities"];
+    const std::shared_ptr<const FileParent> parent = readParent(path);
+    const Node root                                = YAML::Load(parent->bytes);
+    World result                                   = World::admit(registry, requiredKeys(root));
+    result.m_parentFile                            = parent;
+    Node entities                                  = root["entities"];
     require(entities.IsSequence(), "Expected an entity list");
     AssetCache assets;
     fs::path directory = fs::absolute(path).parent_path();

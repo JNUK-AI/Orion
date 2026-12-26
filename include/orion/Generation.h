@@ -176,7 +176,7 @@ public:
     /// @details Throws invalid_argument for invalid input or runtime_error on file failure.
     /// @param plan Candidate consumed by value.
     /// @param policy Expected inputs, field constraints and reservations.
-    /// @param path Optional destination replaced by atomic rename.
+    /// @param path Optional path for creation or replacement of the last accepted file.
     void publish(GenerationPlan plan, const GenerationPolicy& policy, const std::filesystem::path& path = { });
 
     /// @brief Revalidate and install a previously generated bundle.
@@ -186,6 +186,7 @@ public:
     void load(const std::filesystem::path& path, const GenerationPolicy& policy);
 
 private:
+    std::shared_ptr<const struct FileParent> m_parentFile; ///< Last durable bundle accepted by this writer.
     GenerationSnapshot m_current; ///< Last successfully committed candidate.
 };
 }

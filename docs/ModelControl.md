@@ -124,3 +124,12 @@ Set the field with `orion_edit`. For example, validate a 30 degree cone on entit
 The angle must stay between 1 inclusive and 90 exclusive after conversion to the stored precision.
 Exactly 180 selects all directions. A new light defaults to 180.
 An intensity change preserves the existing cone. Inspection can read a preview. Edits require the authored draft.
+
+## Local publication
+
+A successful session revision check still requires a matching file parent.
+If another writer wins, `orion_save` returns a conflict and retains the draft.
+Inspect the draft before you disconnect. Keep the session open while you recover the edits.
+
+The visible editor can save a separate copy. The control channel cannot redirect the launch file.
+If the diagnostic reports uncertain durability, inspect the file on disk before any retry.

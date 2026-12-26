@@ -214,3 +214,9 @@ No solver can infer a stability limit for another equation from these fixtures.
 `R532` assumes two independent membership decisions and checks the admission predicate.
 The runtime tests cover parsing, rounding, negotiation, undo, file protection and host launch.
 Trust the linked application to register its installed capabilities accurately. This check does not authenticate a module or prevent concurrent file replacement.
+
+## Local publication
+
+`R534` models two writers in lock order with distinct successor identities. `R535` assumes atomic rename and models the final barrier.
+`R536` checks state retention on conflict. The obligations assume stable directories, cooperating writers and correct system calls.
+Process tests cover local Linux behaviour. They cannot establish persistence across power loss or exclusion of external writers.

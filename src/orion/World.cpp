@@ -217,7 +217,8 @@ bool Document::undo()
     m_future.push_back(std::move(m_committed));
     m_committed = std::move(m_past.back());
     m_past.pop_back();
-    m_draft = m_committed;
+    m_draft              = m_committed;
+    m_draft.m_parentFile = m_saved.m_parentFile;
     return true;
 }
 
@@ -229,7 +230,8 @@ bool Document::redo()
     m_past.push_back(std::move(m_committed));
     m_committed = std::move(m_future.back());
     m_future.pop_back();
-    m_draft = m_committed;
+    m_draft              = m_committed;
+    m_draft.m_parentFile = m_saved.m_parentFile;
     return true;
 }
 

@@ -63,3 +63,13 @@ A project cannot supply an executable path. Use a compatible host to open a proj
 
 The editor keeps its current draft on failure. It cannot save over an existing project with a conflicting list.
 A legacy file without this list still opens with its usual registry.
+
+## Local saves and conflicts
+
+Use a controlled local Linux directory. Open a regular file directly. A symbolic link in the last path component is invalid.
+A new project or **Save As** to another name requires a free path.
+The editor accepts a replacement only while the last loaded or saved file still occupies that path with the same bytes.
+
+On a conflict, keep the draft open. Use **Save As** to a fresh name and compare both versions before you reconcile them.
+On a durability warning, inspect the named file before you retry. The replacement can already be visible.
+Undo changes the draft. It does not change the parent used by the next save.

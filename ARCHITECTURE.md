@@ -1520,3 +1520,11 @@ The verification harness uses the core library. The editor owns evidence checks 
 **`R532`** Orion shall resolve all declared capabilities against the installed registry before decoding entities. Reject missing requirements without changing the draft or destination. Retain declarations on save. Data cannot install code. See [PackageAdmission](tests/DataTests.cpp).
 
 **`R533`** The player shall load a saved 30 degree light and reject 90 degrees with the same rule as the editor. See [LightPlayback](tests/HostTests.cpp).
+
+## Local publication
+
+**`R534`** Orion shall create a project only at a free path. For replacement, lock the local directory and compare the saved parent before publication. Preserve access modes and reject stale drafts without loss. See [LocalPublication](tests/CoreLegacyTests.cpp).
+
+**`R535`** Orion shall synchronise staged bytes before rename and the directory after rename. Distinguish a conflict, a failure before rename and uncertain durability after rename. Inspect the installed root on uncertainty. See [PublicationOutcome](tests/CoreLegacyTests.cpp).
+
+**`R536`** Orion shall check the loaded or saved parent for each local generation bundle. A conflict shall preserve the active snapshot and the installed bundle. See [GenerationParent](tests/GenerationTests.cpp).

@@ -22,7 +22,8 @@ Surface importObj(const std::filesystem::path& path);
 void validateEntity(const Entity& e);
 
 /// @brief Save a project atomically on Linux.
-/// @details Reject a conflicting capability list before temporary output. Validate components before replacement.
+/// @details Create a fresh path or replace the exact loaded parent. Advance the private parent on success.
+/// A conflict preserves the draft. Inspect the root after a durability warning. Serialise calls per draft.
 /// @param path Destination project file.
 /// @param world Authored state to serialise.
 void saveProject(const std::filesystem::path& path, const World& world);

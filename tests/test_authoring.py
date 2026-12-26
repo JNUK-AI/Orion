@@ -1,6 +1,8 @@
 """Transfer a cone between the real editor and player without project extensions."""
 
+from contextlib import ExitStack
 import json
+import select
 from pathlib import Path
 import subprocess
 import sys
@@ -84,6 +86,69 @@ class Authoring(unittest.TestCase):
         self.assertEqual(
             [lamp(i)["halfAngle"] for i in (1, 3, 5, 9)], [30, 30, 180, 30]
         )
+
+    def test_writers(self):
+        """Start both editors before either session can publish."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            alias = root / "alias"
+            alias.symlink_to(root, target_is_directory=True)
+            path = root / "scene.world"
+            paths = [path, alias / path.name]
+            self.race(paths, ["First", "Second"])
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            path.chmod(0o640)
+            self.race(paths, ["Third", "Fourth"])
+            self.assertEqual(path.stat().st_mode & 0o777, 0o640)
+
+    def race(self, paths, names):
+        """Launch two real processes and hold their independent drafts."""
+        with ExitStack() as stack:
+            editors = [
+                stack.enter_context(
+                    subprocess.Popen(
+                        [EDITOR, "--mcp-headless", path],
+                        text=True,
+                        stdin=subprocess.PIPE,
+                        stdout=subprocess.PIPE,
+                    )
+                )
+                for path in paths
+            ]
+            for process, name in zip(editors, names, strict=True):
+                process.stdin.write(Path(__file__).with_name("handshake.jsonl").read_text())
+                process.stdin.flush()
+                self.assertEqual(self.reply(process)["id"], 1)
+                self.send(process, 2, call("edit", edits=[dict(op="create", name=name)]))
+                self.assertFalse(self.reply(process)["result"]["isError"])
+            for process in editors:
+                self.send(process, 3, call("save"))
+            replies = [self.reply(process)["result"] for process in editors]
+            failures = [reply["isError"] for reply in replies]
+            self.assertEqual(sum(failures), 1)
+            loser = failures.index(True)
+            self.assertIn("conflict", str(replies[loser]).lower())
+            self.send(editors[loser], 4, call("inspect"))
+            draft = self.reply(editors[loser])["result"]["content"][0]["text"]
+            self.assertIn(names[loser], draft)
+            self.assertIn(names[1 - loser], paths[0].read_text())
+            self.assertNotIn(names[loser], paths[0].read_text())
+
+    @staticmethod
+    def send(process, index, request):
+        """Flush a request without waiting for the other writer."""
+        method, params = request
+        line = dict(jsonrpc="2.0", id=index, method=method, params=params)
+        process.stdin.write(json.dumps(line) + "\n")
+        process.stdin.flush()
+
+    @staticmethod
+    def reply(process):
+        """Read a single flushed response or terminate a stalled client."""
+        if not select.select([process.stdout], [], [], 25)[0]:
+            process.kill()
+            raise TimeoutError("Editor response timeout")
+        return json.loads(process.stdout.readline())
 
     def test_unavailable(self):
         """Fail before entity resolution even when a client requests a save."""

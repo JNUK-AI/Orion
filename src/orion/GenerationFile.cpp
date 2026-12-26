@@ -165,17 +165,15 @@ void GenerationStore::publish(GenerationPlan plan, const GenerationPolicy& polic
     auto run = std::make_shared<GenerationRun>(prepareGeneration(std::move(plan), policy));
     encodeGeneration(*run);
     if (!path.empty())
-        publishFile(path, run->bytes);
+        m_parentFile = publishFile(path, run->bytes, m_parentFile);
     m_current = std::move(run);
 }
 
 void GenerationStore::load(const std::filesystem::path& path, const GenerationPolicy& policy)
 {
-    std::ifstream file(path, std::ios::binary);
-    if (!file)
-        throw std::runtime_error("Cannot read generation bundle " + path.string());
-    std::string bytes { std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>() };
-    size_t newline = bytes.find('\n');
+    const std::shared_ptr<const FileParent> parent = readParent(path);
+    const std::string& bytes                       = parent->bytes;
+    size_t newline                                 = bytes.find('\n');
     if ((newline == std::string::npos)
         || bytes.substr(0, newline)
             != "ORION-GENERATION " + generationDigest(std::string_view(bytes).substr(newline + 1)))
@@ -190,6 +188,7 @@ void GenerationStore::load(const std::filesystem::path& path, const GenerationPo
     candidate.publish(std::move(plan), policy);
     if (candidate.current()->bytes != bytes)
         throw std::invalid_argument("Noncanonical generation payload");
-    m_current = candidate.current();
+    m_parentFile = parent;
+    m_current    = candidate.current();
 }
 }
