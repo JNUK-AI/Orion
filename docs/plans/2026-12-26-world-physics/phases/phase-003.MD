@@ -1,5 +1,7 @@
 # Phase 003 · Conservation and atomic publication
 
+**On hold.** Review the [architecture entry conditions](../ARCHITECTURE.md#before-a-decision-on-phase-003) before requesting a restart.
+
 [Master plan](../PLAN.md) · Previous [Phase 002](./phase-002.MD) · Next [Phase 004](./phase-004.MD) · [Release gates](../PLAN.md#delivery-rules)
 
 **Planned · Orion · Areas 2, 8**

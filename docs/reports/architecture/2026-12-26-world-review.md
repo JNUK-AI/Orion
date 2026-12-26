@@ -1,5 +1,7 @@
 # Can two districts safely edit the same world?
 
+[Post-implementation audit of phases A to K](../commits/2026-12-26-architecture-audit.md) · Keep physics and external intake on hold. The original review and sequencing remain available below.
+
 **Architecture review · 26 December 2026 · Proposed decisions 001–012**
 
 [Prioritised implementation plan](2026-12-26-world-roadmap.md) · [Field checks](#field-checks) · [Verification record](#verification-record)

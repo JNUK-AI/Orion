@@ -1,5 +1,7 @@
 # A shared Earth model for Resolution
 
+[Post-implementation audit of phases A to K](../commits/2026-12-26-architecture-audit.md) · Keep physics and external intake on hold. The original review and sequencing remain available below.
+
 **Proposed architecture implementation plan · 26 December 2026**
 
 [Evidence, controls and all 24 acceptance groups](2026-12-26-world-review.md) · [Delivery order](#delivery-order) · [Acceptance run](#two-district-acceptance-run) · [Restart decisions](#restart-decisions)

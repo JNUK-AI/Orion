@@ -1,5 +1,7 @@
 # World physics for Orion and Chepstow
 
+**Implementation on hold after 002.** See the [current architecture review and entry conditions](ARCHITECTURE.md) and [requirement crosswalk](architecture-crosswalk.csv). Counts and baselines below describe the original capture.
+
 **Capture locked · 26 December 2026 · Phases 001 and 002 implemented**
 
 Feature `world-physics` · 8 areas · 25 phases · 262 additions · 8 scope amendments · 0 retirements
