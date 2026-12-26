@@ -13578,4 +13578,60 @@ package OrionDesign {
             runtimeTest = "tests/CoreFieldTests.cpp";
         }
     }
+
+    requirement <R546> exchangeAdmission {
+        subject system : Orion;
+        doc /* Orion shall require one writer for each field of a trial group. Validate phase order, declared reads, compatible ports and a finite iteration limit for feedback before execution. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Transactional exchange";
+            clause = "R546";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy exchangeAdmission by editor;
+    verification def ExchangeAdmission {
+        subject sut : Orion;
+        doc /* Two writers cannot both hold authority over one field in an admitted group. */
+        objective { verify exchangeAdmission; }
+        @VerificationTrace {
+            requirementId = "R546";
+            subsystem = "exchangeAdmission";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Two writers cannot both hold authority over one field in an admitted group.";
+            smtProof = "verification/smt/R546.py";
+            component = "include/orion/Exchange.h, src/orion/Exchange.cpp";
+            runtimeTest = "tests/CoreExchangeTests.cpp";
+        }
+    }
+
+    requirement <R547> exchangeCommit {
+        subject system : Orion;
+        doc /* Orion shall stage the group clock, event queue, private values, random streams and effects from one baseline on each attempt. Check exact balances and convergence before publication. Reject stale retries. Report failure and the age of the retained revision. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Transactional exchange";
+            clause = "R547";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy exchangeCommit by editor;
+    verification def ExchangeCommit {
+        subject sut : Orion;
+        doc /* A failed attempt followed by success and a duplicate request applies the amount once. */
+        objective { verify exchangeCommit; }
+        @VerificationTrace {
+            requirementId = "R547";
+            subsystem = "exchangeCommit";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A failed attempt followed by success and a duplicate request applies the amount once.";
+            smtProof = "verification/smt/R547.py";
+            component = "include/orion/Exchange.h, src/orion/Exchange.cpp";
+            runtimeTest = "tests/CoreExchangeTests.cpp";
+        }
+    }
 }

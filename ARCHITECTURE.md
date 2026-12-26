@@ -1554,3 +1554,9 @@ The verification harness uses the core library. The editor owns evidence checks 
 **`R544`** Orion shall bind an immutable versioned field provider at Play. Sample only at a framed point, an exact instant and a named snapshot. Return provenance and validity or an explicit unavailable result. Preserve the existing motion profile. See [PinnedFields](tests/CoreFieldTests.cpp).
 
 **`R545`** Orion shall identify a field by object and property. Require stable source, revision and locator references. Identify simulated ancestry by a scenario. Require a generator, parameters and random stream declaration for derivations. See [EvidenceLinks](tests/CoreFieldTests.cpp).
+
+## Transactional exchange
+
+**`R546`** Orion shall require one writer for each field of a trial group. Validate phase order, declared reads, compatible ports and a finite iteration limit for feedback before execution. See [ExchangeAdmission](tests/CoreExchangeTests.cpp).
+
+**`R547`** Orion shall stage the group clock, event queue, private values, random streams and effects from one baseline on each attempt. Check exact balances and convergence before publication. Reject stale retries. Report failure and the age of the retained revision. See [ExchangeCommit](tests/CoreExchangeTests.cpp).

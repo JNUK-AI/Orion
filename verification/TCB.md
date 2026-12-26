@@ -257,3 +257,13 @@ Providers must supply stable configuration and state names. The proof cannot cer
 `R545` models two nonnegative ancestry markers with zero for historical inputs.
 The proof checks that neither parent can supply a prediction to a historical result.
 The regional importer must preserve the markers and check source identity. This proof does not authenticate the source.
+
+## Transactional exchange
+
+`R546` models a pair of candidate writers for one field in a common interval.
+`R547` models one rejected attempt, a successful retry and a duplicate with the old opening time.
+It assumes exact integer amounts, sufficient opening stock and a strictly later closing time.
+
+The [group tests](../tests/CoreExchangeTests.cpp) check port validation, phase order, feedback, validity and rollback.
+The caller supplies pure scripts with checked arithmetic and no hidden writes.
+One thread owns the group. Effects are entries in a committed log. External delivery and process failure are outside this claim.
