@@ -141,3 +141,8 @@ The object key uses 32 lower case hexadecimal digits. Play preserves the object 
 
 Use numeric identifiers for existing edit operations within this session. Inspect again after a reload or a change of branch.
 Do not reuse a numeric selection from another project. Use the [migration commands](Editor.md#project-migration) outside the control session.
+
+### Coordinate context
+
+Inspection returns `worldFrame` with `worldPosition`. The value `local/unlocated` identifies the local scene in both project versions.
+A child position uses its parent axes. Local edits retain the existing triples. No geographic edit format is active.

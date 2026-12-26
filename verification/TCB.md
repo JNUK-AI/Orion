@@ -227,3 +227,13 @@ Process tests cover local Linux behaviour. They cannot establish persistence acr
 The implementation checks individual keys and uses an explicit map for copies. `R539` models the publication conditions as binary variables.
 
 Tests check file contents and failed transitions. The proofs assume distinct allocations and reliable storage. They cannot reconstruct earlier deletions.
+
+## Frames and quantity kinds
+
+`R540` proves cancellation of a common translation on one real axis. It assumes a common frame and exact arithmetic.
+[Spatial tests](../tests/CoreSpatialTests.cpp) check binary64 precision, rigid rotation, rates, graph rejection and camera offsets.
+The caller supplies a consistent revision, epoch and motion for each moving frame. The graph does not infer a trajectory.
+
+`R541` proves the reference offset for real pressures. It assumes compatible measurements at one instant.
+Compile checks distinguish the kinds. Runtime tests check missing data and the range of absolute pressure.
+The proof cannot verify a sensor or a physical pressure model.

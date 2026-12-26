@@ -13410,4 +13410,60 @@ package OrionDesign {
             runtimeTest = "tests/CoreIdentityTests.cpp";
         }
     }
+
+    requirement <R540> rigidFrames {
+        subject system : Orion;
+        doc /* Orion shall resolve one acyclic rigid path per frame at a given instant in binary64. Distinguish points, displacements, directions and velocities. Reject missing motion and expired links. Subtract the camera origin before narrowing. Preserve a 10 mm gap at 6400 km within 0.1 mm. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Frames and quantity kinds";
+            clause = "R540";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy rigidFrames by editor;
+    verification def RigidFrames {
+        subject sut : Orion;
+        doc /* A common change of origin preserves the difference between two points. */
+        objective { verify rigidFrames; }
+        @VerificationTrace {
+            requirementId = "R540";
+            subsystem = "rigidFrames";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A common change of origin preserves the difference between two points.";
+            smtProof = "verification/smt/R540.py";
+            component = "src/orion/Spatial.cpp, include/orion/Spatial.h, src/orion/control/Tools.cpp";
+            runtimeTest = "tests/CoreSpatialTests.cpp";
+        }
+    }
+
+    requirement <R541> quantityKinds {
+        subject system : Orion;
+        doc /* Orion shall distinguish energy from torque and gauge pressure from absolute pressure. Require an absolute reference for each gauge reading. Reject negative absolute results and nonfinite values. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Frames and quantity kinds";
+            clause = "R541";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy quantityKinds by editor;
+    verification def QuantityKinds {
+        subject sut : Orion;
+        doc /* The difference between absolute and reference pressure recovers the gauge reading. */
+        objective { verify quantityKinds; }
+        @VerificationTrace {
+            requirementId = "R541";
+            subsystem = "quantityKinds";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "The difference between absolute and reference pressure recovers the gauge reading.";
+            smtProof = "verification/smt/R541.py";
+            component = "include/orion/Measure.h, src/orion/Measure.cpp";
+            runtimeTest = "tests/CoreSpatialTests.cpp";
+        }
+    }
 }

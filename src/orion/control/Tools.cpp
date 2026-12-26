@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <orion/Project.h>
+#include <orion/Spatial.h>
 #include <orion/World.h>
 #include <stdexcept>
 
@@ -69,6 +70,7 @@ Json describe(const World& world, Id identity, const Entity& entity, bool cone)
         { "enabled", entity.enabled }, { "visible", world.visible(identity) }, { "position", vector(t.position) },
         { "rotation", vector(t.rotation) }, { "scale", vector(t.scale) },
         { "worldPosition", vector(glm::vec3(world.matrix(identity)[3])) }, { "behaviours", Json::array() } };
+    result.emplace("worldFrame", localFrame);
     if (world.identities() != nullptr) {
         const ObjectHandle handle = world.handle(identity);
         result.emplace("objectId", handle.object);

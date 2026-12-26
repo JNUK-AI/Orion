@@ -1536,3 +1536,9 @@ The verification harness uses the core library. The editor owns evidence checks 
 **`R538`** Orion shall keep typed service, network and ownership links independent of transform parents. Retain unloaded references and remap internal links on duplication. Merge distinct objects and reject identity collisions before installation. See [ObjectRelations](tests/CoreIdentityTests.cpp).
 
 **`R539`** Orion shall migrate version 1 to a fresh version 2 path with one namespace and a reusable legacy map. Validate versioned components and linked assets before publication. Protect unknown data. Require an explicit export and loss report for downgrade. See [ProjectMigration](tests/CoreIdentityTests.cpp).
+
+## Frames and quantity kinds
+
+**`R540`** Orion shall resolve one acyclic rigid path per frame at a given instant in binary64. Distinguish points, displacements, directions and velocities. Reject missing motion and expired links. Subtract the camera origin before narrowing. Preserve a 10 mm gap at 6400 km within 0.1 mm. See [RigidFrames](tests/CoreSpatialTests.cpp).
+
+**`R541`** Orion shall distinguish energy from torque and gauge pressure from absolute pressure. Require an absolute reference for each gauge reading. Reject negative absolute results and nonfinite values. See [QuantityKinds](tests/CoreSpatialTests.cpp).

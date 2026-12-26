@@ -168,6 +168,7 @@ class Authoring(unittest.TestCase):
             first = self.inspect_object(migrated)
             second = self.inspect_object(retry)
             self.assertEqual(first["id"], second["id"])
+            self.assertEqual(first["worldFrame"], "local/unlocated")
             self.assertEqual(first["objectId"], second["objectId"])
             self.assertNotEqual(first["generation"], second["generation"])
             self.assertRegex(first["objectId"], "^[0-9a-f]{32}$")
@@ -176,7 +177,9 @@ class Authoring(unittest.TestCase):
                 [EDITOR, "--export-v1", migrated, output], text=True
             )
             self.assertIn("allocator", report)
-            self.assertNotIn("objectId", self.inspect_object(output))
+            legacy_object = self.inspect_object(output)
+            self.assertNotIn("objectId", legacy_object)
+            self.assertEqual(legacy_object["worldFrame"], "local/unlocated")
 
     @staticmethod
     def inspect_object(path):
