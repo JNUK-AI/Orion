@@ -13718,4 +13718,32 @@ package OrionDesign {
             runtimeTest = "tests/CoreResidencyTests.cpp";
         }
     }
+
+    requirement <R551> accountComposition {
+        subject system : Orion;
+        doc /* Orion shall check exact local balances and require equal transfers across one boundary with the same port and interval. The evidence review shall trace stale dependencies and block incomplete claims. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Compositional assurance";
+            clause = "R551";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy accountComposition by editor;
+    verification def AccountComposition {
+        subject sut : Orion;
+        doc /* Two exact local accounts conserve their combined stock if the interface amounts match. */
+        objective { verify accountComposition; }
+        @VerificationTrace {
+            requirementId = "R551";
+            subsystem = "accountComposition";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Two exact local accounts conserve their combined stock if the interface amounts match.";
+            smtProof = "verification/smt/R551.py";
+            component = "include/orion/Assurance.h, src/orion/Assurance.cpp, verification/assurance.py";
+            runtimeTest = "tests/CoreAssuranceTests.cpp";
+        }
+    }
 }

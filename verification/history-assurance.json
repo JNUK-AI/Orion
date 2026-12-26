@@ -1,0 +1,36 @@
+{
+  "requirement": "R02",
+  "owner": "Orion",
+  "guarantee": "A commit at capacity evicts one entry.",
+  "scope": "One invocation of the production eviction predicate",
+  "method": "ESBMC bounded model check",
+  "bounds": "Unsigned depth 0 through 64 before one insertion",
+  "revision": "1aee6a81e17e04dfe8762a3862e19a4a1ecb0d3e",
+  "statement": "History remains within capacity after one insertion.",
+  "implementation": "Orion/src/orion/History.h",
+  "evidence": "Orion/verification/bmc/History.cpp#assert(size == (depth == 64u ? 64u : depth + 1u))",
+  "kind": "implementation",
+  "arithmetic": "exact",
+  "trusted": "ESBMC, C++ unsigned semantics and the harness",
+  "tool": "ESBMC version 8.9.0 64-bit x86_64 linux",
+  "excluded": "Gesture detection, allocation and redo",
+  "invalidation": "Any change to a pinned input",
+  "pins": {
+    "Orion/R02": "ba70af7bc70a84d584a60aa2aa22689d5a00523c005fa6430d6a95fa03a5fa59",
+    "Orion/src/orion/History.h": "0c1365a675d13199c2fb7f0ca6cefcac1b522f4b1e988776e64d854fcd1d14b0",
+    "Orion/verification/toolchain.lock": "6bbc5902d40e998f59509f8cae12861986fd5269c6900f0aa78cfb73e96a88d5",
+    "Orion/verification/bmc/History.cpp": "60353795b47f6e391d5ee0766a9fb5d1bf44c89fcd2e8ccd558c2bb99228282a",
+    "Orion/verification/history.json": "cc8cdee4f74f6dee67efcc5ccecf552f10e43adda171e7c0ee7fd73dbcbb1497"
+  },
+  "result": "bounded",
+  "assumptions": [
+    {
+      "requires": "The harness inserts exactly one entry.",
+      "checked": true
+    },
+    {
+      "requires": "The harness restricts depth to 0 through 64.",
+      "checked": true
+    }
+  ]
+}

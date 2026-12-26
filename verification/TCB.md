@@ -277,3 +277,14 @@ One thread owns the group. Effects are entries in a committed log. External deli
 The [runtime tests](../tests/CoreResidencyTests.cpp) exercise other key components, replica expiry and the event queue.
 The project must keep the module inventory accurate. The set comparison alone cannot prove the contents of a checkpoint.
 This scope excludes concurrent writers, storage durability and arbitrary callback state.
+
+## Compositional assurance
+
+`R551` assumes exact integers and one transfer between two stores.
+The proof relates the combined discrepancy to the difference between the interface amounts.
+The [implementation](../src/orion/Assurance.cpp) bounds each term before arithmetic. The tests check port validity and rejection.
+
+The [review](assurance.py) trusts the producer of each record, its declared dependencies and the independent inventory.
+Digests identify content. They cannot establish authenticity or completeness.
+The [history control](history-assurance.json) covers one bounded insertion under the assumptions in the original harness.
+The review does not infer numerical accuracy or regional validity from a mathematical proof.

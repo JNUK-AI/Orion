@@ -1568,3 +1568,7 @@ The verification harness uses the core library. The editor owns evidence checks 
 **`R549`** Orion shall keep one owner per object. Commit a boundary transfer of state and pending events with a new epoch. Reject stale writers and invalid candidates. Label read copies with revision and validity. See [PartitionAuthority](tests/CoreResidencyTests.cpp).
 
 **`R550`** Orion shall validate replay dependencies and supported worker settings. Order simultaneous events by phase, system, subject and sequence. Key trial streams by scenario, process and persistent object. Reject incomplete checkpoint support. See [ExecutionProfile](tests/CoreResidencyTests.cpp).
+
+## Compositional assurance
+
+**`R551`** Orion shall check exact local balances and require equal transfers across one boundary with the same port and interval. The evidence review shall trace stale dependencies and block incomplete claims. See [AccountComposition](tests/CoreAssuranceTests.cpp).

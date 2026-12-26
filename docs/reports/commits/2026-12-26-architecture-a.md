@@ -37,7 +37,7 @@ A test result cannot change a decision. Record acceptance, replacement or an imp
 | 007 | Jonathan Noble | [Phase I approved](2026-12-26-architecture-i.md) | Can a partition unload without losing the object owner? |
 | 008 | Jonathan Noble | [Phase C](2026-12-26-architecture-c.md) and [Phase D migration approved](2026-12-26-architecture-d.md) | Can a stale writer replace a newer draft? |
 | 009 | Jonathan Noble | [Phase I approved](2026-12-26-architecture-i.md) | Which inputs, tools and order reproduce a run? |
-| 010 | Jonathan Noble | Pending | Does the evidence support each guarantee within its bounds? |
+| 010 | Jonathan Noble | [Phase J approved](2026-12-26-architecture-j.md) | Does the evidence support each guarantee within its bounds? |
 | 011 | Jonathan Noble | Pending | Can reviewers resolve identity and rights independently? |
 | 012 | Jonathan Noble | [Phase B scope approved](2026-12-26-architecture-b.md) | Can the engine read the scene without regional definitions? |
 
