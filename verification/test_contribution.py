@@ -9,6 +9,43 @@ from contribution import decode, closure
 class InputTests(unittest.TestCase):
     """Keep validation independent of regional policy."""
 
+    def test_rule(self):
+        """Pin revision, logical roles and source bytes independently of location."""
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as folder:
+            a, b = (Path(folder) / name for name in ("one", "two"))
+            a.write_bytes(b"select")
+            b.write_bytes(b"join")
+            files = {"choose": a, "merge": b}
+            pin = contribution.review_rule("example/2", files)
+            self.assertEqual(
+                pin,
+                contribution.review_rule("example/2", dict(reversed(files.items()))),
+            )
+            self.assertNotEqual(pin, contribution.review_rule("example/3", files))
+            self.assertNotEqual(
+                pin, contribution.review_rule("example/2", {"choose": b, "merge": a})
+            )
+            clone = Path(folder) / "relocated"
+            clone.write_bytes(a.read_bytes())
+            self.assertEqual(
+                pin, contribution.review_rule("example/2", files | {"choose": clone})
+            )
+            contribution.require_rule(pin, pin)
+            for source in files.values():
+                original = source.read_bytes()
+                source.write_bytes(original + b"!")
+                changed = contribution.review_rule("example/2", files)
+                with self.assertRaisesRegex(ValueError, "stale comparison rule"):
+                    contribution.require_rule(pin, changed)
+                source.write_bytes(original)
+            with self.assertRaisesRegex(ValueError, "rule inputs"):
+                contribution.review_rule("example/2", {})
+            with self.assertRaisesRegex(ValueError, "stale comparison rule"):
+                contribution.require_rule(None, pin)
+
     def test_dated_key(self):
         """Distinguish equal feature names in separate datasets at a replacement."""
         row = dict(provider="a", dataset="t", feature="a/b", start="1", end="3")

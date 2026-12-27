@@ -1,4 +1,4 @@
-"""Agreement on the two directed endpoints excludes a reversed link between distinct objects. A blocked ancestor prevents release. A dataset mismatch excludes a match. Different origins prevent a join."""
+"""Agreement on the two directed endpoints excludes a reversed link between distinct objects. A blocked ancestor prevents release. A dataset mismatch excludes a match. Different origins prevent a join. A different rule identity prevents approval."""
 
 from z3 import And, Bool, If, Ints, Not, Or
 
@@ -25,3 +25,10 @@ claim = And(claim, Or(dataset == requested, Not(match)), Or(origin == previous, 
 witness = And(witness, dataset != requested, origin != previous, same_feature, same_value)
 mutant = If(Bool("omit_dataset"), Or(dataset == requested, Not(same_feature)), mutant)
 mutant = If(Bool("omit_origin"), Or(origin == previous, Not(same_value)), mutant)
+
+recorded, active = Ints("recorded active")
+requested_approval = Bool("requested_approval")
+approved = And(requested_approval, recorded == active)
+claim = And(claim, Or(recorded == active, Not(approved)))
+witness = And(witness, requested_approval, recorded != active)
+mutant = If(Bool("omit_rule"), Or(recorded == active, Not(requested_approval)), mutant)

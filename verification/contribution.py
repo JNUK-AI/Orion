@@ -1,5 +1,6 @@
 """Validate small, data-only contributions and resolve dependency graphs."""
 
+import hashlib
 import json
 import re
 from graphlib import TopologicalSorter
@@ -60,6 +61,22 @@ def check_review(contributor, reviewer, policy):
     require(contributor in policy["contributors"], "permission revoked")
     require(reviewer in policy["reviewers"], "reviewer")
     require(reviewer != contributor, "self approval")
+
+
+def review_rule(version, sources):
+    """Identify a version and the exact implementation files by logical role."""
+    require(strings([version]) and sources and strings(sources), "rule inputs")
+    digests = {
+        role: hashlib.sha256(path.read_bytes()).hexdigest()
+        for role, path in sources.items()
+    }
+    encoded = json.dumps([version, digests], sort_keys=True).encode()
+    return version + "@" + hashlib.sha256(encoded).hexdigest()
+
+
+def require_rule(recorded, active):
+    """Reject missing or obsolete comparison identities before publication."""
+    require(strings([active]) and recorded == active, "stale comparison rule")
 
 
 def matches_source(row, key, instant):
