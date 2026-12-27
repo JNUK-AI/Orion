@@ -13498,7 +13498,7 @@ package OrionDesign {
 
     requirement <R543> scheduleCommit {
         subject system : Orion;
-        doc /* Orion shall consume consecutive whole host ticks only. Commit all scheduled actions for a host tick together. Retain the last completed boundary on refusal. Pause permits only explicit preview steps. */
+        doc /* Orion shall consume consecutive whole host ticks only. Commit all scheduled actions for a host tick together. Retain the last completed boundary on refusal. Pause permits only explicit preview steps. Restore a whole tick within the admitted programme without executing earlier actions. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Scenario and historical time";
@@ -13610,7 +13610,7 @@ package OrionDesign {
 
     requirement <R547> exchangeCommit {
         subject system : Orion;
-        doc /* Orion shall stage the group clock, event queue, private values, random streams and effects from one baseline on each attempt. Check exact balances and convergence before publication. Reject stale retries. Report failure and the age of the retained revision. */
+        doc /* Orion shall stage the group clock, event queue, private values, random streams and effects from one baseline on each attempt. Check exact balances and convergence before publication. Reject stale retries. Report failure and the age of the retained revision. Validate the first checkpoint against the declared accounts, event partition and random streams before installation. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Transactional exchange";
@@ -13694,7 +13694,7 @@ package OrionDesign {
 
     requirement <R550> executionProfile {
         subject system : Orion;
-        doc /* Orion shall validate replay dependencies and supported worker settings. Order simultaneous events by phase, system, subject and sequence. Key trial streams by scenario, process and persistent object. Reject incomplete checkpoint support. */
+        doc /* Orion shall validate replay dependencies and supported worker settings. Order simultaneous events by phase, system, subject and sequence. Key trial streams by scenario, process and persistent object. Reject incomplete checkpoint support. Install versioned state and effect identifiers under one expected parent or retain the last complete revision. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Partition ownership and replay";
@@ -13706,16 +13706,16 @@ package OrionDesign {
     assert satisfy executionProfile by editor;
     verification def ExecutionProfile {
         subject sut : Orion;
-        doc /* A lower phase cannot move a later event ahead of an earlier boundary. */
+        doc /* A lower phase cannot move a later event ahead of an earlier boundary. A stale parent cannot install a second effect. */
         objective { verify executionProfile; }
         @VerificationTrace {
             requirementId = "R550";
             subsystem = "executionProfile";
             status = "verified";
             targetPhase = "Model invariant";
-            proofScope = "A lower phase cannot move a later event ahead of an earlier boundary.";
+            proofScope = "A lower phase cannot move a later event ahead of an earlier boundary. A stale parent cannot install a second effect.";
             smtProof = "verification/smt/R550.py";
-            component = "include/orion/Replay.h, src/orion/Replay.cpp, include/orion/Exchange.h, src/orion/Exchange.cpp";
+            component = "include/orion/Replay.h, src/orion/Replay.cpp, include/orion/Exchange.h, src/orion/Exchange.cpp, verification/checkpoints.py, verification/test_records.py";
             runtimeTest = "tests/CoreResidencyTests.cpp";
         }
     }

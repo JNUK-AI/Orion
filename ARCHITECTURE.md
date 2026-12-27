@@ -1555,7 +1555,7 @@ The verification harness uses the core library. The editor owns evidence checks 
 
 **`R542`** Orion shall plan exact rational offsets from one scenario origin for a 60 Hz host. Check input periods, output periods, maximum steps, event splits and arithmetic limits before dispatch. Order simultaneous actions by phase and key. See [ExactSchedule](tests/CoreScheduleTests.cpp).
 
-**`R543`** Orion shall consume consecutive whole host ticks only. Commit all scheduled actions for a host tick together. Retain the last completed boundary on refusal. Pause permits only explicit preview steps. See [ScheduleCommit](tests/CoreScheduleTests.cpp).
+**`R543`** Orion shall consume consecutive whole host ticks only. Commit all scheduled actions for a host tick together. Retain the last completed boundary on refusal. Pause permits only explicit preview steps. Restore a whole tick within the admitted programme without executing earlier actions. See [ScheduleCommit](tests/CoreScheduleTests.cpp).
 
 ## Fields and evidence
 
@@ -1567,7 +1567,7 @@ The verification harness uses the core library. The editor owns evidence checks 
 
 **`R546`** Orion shall require one writer for each field of a trial group. Validate phase order, declared reads, compatible ports and a finite iteration limit for feedback before execution. Require complete directed accounts for interval outputs and pair each stock debit with one receiving credit. See [ExchangeAdmission](tests/CoreExchangeTests.cpp).
 
-**`R547`** Orion shall stage the group clock, event queue, private values, random streams and effects from one baseline on each attempt. Check exact balances and convergence before publication. Reject stale retries. Report failure and the age of the retained revision. See [ExchangeCommit](tests/CoreExchangeTests.cpp).
+**`R547`** Orion shall stage the group clock, event queue, private values, random streams and effects from one baseline on each attempt. Check exact balances and convergence before publication. Reject stale retries. Report failure and the age of the retained revision. Validate the first checkpoint against the declared accounts, event partition and random streams before installation. See [ExchangeCommit](tests/CoreExchangeTests.cpp).
 
 ## Partition ownership and replay
 
@@ -1575,7 +1575,7 @@ The verification harness uses the core library. The editor owns evidence checks 
 
 **`R549`** Orion shall keep one owner per object. Commit a boundary transfer of state and pending events with a new epoch. Reject stale writers and invalid candidates. Label read copies with revision and validity. See [PartitionAuthority](tests/CoreResidencyTests.cpp).
 
-**`R550`** Orion shall validate replay dependencies and supported worker settings. Order simultaneous events by phase, system, subject and sequence. Key trial streams by scenario, process and persistent object. Reject incomplete checkpoint support. See [ExecutionProfile](tests/CoreResidencyTests.cpp).
+**`R550`** Orion shall validate replay dependencies and supported worker settings. Order simultaneous events by phase, system, subject and sequence. Key trial streams by scenario, process and persistent object. Reject incomplete checkpoint support. Install versioned state and effect identifiers under one expected parent or retain the last complete revision. See [ExecutionProfile](tests/CoreResidencyTests.cpp).
 
 ## Compositional assurance
 

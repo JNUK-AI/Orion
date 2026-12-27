@@ -194,4 +194,29 @@ TEST(ExchangeAdmission, Legs)
     std::swap(plan.balances.front().supplied, plan.balances.front().used);
     EXPECT_THROW(Exchange { plan }, std::invalid_argument);
 }
+
+/// @brief Restore one completed group without invoking a script.
+/// @details Compare pending events, stream positions and the next complete revision.
+TEST(ExchangeCommit, Continuation)
+{
+    ExchangePlan plan = pairPlan();
+    plan.events.emplace("stop", 1);
+    Exchange live(plan);
+    ASSERT_EQ(live.advance(0, 1), ExchangeStatus::Published);
+    const ExchangeState saved = live.state();
+    ExchangeState corrupt     = saved;
+    corrupt.pending.clear();
+    EXPECT_THROW(Exchange(plan, corrupt), std::invalid_argument);
+    corrupt = saved;
+    corrupt.streams.at("first").discard(1);
+    EXPECT_THROW(Exchange(plan, corrupt), std::invalid_argument);
+    corrupt                   = saved;
+    corrupt.fields.at("copy") = 0;
+    EXPECT_THROW(Exchange(plan, corrupt), std::invalid_argument);
+    Exchange restored(plan, saved);
+    ASSERT_EQ(restored.state(), saved);
+    EXPECT_EQ(restored.advance(1, 2), ExchangeStatus::Published);
+    EXPECT_EQ(live.advance(1, 2), ExchangeStatus::Published);
+    EXPECT_EQ(restored.state(), live.state());
+}
 }

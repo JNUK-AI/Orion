@@ -205,6 +205,25 @@ bool balanced(const Participant& member, const ExchangeInput& input, const Excha
     return true;
 }
 
+/// @brief Check a stored first interval against one owner.
+/// @details Require full port coverage and exact movement from the initial stock.
+/// @param member Installed owner and initial conditions.
+/// @param saved Candidate exchange.
+void validateSnapshot(const Participant& member, const ExchangeState& saved)
+{
+    admit(saved.values.contains(member.name));
+    const std::int64_t next = saved.values.at(member.name);
+    admit(next >= 0);
+    ExchangeInput input;
+    input.end     = saved.clock;
+    input.opening = member.initial;
+    for (const auto& [key, port] : member.writes) {
+        admit(saved.fields.contains(key) && (saved.fields.at(key) >= 0) && covers(port, input));
+    }
+    const ExchangeReply reply { .outputs = saved.fields, .next = next, .effect = { } };
+    admit(balanced(member, input, reply));
+}
+
 /// @brief Check a response before it enters the candidate.
 /// @details Validate all field keys and the local balance.
 /// @param member Admitted owner.
@@ -346,6 +365,29 @@ Exchange::Exchange(ExchangePlan plan)
         admit(!key.empty());
     }
     baseline.pending = contract.events;
+}
+
+Exchange::Exchange(ExchangePlan plan, ExchangeState saved)
+    : Exchange(std::move(plan))
+{
+    admit((saved.revision == 1) && (saved.clock > 0));
+    admit((saved.fields.size() == baseline.fields.size()) && (saved.values.size() == baseline.values.size()));
+    ExchangeEvents consumed;
+    ExchangeEvents pending;
+    for (const auto& [key, instant] : contract.events) {
+        (instant < saved.clock ? consumed : pending).emplace(key, instant);
+    }
+    admit((saved.events == consumed) && (saved.pending == pending));
+    for (const Participant& member : contract.members) {
+        validateSnapshot(member, saved);
+        baseline.streams.at(member.name).discard(1);
+    }
+    admit(baseline.streams == saved.streams);
+    for (const ExchangeBalance& account : contract.balances) {
+        const std::int64_t supplied = total(account.supplied, saved.fields);
+        admit((supplied >= 0) && (supplied == total(account.used, saved.fields)));
+    }
+    baseline = std::move(saved);
 }
 
 ExchangeStatus Exchange::advance(std::uint64_t begin, std::uint64_t end, const ExchangeScripts& scripts)

@@ -246,6 +246,13 @@ Schedule::Schedule(const SchedulePlan& plan)
     }
 }
 
+Schedule::Schedule(const SchedulePlan& plan, PhysicalClock position)
+    : Schedule(plan)
+{
+    requireTiming((position.tick <= program.size()) && (position.fraction >= 0) && (position.fraction <= 0));
+    cursor = position.tick;
+}
+
 ScenarioTime Schedule::elapsed() const
 {
     return { .numerator = cursor * (scale / hostRate), .denominator = scale };

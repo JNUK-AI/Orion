@@ -280,7 +280,18 @@ One thread owns the group. Effects are entries in a committed log. External deli
 
 `R548` assumes an unlisted subject. A provider declares coverage and supplies a fresh revision for each changed set.
 `R549` models a serial handover below the maximum epoch. A single coordinator holds each authoritative record.
+
 `R550` checks that phase priority cannot move an input across a time boundary.
+The second check models one publication under an expected parent and refuses a stale writer.
+It assumes a single ordered revision chain. The [journal](checkpoints.py) tests durable local transactions separately.
+
+The host supplies trusted inputs, stable effect names and a reliable local database.
+The effect ledger covers committed intentions. It gives no delivery guarantee for a separate external service.
+
+The schedule constructor requires the same plan and a whole tick.
+Exchange recovery admits the first complete revision and validates the original ports, balances, queues and stream positions.
+The host checks solver-specific fields and binds the programme and scripts to the execution.
+The proof does not establish storage integrity, callback purity or progress after a crash.
 
 The [runtime tests](../tests/CoreResidencyTests.cpp) exercise other key components, replica expiry and the event queue.
 The project must keep the module inventory accurate. The set comparison alone cannot prove the contents of a checkpoint.

@@ -90,6 +90,11 @@ public:
     /// @details Invalid timing throws invalid_argument. Capacity and arithmetic limits throw overflow_error.
     /// @param plan Finite scenario from tick zero.
     explicit Schedule(const SchedulePlan& plan);
+    /// @brief Restore the next tick of a pinned programme.
+    /// @details Reject fractional and out of range positions before any action. The host verifies the plan identity.
+    /// @param plan Exact schedule from the saved manifest.
+    /// @param position Committed host tick.
+    Schedule(const SchedulePlan& plan, PhysicalClock position);
 
     /// @brief Inspect the committed boundary.
     /// @details This never includes an incomplete host tick.

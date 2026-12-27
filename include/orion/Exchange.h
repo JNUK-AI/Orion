@@ -168,6 +168,12 @@ public:
     /// @details Throw invalid_argument before calling any script on an invalid plan.
     /// @param plan Owned roles, accounts and events.
     explicit Exchange(ExchangePlan plan);
+    /// @brief Restore the first published interval without running scripts.
+    /// @details Reject inconsistent keys, balances, event queues or streams. The host authenticates the snapshot and
+    /// plan.
+    /// @param plan Original validated role declarations.
+    /// @param saved Complete first revision in declared units.
+    Exchange(ExchangePlan plan, ExchangeState saved);
     /// @brief Attempt one complete interval.
     /// @details Stage each iteration from the same baseline. A rejected step has no published effects.
     /// @param begin Expected opening in milliseconds.

@@ -247,4 +247,60 @@ TEST(ScheduleCommit, Preview)
     preview.advance(Step::seconds, { });
     EXPECT_EQ(trial.outputs.at("slow"), 2U);
 }
+
+namespace {
+/// @brief Advance the prefix with bounded trace storage.
+/// @details Validate all internal start times and count every published interval.
+/// @param live Admitted schedule.
+/// @param state Current participants.
+/// @param restart Committed tick before recovery.
+void runPrefix(Schedule& live, Trial& state, std::uint64_t restart)
+{
+    for (std::uint64_t tick = 0; tick < restart; ++tick) {
+        requireTrial(live.advance({ .tick = tick }, state, executeTrial));
+        state.trace.clear();
+    }
+}
+
+/// @brief Finish the restored schedule.
+/// @details Keep each subsequent action for ordered comparison.
+/// @param schedule Original or restored schedule.
+/// @param trial Matching committed state.
+/// @param first Starting host tick.
+/// @param end Exclusive tick limit.
+void runSuffix(Schedule& schedule, Trial& trial, std::uint64_t first, std::uint64_t end)
+{
+    for (std::uint64_t tick = first; tick < end; ++tick) {
+        requireTrial(schedule.advance({ .tick = tick }, trial, executeTrial));
+    }
+}
+}
+
+/// @brief Restore the exact cursor after a long run.
+/// @details Compare every action after a rejected tick and retry at two rates.
+TEST(ScheduleCommit, Continuation)
+{
+    constexpr std::uint64_t duration = 12000;
+    constexpr std::uint64_t restart  = duration - 2;
+    SchedulePlan plan                = examplePlan();
+    plan.hostTicks                   = duration;
+    Schedule live(plan);
+    Trial state;
+    runPrefix(live, state, restart);
+    Trial copy = state;
+    const PhysicalClock position { .tick = restart };
+    Schedule restored(plan, position);
+    EXPECT_THROW(Schedule(plan, PhysicalClock { .tick = duration + 1 }), std::invalid_argument);
+    EXPECT_THROW(Schedule(plan, PhysicalClock { .tick = restart, .fraction = half }), std::invalid_argument);
+    ASSERT_EQ(restored.elapsed().numerator, live.elapsed().numerator);
+    copy.refuse = true;
+    EXPECT_FALSE(restored.advance({ .tick = restart }, copy, executeTrial));
+    EXPECT_EQ(copy.trace, state.trace);
+    copy.refuse = false;
+    runSuffix(live, state, restart, duration);
+    runSuffix(restored, copy, restart, duration);
+    EXPECT_EQ(copy.trace, state.trace);
+    EXPECT_EQ(copy.outputs.at("fast"), 20000U);
+    EXPECT_EQ(copy.outputs.at("slow"), duration);
+}
 }
