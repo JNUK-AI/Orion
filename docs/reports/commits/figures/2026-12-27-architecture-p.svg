@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 332" role="img" aria-label="Worst resource consumption as percentage of the approved limits">
+<rect width="780" height="332" fill="#f1f5fa" rx="12"/>
+<g font-family="sans-serif" fill="#15324a"><text x="26" y="38" font-weight="bold" font-size="20">Local capacity · highest budget use in 24 batches</text>
+<text x="26" y="79">Resident memory</text><rect x="182" y="64" width="490" height="20" fill="#d2dfeb"/><rect x="182" y="64" width="43.18" height="20" fill="#007c72"/><text x="690" y="79">8.81%</text>
+<text x="26" y="119">Batch latency</text><rect x="182" y="104" width="490" height="20" fill="#d2dfeb"/><rect x="182" y="104" width="8.09" height="20" fill="#007c72"/><text x="690" y="119">1.65%</text>
+<text x="26" y="159">Durable storage</text><rect x="182" y="144" width="490" height="20" fill="#d2dfeb"/><rect x="182" y="144" width="1.88" height="20" fill="#007c72"/><text x="690" y="159">0.38%</text>
+<text x="26" y="199">Pending items</text><rect x="182" y="184" width="490" height="20" fill="#d2dfeb"/><rect x="182" y="184" width="45.94" height="20" fill="#007c72"/><text x="690" y="199">9.38%</text>
+<text x="26" y="239">Recovery time</text><rect x="182" y="224" width="490" height="20" fill="#d2dfeb"/><rect x="182" y="224" width="3.54" height="20" fill="#007c72"/><text x="690" y="239">0.72%</text>
+<text x="26" y="279">Time per region</text><rect x="182" y="264" width="490" height="20" fill="#d2dfeb"/><rect x="182" y="264" width="14.30" height="20" fill="#007c72"/><text x="690" y="279">2.92%</text>
+<text x="26" y="315" font-size="13">Each track spans the full allowance. The throughput floor permits one second per district.</text></g></svg>

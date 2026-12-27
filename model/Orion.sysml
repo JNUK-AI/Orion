@@ -2493,7 +2493,8 @@ package OrionDesign {
     }
     requirement <R08> raster {
         subject system : Orion;
-        doc /* The desktop OpenGL backend shall resize its target, shade triangles,
+        doc /* The desktop OpenGL backend shall limit each vertex stream to the signed 32-bit byte range. Use separate streams for larger interleaved data. Reject an oversize attribute before upload.
+               The desktop OpenGL backend shall resize its target, shade triangles,
                depth test and return the nearest visible entity ID or zero at a pixel.
                Resolve opaque surfaces separated by 8 mm along the view
                direction at 350 metres in either submission order.
@@ -4292,9 +4293,9 @@ package OrionDesign {
             subsystem = "raster";
             status = "verified";
             targetPhase = "Model invariant";
-            proofScope = "Nearest visible depth selection is independent of submission order for distinct depths.";
+            proofScope = "Nearest visible depth selection is independent of submission order for distinct depths. Each admitted stream fits the signed byte limit.";
             smtProof = "verification/smt/R08.py";
-            component = "include/orion/Renderer.h, include/orion/graphics/Renderer.h, src/orion/graphics/Renderer.cpp, src/orion/graphics/RendererSupport.h, src/orion/graphics/RendererTargets.h, src/orion/graphics/RendererImpl.h, src/orion/graphics/Shaders.cpp, src/orion/graphics/ShadersLighting.cpp, src/orion/graphics/Shaders.h, include/orion/Environment.h, src/orion/Environment.cpp, src/orion/EnvironmentRead.cpp";
+            component = "include/orion/Renderer.h, include/orion/graphics/Renderer.h, src/orion/graphics/Renderer.cpp, src/orion/graphics/RendererSupport.h, src/orion/graphics/VertexLayout.h, tests/RasterChecks.h, tests/RasterSamples.h, src/orion/graphics/RendererTargets.h, src/orion/graphics/RendererImpl.h, src/orion/graphics/Shaders.cpp, src/orion/graphics/ShadersLighting.cpp, src/orion/graphics/Shaders.h, include/orion/Environment.h, src/orion/Environment.cpp, src/orion/EnvironmentRead.cpp";
             runtimeTest = "tests/GraphicsTests.cpp";
         }
     }
@@ -5282,7 +5283,7 @@ package OrionDesign {
             targetPhase = "Model invariant";
             proofScope = "Two distinct pipe depths at one surface elevation remain vertically distinct.";
             smtProof = "verification/smt/R85.py";
-            component = "include/orion/Frame.h, include/orion/UtilityView.h, src/orion/UtilityView.cpp, src/orion/graphics/Renderer.cpp, src/orion/graphics/RendererSupport.h, src/orion/graphics/RendererTargets.h, src/orion/graphics/RendererImpl.h, src/orion/graphics/Shaders.cpp, src/orion/graphics/ShadersLighting.cpp";
+            component = "include/orion/Frame.h, include/orion/UtilityView.h, src/orion/UtilityView.cpp, src/orion/graphics/Renderer.cpp, src/orion/graphics/RendererSupport.h, src/orion/graphics/VertexLayout.h, tests/RasterChecks.h, tests/RasterSamples.h, src/orion/graphics/RendererTargets.h, src/orion/graphics/RendererImpl.h, src/orion/graphics/Shaders.cpp, src/orion/graphics/ShadersLighting.cpp";
             runtimeTest = "tests/GraphicsTests.cpp";
         }
     }
@@ -13694,7 +13695,7 @@ package OrionDesign {
 
     requirement <R550> executionProfile {
         subject system : Orion;
-        doc /* Orion shall validate replay dependencies and supported worker settings. Order simultaneous events by phase, system, subject and sequence. Key trial streams by scenario, process and persistent object. Reject incomplete checkpoint support. Install versioned state and effect identifiers under one expected parent or retain the last complete revision. */
+        doc /* Orion shall validate replay dependencies and supported worker settings. Order simultaneous events by phase, system, subject and sequence. Key trial streams by scenario, process and persistent object. Reject incomplete checkpoint support. Install versioned state and effect identifiers under one expected parent or retain the last complete revision. Compare measured local profiles against all agreed limits. Report the first divergent sample and restrict support to consecutive passing loads. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Partition ownership and replay";
@@ -13706,16 +13707,16 @@ package OrionDesign {
     assert satisfy executionProfile by editor;
     verification def ExecutionProfile {
         subject sut : Orion;
-        doc /* A lower phase cannot move a later event ahead of an earlier boundary. A stale parent cannot install a second effect. */
+        doc /* A lower phase cannot move a later event ahead of an earlier boundary. A stale parent cannot install a second effect. A failed lower load blocks the next load. */
         objective { verify executionProfile; }
         @VerificationTrace {
             requirementId = "R550";
             subsystem = "executionProfile";
             status = "verified";
             targetPhase = "Model invariant";
-            proofScope = "A lower phase cannot move a later event ahead of an earlier boundary. A stale parent cannot install a second effect.";
+            proofScope = "A lower phase cannot move a later event ahead of an earlier boundary. A stale parent cannot install a second effect. A failed lower load blocks the next load.";
             smtProof = "verification/smt/R550.py";
-            component = "include/orion/Replay.h, src/orion/Replay.cpp, include/orion/Exchange.h, src/orion/Exchange.cpp, verification/checkpoints.py, verification/test_records.py";
+            component = "include/orion/Replay.h, src/orion/Replay.cpp, include/orion/Exchange.h, src/orion/Exchange.cpp, verification/checkpoints.py, verification/test_records.py, verification/capacity.py, verification/test_capacity.py, verification/graphics_inventory.py";
             runtimeTest = "tests/CoreResidencyTests.cpp";
         }
     }

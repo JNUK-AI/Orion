@@ -15,7 +15,9 @@ Each requirement has one machine-checked property in its SysML `proofScope`. The
 
 Unless explicit, integers have no overflow and real arithmetic has no floating-point error. Check the source and the runtime suite when modifying a rule or its assumptions.
 
-`R01` assumes decreasing ranks on existing parent paths. `R04` treats time as exact real seconds. Callback tests check the manual flag separately. `R08` covers distinct depths and abstract visibility. `R10` assumes two real inputs in the signed unit interval and checks saturation of their sum.
+`R01` assumes decreasing ranks on existing parent paths. `R04` treats time as exact real seconds. Callback tests check the manual flag separately.
+
+`R08` covers distinct depths and abstract visibility. Its stream model assumes 64 bytes per packed vertex and 12 bytes for the largest separate attribute. The implementation uses the actual type sizes and divides before it multiplies. This bound does not guarantee device allocation or driver correctness. `R10` assumes two real inputs in the signed unit interval and checks saturation of their sum.
 
 [Device tests](../tests/GraphicsTests.cpp) check byte alignment, block boundaries and recovery after an incomplete sample. `R19` models documentation sets with 32 bits. `R40` checks continuity at eight symbolic sample stations. `R65` assumes a valid interior span sample. Other geometry proofs use local intervals, sections or samples.
 
@@ -283,6 +285,12 @@ One thread owns the group. Effects are entries in a committed log. External deli
 
 The service check assumes a stable index for the call. The proof models residence and scope as independent predicates.
 The tests check the actual lookup, retry, epoch and queue. The caller must retain the selected destination and event time.
+
+The [capacity evaluator](capacity.py) assumes a complete workload inventory and honest Linux resource counters.
+The additional symbolic check covers two ordered loads and one inclusive upper limit.
+The host tests cover throughput, invalid evidence and missing samples.
+The [graphics check](graphics_inventory.py) compares entity properties without transient generation handles.
+It does not compare pixels or certify a different driver.
 
 `R550` checks that phase priority cannot move an input across a time boundary.
 The second check models one publication under an expected parent and refuses a stale writer.

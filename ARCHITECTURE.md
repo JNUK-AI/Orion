@@ -112,6 +112,8 @@ On upload, the renderer bounds the solid triangles in mesh space. Each cascade a
 
 The ambient pass records normals, solid vertex tint and linear view depth at viewport resolution. World systems can drive three runtime opening fractions. Frame extraction snapshots these fractions for the shader to weight baked daylight contributions in the surface, reflection and haze calculations. Optional interior boxes combine baked face maps, parallax-corrected reflections and extinction. Short screen-space rays sample the solid tint and estimate hit lighting from the local maps.
 
+For `R08`, limit each vertex stream to 2147483647 bytes. If the interleaved stream exceeds this bound, use separate attributes. Reject an attribute above the bound before allocation.
+
 Shadow views reject invisible runs of up to 256 solid triangles within a mesh. A half-resolution spiral search estimates ambient occlusion within 1.2 metres, using visible surfaces only. Depth-aware upsampling applies it to sky fill. All three effects leave unlit colours unchanged.
 
 Camera passes use reversed 32-bit floating-point depth. The clear value is zero and larger values win. Native zero-to-one clipping on OpenGL 4.5 or ARB_clip_control keeps the depth calculation in the rasterizer. Older contexts use the standard clip volume and write the near distance times reciprocal view depth in the fragment shader. The fallback can cost early depth rejection.
@@ -1575,7 +1577,9 @@ The verification harness uses the core library. The editor owns evidence checks 
 
 **`R549`** Orion shall keep one owner per object. Commit a boundary transfer of state and pending events with a new epoch. Reject stale writers and invalid candidates. Label read copies with revision and validity. For a service transfer, require a resident destination in the selected regional revision. See [PartitionAuthority](tests/CoreResidencyTests.cpp).
 
-**`R550`** Orion shall validate replay dependencies and supported worker settings. Order simultaneous events by phase, system, subject and sequence. Key trial streams by scenario, process and persistent object. Reject incomplete checkpoint support. Install versioned state and effect identifiers under one expected parent or retain the last complete revision. See [ExecutionProfile](tests/CoreResidencyTests.cpp).
+**`R550`** Orion shall validate replay dependencies and supported worker settings. Order simultaneous events by phase, system, subject and sequence. Key trial streams by scenario, process and persistent object. Reject incomplete checkpoint support. Install versioned state and effect identifiers under one expected parent or retain the last complete revision.
+
+Compare measured local profiles against all agreed limits. Report the first divergent sample and restrict support to consecutive passing loads. See [ExecutionProfile](tests/CoreResidencyTests.cpp).
 
 ## Compositional assurance
 

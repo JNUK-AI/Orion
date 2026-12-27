@@ -1,5 +1,6 @@
 #pragma once
 #include "Shaders.h"
+#include "VertexLayout.h"
 #include <orion/Renderer.h>
 #define GL_GLEXT_PROTOTYPES
 #include <GL/glcorearb.h>
@@ -471,7 +472,7 @@ public:
     /// @param mesh Non-null CPU mesh borrowed for upload.
     /// @param separateBinding Whether this context accepts numeric vertex offsets.
     Geometry(const Mesh& mesh, bool separateBinding)
-        : m_interleaved(separateBinding)
+        : m_interleaved(useInterleaved(mesh->size(), separateBinding))
     {
         // Partition once on upload. An all-opaque mesh keeps its single draw.
         GLsizei count = static_cast<GLsizei>(mesh->size());

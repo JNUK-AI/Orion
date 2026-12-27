@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "escape_id": "ESC-2026-001",
+  "project": "Orion",
+  "observed_revision": "751e7339a2f359c8a39e591b44b01aabc280447b",
+  "vanguard_revision": "e265fb2cd6ad5988b3ef773fd94f8b63da7c6dc3",
+  "environment": "Linux x86_64, Mesa 26.3.2 llvmpipe, LLVM 22.1.8, Resolution 8a7b26a",
+  "expected_behaviour": "Render visible shadows and return the scene inventory.",
+  "actual_behaviour": "SIGSEGV twice in llvmpipe during ShadowMaps::update. The JIT sign-extended byte offset 0x8d633240 to -1922878912.",
+  "reproduction": "At the observed revision run LIBGL_ALWAYS_SOFTWARE=1 ./build/orion/editor --mcp Chepstow.world in Resolution. Request orion_inspect after initialisation. Raster.VertexStreamRange reproduces the unsafe choice without a large allocation.",
+  "severity": "high",
+  "violated_obligation": "R08",
+  "primary_cause": "ESC-BOUND",
+  "secondary_causes": [
+    "ESC-TEST"
+  ],
+  "exposure_class": "pre_release",
+  "state": "closed",
+  "disposition": "fixed",
+  "verification_link": "tests/GraphicsTests.cpp",
+  "evidence_refs": [
+    "docs/reports/commits/2026-12-27-architecture-p.md",
+    "src/orion/graphics/VertexLayout.h",
+    "verification/graphics_inventory.py"
+  ],
+  "prevention": "Check the signed byte limit before every geometry upload. Keep the independent boundary test and repeat the four editor inventory comparisons."
+}

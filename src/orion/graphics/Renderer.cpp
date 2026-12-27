@@ -1,4 +1,14 @@
+#include "orion/graphics/Renderer.h"
 #include "RendererImpl.h"
+#include "orion/Frame.h"
+#include "orion/World.h"
+#include <GL/glcorearb.h>
+#include <algorithm>
+#include <cstddef>
+#include <glm/ext/vector_uint4_sized.hpp>
+#include <iostream>
+#include <memory>
+#include <stdexcept>
 
 namespace orion::graphics {
 Renderer::Renderer()
@@ -10,11 +20,14 @@ Renderer::~Renderer() = default;
 
 void Renderer::setSamples(int count)
 {
-    if ((count != 2) && (count != 4) && (count != 8))
+    constexpr int maximumSamples = 8;
+    if ((count != 2) && (count != defaultSamples) && (count != maximumSamples)) {
         throw std::invalid_argument("MSAA requires 2, 4 or 8 samples");
+    }
     m_impl->msaa.samples = std::min(count, maxSamples());
-    if (count != samples())
+    if (count != samples()) {
         std::clog << "Requested " << count << "x MSAA, using " << samples() << " sample(s) per pixel on this device\n";
+    }
 }
 
 std::size_t Renderer::translucentDraws() const
@@ -40,9 +53,9 @@ void Renderer::render(const Frame& frame, int width, int height, bool grid, Id s
 
 Id Renderer::pick(int x, int y) const
 {
-    Id id = 0;
-    m_impl->read(x, y, true, &id);
-    return id;
+    Id picked = 0;
+    m_impl->read(x, y, true, &picked);
+    return picked;
 }
 
 glm::u8vec4 Renderer::pixel(int x, int y) const
