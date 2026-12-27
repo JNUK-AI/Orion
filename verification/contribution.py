@@ -1,6 +1,7 @@
 """Validate small, data-only contributions and resolve dependency graphs."""
 
 import json
+import re
 from graphlib import TopologicalSorter
 
 from records import require, strings, unique
@@ -38,9 +39,27 @@ def decode(raw):
     return data
 
 
-def load_package(stream):
-    """Read at most one byte past the admission limit from a binary file."""
-    return decode(stream.read(LIMIT + 1))
+def load_package(stream, installed=()):
+    """Resolve each optional declaration against host capabilities before intake."""
+    packet = decode(stream.read(LIMIT + 1))
+    required = packet.get("requires", [])
+    require(isinstance(required, list) and strings(required), "capability list")
+    require(len(required) == len(set(required)), "duplicate capability")
+    for key in required:
+        require(
+            re.fullmatch(r"(module|schema):[a-z0-9._-]+/[1-9][0-9]*", key),
+            "invalid capability",
+        )
+        require(key in installed, "missing capability")
+    return packet
+
+
+def check_review(contributor, reviewer, policy):
+    """Require separate authenticated principals under the supplied local grants."""
+    require(strings([contributor, reviewer]), "principal")
+    require(contributor in policy["contributors"], "permission revoked")
+    require(reviewer in policy["reviewers"], "reviewer")
+    require(reviewer != contributor, "self approval")
 
 
 def closure(graph):
@@ -60,3 +79,16 @@ def closure(graph):
     for name in TopologicalSorter(graph).static_order():
         result[name] = {name}.union(*(result[key] for key in graph[name]))
     return result
+
+
+def source_closure(graph, direct):
+    """Resolve source requirements from the full graph, independent of cached products."""
+    lineage = closure(graph)
+    require(direct.keys() == lineage.keys(), "incomplete source inventory")
+    for node, inputs in direct.items():
+        require(isinstance(inputs, set) and strings(inputs), "source identifiers")
+        require(inputs or graph[node], "unresolved source")
+    return {
+        node: sorted({key for parent in ancestors for key in direct[parent]})
+        for node, ancestors in lineage.items()
+    }

@@ -146,6 +146,7 @@ if(BUILD_TESTING)
         gtest_discover_tests(host_tests DISCOVERY_MODE PRE_TEST)
         add_test(NAME ModelHost.EditorOverStdio COMMAND ${CMAKE_COMMAND}
             -DEDITOR=$<TARGET_FILE:editor> -P ${PROJECT_SOURCE_DIR}/tests/Mcp.cmake)
+        add_test(NAME Design.HostAdmission COMMAND "${Python3_EXECUTABLE}" -B "${PROJECT_SOURCE_DIR}/verification/host_admission.py" $<TARGET_FILE:editor> $<TARGET_FILE:player>)
         add_test(NAME ModelHost.LightContract COMMAND "${Python3_EXECUTABLE}" -B "${PROJECT_SOURCE_DIR}/tests/test_authoring.py" $<TARGET_FILE:editor> $<TARGET_FILE:player>)
         set(trace_targets control_tests core_tests graphics_tests host_tests)
     endif()

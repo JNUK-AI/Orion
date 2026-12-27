@@ -318,6 +318,12 @@ The proof excludes the reverse direction when both endpoint identifiers agree.
 The [runtime checks](../tests/CoreBoundaryTests.cpp) also require canonical identifiers and a network relation.
 The [package reader](contribution.py) limits input to 65,536 bytes and rejects duplicate fields.
 The graph check requires a closed set of inputs and rejects cycles.
+
+The symbolic release check uses one chain of three nodes.
+The [tests](test_contribution.py) cover shared ancestors and separate principal grants.
+The [host check](host_admission.py) uses a Linux file watch with a positive control.
+It checks the editor and player for two rejected keys in a temporary project.
+It assumes a working file watch and trusted host binaries.
 These checks cannot establish a contributor's authority, survey accuracy or redistribution rights.
 
 ## Directed transfer and measurement review

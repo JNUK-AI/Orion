@@ -13190,7 +13190,7 @@ package OrionDesign {
 
     requirement <R532> packageAdmission {
         subject system : Orion;
-        doc /* Orion shall resolve all declared capabilities against the installed registry before decoding entities. Reject missing requirements without changing the draft or destination. Retain declarations on save. Data cannot install code. */
+        doc /* Orion shall resolve all declared capabilities against the installed registry before decoding entities. Reject missing requirements without changing the draft or destination. Retain declarations on save. Data cannot install code. Neither host shall open a library supplied beside a rejected project. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Authoring and package capabilities";
@@ -13211,7 +13211,7 @@ package OrionDesign {
             targetPhase = "Model invariant";
             proofScope = "A missing required capability prevents admission even if another capability matches.";
             smtProof = "verification/smt/R532.py";
-            component = "src/orion/Project.cpp, include/orion/Simulation.h, include/orion/World.h";
+            component = "src/orion/Project.cpp, include/orion/Simulation.h, include/orion/World.h, verification/host_admission.py";
             runtimeTest = "tests/DataTests.cpp";
         }
     }
@@ -13750,7 +13750,7 @@ package OrionDesign {
 
     requirement <R552> boundaryAgreement {
         subject system : Orion;
-        doc /* Orion shall reject inconsistent directed links between adjacent regions. Bound package input and reject incomplete or cyclic dependency graphs. */
+        doc /* Orion shall reject inconsistent directed links between adjacent regions. Bound package input and reject incomplete or cyclic dependency graphs. Require distinct authorised contributors and reviewers. Check all required capabilities and propagate each blocked input to every dependent product. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Regional contributions";
@@ -13762,16 +13762,16 @@ package OrionDesign {
     assert satisfy boundaryAgreement by editor;
     verification def BoundaryAgreement {
         subject sut : Orion;
-        doc /* Agreement on the two directed endpoints excludes a reversed link between distinct objects. */
+        doc /* Agreement on the two directed endpoints excludes a reversed link between distinct objects. A blocked ancestor prevents release. */
         objective { verify boundaryAgreement; }
         @VerificationTrace {
             requirementId = "R552";
             subsystem = "boundaryAgreement";
             status = "verified";
             targetPhase = "Model invariant";
-            proofScope = "Agreement on the two directed endpoints excludes a reversed link between distinct objects.";
+            proofScope = "Agreement on the two directed endpoints excludes a reversed link between distinct objects. A blocked ancestor prevents release.";
             smtProof = "verification/smt/R552.py";
-            component = "include/orion/Boundary.h, src/orion/Boundary.cpp, verification/contribution.py";
+            component = "include/orion/Boundary.h, src/orion/Boundary.cpp, verification/contribution.py, verification/test_contribution.py";
             runtimeTest = "tests/CoreBoundaryTests.cpp";
         }
     }

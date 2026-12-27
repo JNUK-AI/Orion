@@ -1525,7 +1525,7 @@ The verification harness uses the core library. The editor owns evidence checks 
 
 **`R531`** Orion shall use one light half angle descriptor for files, controls and the editor. Accept degrees from 1 inclusive to 90 exclusive or exactly 180. Preserve omitted angles through edits and undo. Expose the angle only on request. See [LightAuthoring](tests/ControlTests.cpp).
 
-**`R532`** Orion shall resolve all declared capabilities against the installed registry before decoding entities. Reject missing requirements without changing the draft or destination. Retain declarations on save. Data cannot install code. See [PackageAdmission](tests/DataTests.cpp).
+**`R532`** Orion shall resolve all declared capabilities against the installed registry before decoding entities. Reject missing requirements without changing the draft or destination. Retain declarations on save. Data cannot install code. Neither host shall open a library supplied beside a rejected project. See [PackageAdmission](tests/DataTests.cpp).
 
 **`R533`** The player shall load a saved 30 degree light and reject 90 degrees with the same rule as the editor. See [LightPlayback](tests/HostTests.cpp).
 
@@ -1583,4 +1583,4 @@ The verification harness uses the core library. The editor owns evidence checks 
 
 ## Regional contributions
 
-**`R552`** Orion shall reject inconsistent directed links between adjacent regions. Bound package input and reject incomplete or cyclic dependency graphs. See [BoundaryAgreement](tests/CoreBoundaryTests.cpp).
+**`R552`** Orion shall reject inconsistent directed links between adjacent regions. Bound package input and reject incomplete or cyclic dependency graphs. Require distinct authorised contributors and reviewers. Check all required capabilities and propagate each blocked input to every dependent product. See [BoundaryAgreement](tests/CoreBoundaryTests.cpp).
