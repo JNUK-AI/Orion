@@ -52,6 +52,21 @@ TEST(RegionalLookup, Coverage)
     index.available = false;
     EXPECT_EQ(index.lookup(car), Residency::Unavailable);
     EXPECT_FALSE(index.page(1).available);
+    index                   = region();
+    const RegionPage before = index.page(1);
+    EXPECT_THROW(index.publish("invalid", Residency::Resident, false), std::invalid_argument);
+    EXPECT_EQ(index.scope, before.scope);
+    EXPECT_EQ(index.lookup(car), Residency::Unloaded);
+    index.publish(car, Residency::Resident, false);
+    EXPECT_EQ(index.lookup(car), Residency::Resident);
+    EXPECT_EQ(index.lookup(depot), Residency::Retired);
+    EXPECT_THROW(index.page(1, before.next), std::invalid_argument);
+    index.publish(car, Residency::Unavailable, false);
+    EXPECT_EQ(index.lookup(car), Residency::Unavailable);
+    index.publish(car, Residency::Absent, true);
+    EXPECT_EQ(index.lookup(car), Residency::Absent);
+    index.publish(car, Residency::Unknown, false);
+    EXPECT_EQ(index.lookup(car), Residency::Unknown);
 }
 
 /// @brief Bind cursors to the entire scope.

@@ -4,6 +4,7 @@
 #include <charconv>
 #include <cmath>
 #include <openssl/evp.h>
+#include <orion/Utility.h>
 #include <stdexcept>
 #include <tuple>
 
@@ -301,7 +302,7 @@ void topology(GenerationRun& run, std::set<Id> reserved, const std::map<std::str
         run.graph.links.push_back({ identify(name), run.ids.at(pipe.from), run.ids.at(pipe.to),
             GeometryPath(path.begin() + 1, path.end() - 1), pipe.reversible });
     }
-    static_cast<void>(UtilityNetwork(run.graph));
+    const UtilityNetwork validation(run.graph);
 }
 }
 

@@ -55,6 +55,12 @@ struct RegionIndex final {
     RegionScope scope; ///< Provider declaration.
     bool available = true; ///< Current storage status.
     std::map<std::string, Residency> entries; ///< Persistent object states.
+    /// @brief Publish a report and invalidate cursors from the previous revision.
+    /// @details Reject invalid reports or revision overflow before changing any record.
+    /// @param object Persistent object in this region.
+    /// @param status New state or an explicit storage failure.
+    /// @param complete True for complete regional coverage.
+    void publish(const std::string& object, Residency status, bool complete);
     /// @brief Resolve one persistent object.
     /// @details Reject invalid declarations with invalid_argument.
     /// @param object Canonical object identifier.

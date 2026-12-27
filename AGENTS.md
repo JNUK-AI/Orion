@@ -76,8 +76,25 @@ Follow both [Vanguard’s shared coding standards](tools/vanguard/rules/CODING_S
 - **Clean Code (`CC-001`–`CC-009`):** Keep functions within `<= 50` body lines, `<= 5` parameters, `<= 4` nesting levels and `<= 12` cyclomatic complexity. Keep source files within `<= 800` lines (`CC-009`). Align `=` vertically in runs of 3+ consecutive C++ assignments (`CC-008`, matched by `AlignConsecutiveAssignments: Consecutive` in [.clang-format](.clang-format)). Avoid bare `except:`, empty `catch`, mutable defaults and dead commented-out code blocks.
 - **OOP and C++23 discipline:** Encapsulate state behind `private` members where OOP clarifies ownership. Mark concrete leaf classes `final`, overridden methods `override` and single-parameter converting constructors `explicit` (`MISRA-M23-014`). Require virtual destructors on non-`final` polymorphic bases (`MISRA-M23-017`) and follow Rule of Zero or Five (`MISRA-M23-018`). Mark non-mutating methods and unmodified pointer/reference parameters `const` (`MISRA-M23-019`, `MISRA-M23-020`), and use `auto` only when obvious (`MISRA-M23-021`).
 - **Architecture and namespaces:** Declare every C++23 module directory in `ModuleDagSpec` (`ARCH-001`) in [Orion.sysml](model/Orion.sysml) and mirror directory paths with namespaces (`MISRA-M23-022`). No anonymous namespaces in headers.
-- **MISRA C++:2023 and exemptions:** Satisfy `MISRA-M23-001`–`038`. Annotate unavoidable C++23 conflicts inline using only registered feature keys: `// misra-cpp23-exempt: <RULE-ID> (<feature-key>) - <rationale>`. Run [.clang-tidy](.clang-tidy) where installed.
+- **MISRA C++:2023 and exemptions:** Satisfy `MISRA-M23-001`–`043`. Annotate unavoidable C++23 conflicts inline using only registered feature keys: `// misra-cpp23-exempt: <RULE-ID> (<feature-key>) - <rationale>`. Run [.clang-tidy](.clang-tidy) where installed.
 - **Style, reports and hooks:** Write normative docs, `SysML` doc blocks and Doxygen `///` comments in `ASD-STE100`, British English and metric SI units. Add a commit engineering report at `docs/reports/commits/YYYY-MM-DD-<slug>.md` for every substantive commit (Executive Summary first, Mermaid/SVG visuals, LaTeX math). Install Vanguard Git hooks with `cmake --build --preset dev --target install-hooks` (`hook-run` dispatches `[hooks]` gates).
 - **Requirements capture skills:** Use [greenfield-requirements-capture](tools/vanguard/.agents/skills/greenfield-requirements-capture/SKILL.md) for greenfield scoping and [feature-requirements-capture](tools/vanguard/.agents/skills/feature-requirements-capture/SKILL.md) when planning features or refactors.
 
 Keep the project model’s `@NormativeRef` and `@VerificationTrace` entries aligned with the architecture, implementation and tests. Keep a distinct Z3 obligation for every requirement. Match the `proofScope` and module docstring and retain the behavioural tests. Describe formal proof scope and assumptions in [the verification boundary](verification/TCB.md). Run `cmake --build --preset dev --target verify_all` and `ctest --preset headless -R '^(Design[.]|sysml_verify$|webkit_format_check$|module_dag_check$)'`. See [tool setup](CONTRIBUTING.md#formal-verification).
+
+## Vanguard enforcement and skills
+
+Use the [pinned skills](.agents/skills) for applicable tasks. Read the selected `SKILL.md` before applying its workflow.
+The repository link follows `tools/vanguard/.agents/skills`. Keep the submodule initialised.
+Use the following groups to select a workflow.
+
+- Capture requirements with `greenfield-requirements-capture` or `feature-requirements-capture`.
+- Check changes with `change-impact-analysis`, `verification-integrity-review` and `cross-project-validation`.
+- Set up and check tools with `verification-environment-provisioning`, `verification-environment-diagnosis` and `toolchain-upgrade-assessment`.
+- Investigate escapes with `defect-escape-analysis`, `verification-rule-development` and `regression-corpus-maintenance`.
+- Review evidence with `assurance-debt-review`, `release-assurance-review`, `reproducibility-assessment` and `post-release-assessment`.
+
+Enforce all configured gates and `MISRA-M23-001` through `MISRA-M23-043`.
+Never add suppressions, remove a failing target or lower a threshold to get a pass.
+Use focused tests during development. Run the full gates before handoff.
+Treat a missing tool, timeout or incomplete inventory as unresolved.

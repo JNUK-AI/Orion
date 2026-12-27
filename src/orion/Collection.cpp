@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cmath>
 #include <orion/Collection.h>
+#include <orion/Utility.h>
 #include <stdexcept>
 
 namespace orion {
@@ -152,7 +153,9 @@ static void validateCollectorLift(
         require((classes.foul == network.classes.foul) && (classes.combined == network.classes.combined)
                 && (classes.surface == network.classes.surface),
             "Inconsistent transfer classes");
-        static_cast<void>(liftTrial(origin, arcs.at(origin.path.front())->to, origin.store.initial, { }, true));
+        const HydraulicNetwork trial
+            = liftTrial(origin, arcs.at(origin.path.front())->to, origin.store.initial, { }, true);
+        require(trial.stock(origin.store.id) == origin.store.initial, "Incorrect lift stock");
     }
 }
 
@@ -168,8 +171,8 @@ Id destination(
     const CollectorMap& network = plan.network;
     const std::string& fluid    = origin.store.fluidClass();
     require(sanitary(network.classes, fluid), "Non-sanitary collection origin");
-    static_cast<void>(UtilityNetwork({ { origin.store }, { } }));
-    Id node = origin.store.id;
+    const UtilityNetwork source({ .nodes = { origin.store }, .links = { } });
+    Id node = source.node(origin.store.id).id;
     std::set<Id> visited { node };
     for (Id link : origin.path) {
         require(arcs.contains(link) && !network.terminals.contains(node), "Incomplete collector route");

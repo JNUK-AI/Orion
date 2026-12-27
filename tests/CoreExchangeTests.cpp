@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <orion/Exchange.h>
 #include <stdexcept>
+#include <utility>
 
 namespace orion::Tests {
 namespace {
@@ -50,6 +51,7 @@ ExchangePlan pairPlan()
     reader.writes["copy"]  = ExchangePort { };
     reader.respond         = receive;
     plan.members.push_back(reader);
+    plan.balances.push_back({ .supplied = { "amount" }, .used = { "copy" } });
     return plan;
 }
 }
@@ -155,11 +157,41 @@ TEST(ExchangeCommit, Boundary)
 /// @details An earlier valid interval still succeeds.
 TEST(ExchangeCommit, Coverage)
 {
-    ExchangePlan plan                              = single();
+    ExchangePlan plan                              = pairPlan();
+    plan.members.back().reads.at("amount").until   = 1;
+    plan.members.back().writes.at("copy").until    = 1;
     plan.members.front().writes.at("amount").until = 1;
     Exchange group(plan);
     EXPECT_EQ(group.advance(0, 2), ExchangeStatus::Unavailable);
     EXPECT_EQ(group.state().revision, 0U);
     EXPECT_EQ(group.advance(0, 1), ExchangeStatus::Published);
+}
+}
+
+namespace orion::Tests {
+/// @brief Require one directed equation per stock transfer.
+/// @details Reject missing, duplicated and reversed legs before any callback.
+TEST(ExchangeAdmission, Legs)
+{
+    ExchangePlan plan = pairPlan();
+    plan.members.back().writes.emplace("next", ExchangePort { });
+    EXPECT_THROW(Exchange { plan }, std::invalid_argument);
+    plan.balances.push_back({ .supplied = { "copy" }, .used = { "next" } });
+    EXPECT_NO_THROW(Exchange { plan });
+    plan = pairPlan();
+    plan.balances.clear();
+    plan.members.front().debit = "amount";
+    plan.members.back().credit = "copy";
+    EXPECT_THROW(Exchange { plan }, std::invalid_argument);
+    plan.balances.push_back({ .supplied = { "amount" }, .used = { "copy" } });
+    EXPECT_NO_THROW(Exchange { plan });
+    plan.members.back().reads.clear();
+    EXPECT_THROW(Exchange { plan }, std::invalid_argument);
+    plan.members.back().reads.emplace("amount", ExchangePort { });
+    plan.balances.push_back(plan.balances.front());
+    EXPECT_THROW(Exchange { plan }, std::invalid_argument);
+    plan.balances.pop_back();
+    std::swap(plan.balances.front().supplied, plan.balances.front().used);
+    EXPECT_THROW(Exchange { plan }, std::invalid_argument);
 }
 }

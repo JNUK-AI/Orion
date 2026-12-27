@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 
@@ -111,19 +112,51 @@ def local(item, current):
     return issues
 
 
-def numerical(item, upstream):
-    """Require a separate numerical bound for the same implementation domain."""
-    if upstream["kind"] != "numerical" or upstream["arithmetic"] != "floating":
+def target_valid(target):
+    """Require one explicit observable and a finite non-negative error limit."""
+    fields = {"observable", "unit", "domain", "norm", "method"}
+    if not isinstance(target, dict) or set(target) != fields | {"tolerance"}:
         return False
-    keys = ("implementation", "revision", "scope", "bounds", "requirement")
-    path = item["implementation"]
+    limit = target["tolerance"]
+    if type(limit) is int:
+        return limit >= 0 and records.strings(target[k] for k in fields)
     return (
-        all(item[k] == upstream[k] for k in keys)
-        and item["pins"][path] == upstream["pins"][path]
+        type(limit) is float
+        and math.isfinite(limit)
+        and limit >= 0
+        and records.strings(target[k] for k in fields)
     )
 
 
-def dependencies(item, graph, visit):
+def numerical(item, upstream, current):
+    """Bind a floating claim to an independently indexed numerical result."""
+    if upstream["kind"] != "numerical" or upstream["arithmetic"] != "floating":
+        return False
+    target = item.get("measurement")
+    if not target_valid(target) or not target_valid(upstream.get("measurement")):
+        return False
+    keys = (
+        "owner",
+        "implementation",
+        "revision",
+        "scope",
+        "bounds",
+        "requirement",
+        "measurement",
+        "guarantee",
+    )
+    path = item["implementation"]
+    evidence = upstream["evidence"]
+    return (
+        all(item[k] == upstream[k] for k in keys)
+        and target["method"] == upstream["method"]
+        and item["pins"][path] == upstream["pins"][path]
+        and evidence != item["evidence"]
+        and current.get("measurement:" + evidence) == fingerprint(upstream)
+    )
+
+
+def dependencies(item, graph, visit, current):
     """Preserve each upstream path, even when several causes coincide."""
     issues = []
     measured = False
@@ -140,7 +173,7 @@ def dependencies(item, graph, visit):
         if target["guarantee"] != premise["requires"]:
             issues.append(("contradicted", [name, "guarantee"]))
         issues.extend(visit(name))
-        measured |= numerical(item, target)
+        measured |= numerical(item, target, current)
     floating = item.get("floating_claim") or item["arithmetic"] == "floating"
     if item["kind"] == "mathematical" and floating and not measured:
         issues.append(("unknown", ["floating bound"]))
@@ -161,7 +194,7 @@ def review(graph, current):
         if name not in cache:
             active.add(name)
             item = graph[name]
-            issues = local(item, current) + dependencies(item, graph, visit)
+            issues = local(item, current) + dependencies(item, graph, visit, current)
             cache[name] = [(state, [name, *path]) for state, path in issues]
             active.remove(name)
         return cache[name]

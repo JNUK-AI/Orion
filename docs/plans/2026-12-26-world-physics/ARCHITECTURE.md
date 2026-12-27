@@ -26,6 +26,13 @@ The original graph has no cycle. Phase 025 reaches all earlier phases. Phase 005
 
 Neither fact permits an early start. Apply the hold to every outstanding branch. Require 019 and 021 together for 022. Start replay controls at the first transaction and extend them in 016.
 
+## Remediation status
+
+The [Orion controls](../../reports/commits/2026-12-26-architecture-remediation.md) address the missing transfer equation and mismatched numerical evidence.
+The [reviewed district trial](../../../../Resolution/docs/reports/commits/2026-12-26-architecture-remediation.md) now feeds the selected valve opening into the compiled controller.
+The trial exercises the exact clock, staged handover, interrupted retry and fresh process replay for a bounded schedule.
+The remaining decision requires review of these limits and explicit approval. Keep the live update path and all held work packages unchanged.
+
 ## Before a decision on phase 003
 
 1. **Close the two negative controls.** Reject an undeclared transfer, a missing or repeated account leg and a mismatched numerical guarantee. Include correct transfers across independent laws, a valid bound and clean retry. The [observed controls](../../reports/commits/2026-12-26-architecture-audit.md#equation-and-negative-controls) define the initial failures.

@@ -1,8 +1,11 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <orion/Collection.h>
 #include <orion/Foul.h>
+#include <orion/Utility.h>
 #include <stdexcept>
+#include <utility>
 
 namespace orion {
 namespace {
@@ -56,7 +59,7 @@ static bool checkFoulEquipment(
             CollectionPlan plan;
             plan.network = study.network;
             plan.origins.emplace(origin.store.id, origin);
-            static_cast<void>(CollectionSession(std::move(plan)));
+            const CollectionSession validation(std::move(plan));
         } catch (const std::invalid_argument&) {
             return false;
         }
@@ -185,11 +188,11 @@ static void validateFoulFrontier(const FoulStudy& study)
 {
     CollectionPlan topology;
     topology.network = study.network;
-    static_cast<void>(CollectionSession(std::move(topology)));
-    static_cast<void>(UtilityNetwork({ { study.store }, { } }));
+    const CollectionSession validation(std::move(topology));
+    const UtilityNetwork source({ .nodes = { study.store }, .links = { } });
+    const UtilityNode& store    = source.node(study.store.id);
     const SewerClasses& classes = study.network.classes;
-    require((study.store.fluidClass() == classes.foul) || (study.store.fluidClass() == classes.combined),
-        "Invalid foul frontier");
+    require((store.fluidClass() == classes.foul) || (store.fluidClass() == classes.combined), "Invalid foul frontier");
 }
 
 /// @brief Register foul alternatives.
@@ -272,8 +275,8 @@ FoulSession::FoulSession(FoulPlan plan)
         require(static_cast<bool>(id) && (id == node.id) && c.outlets.contains(id)
                 && (node.fluidClass() == c.outlets.at(id).fluid),
             "Invalid receiving store");
-        static_cast<void>(UtilityNetwork({ { node }, { } }));
-        m_last.surfaceStock[id] = node.initial;
+        const UtilityNetwork receiving({ .nodes = { node }, .links = { } });
+        m_last.surfaceStock[id] = receiving.stock(id);
     }
 }
 

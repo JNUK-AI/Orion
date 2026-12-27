@@ -50,6 +50,27 @@ bool RegionScope::operator==(const RegionScope& other) const
         == std::tie(other.region, other.form, other.revision, other.complete);
 }
 
+void RegionIndex::publish(const std::string& object, Residency status, bool complete)
+{
+    checkScope(scope);
+    requireRecord(validObject(object));
+    if (scope.revision == last) {
+        throw std::overflow_error("Partition revision exhausted");
+    }
+    if ((status == Residency::Absent) || (status == Residency::Unknown)) {
+        requireRecord(complete == (status == Residency::Absent));
+        entries.erase(object);
+    } else if (status != Residency::Unavailable) {
+        checkEntry(object, status);
+        entries.insert_or_assign(object, status);
+    } else {
+        // A storage failure retains the last known records.
+    }
+    ++scope.revision;
+    scope.complete = complete;
+    available      = status != Residency::Unavailable;
+}
+
 Residency RegionIndex::lookup(const std::string& object) const
 {
     checkScope(scope);

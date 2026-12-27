@@ -226,7 +226,7 @@ TEST(SewerSeparation, Conversion)
     UtilityGraph graph = crossing(0);
     EXPECT_FALSE(UtilityNetwork(graph).reachable(1, 4));
     graph.links.push_back({ 30, 1, 4, { } });
-    EXPECT_THROW((void)UtilityNetwork(graph), std::invalid_argument);
+    EXPECT_THROW(UtilityNetwork { graph }, std::invalid_argument);
     graph.links.pop_back();
     std::map<Id, HeadProfile> heads { { 1, { 0 } }, { 2, { 0 } }, { 3, { 0 } }, { 4, { 0 } } };
     std::map<Id, PipeProfile> pipes { { 10, { 1, 0 } }, { 20, { 1, 0 } } };

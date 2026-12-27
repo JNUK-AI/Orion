@@ -1557,13 +1557,13 @@ The verification harness uses the core library. The editor owns evidence checks 
 
 ## Transactional exchange
 
-**`R546`** Orion shall require one writer for each field of a trial group. Validate phase order, declared reads, compatible ports and a finite iteration limit for feedback before execution. See [ExchangeAdmission](tests/CoreExchangeTests.cpp).
+**`R546`** Orion shall require one writer for each field of a trial group. Validate phase order, declared reads, compatible ports and a finite iteration limit for feedback before execution. Require complete directed accounts for interval outputs and pair each stock debit with one receiving credit. See [ExchangeAdmission](tests/CoreExchangeTests.cpp).
 
 **`R547`** Orion shall stage the group clock, event queue, private values, random streams and effects from one baseline on each attempt. Check exact balances and convergence before publication. Reject stale retries. Report failure and the age of the retained revision. See [ExchangeCommit](tests/CoreExchangeTests.cpp).
 
 ## Partition ownership and replay
 
-**`R548`** Orion shall bind regional enumeration to region, representation, coverage and revision. Distinguish resident, unloaded, retired, absent, unknown and unavailable results. Preserve complete local inspection. See [RegionalLookup](tests/CoreResidencyTests.cpp).
+**`R548`** Orion shall bind regional enumeration to region, representation, coverage and revision. Distinguish resident, unloaded, retired, absent, unknown and unavailable results. Preserve complete local inspection. Publish residency changes under a new revision. Reject invalid reports before changing the index. See [RegionalLookup](tests/CoreResidencyTests.cpp).
 
 **`R549`** Orion shall keep one owner per object. Commit a boundary transfer of state and pending events with a new epoch. Reject stale writers and invalid candidates. Label read copies with revision and validity. See [PartitionAuthority](tests/CoreResidencyTests.cpp).
 
@@ -1571,7 +1571,7 @@ The verification harness uses the core library. The editor owns evidence checks 
 
 ## Compositional assurance
 
-**`R551`** Orion shall check exact local balances and require equal transfers across one boundary with the same port and interval. The evidence review shall trace stale dependencies and block incomplete claims. See [AccountComposition](tests/CoreAssuranceTests.cpp).
+**`R551`** Orion shall check exact local balances and require equal transfers across one boundary with the same port and interval. The evidence review shall trace stale dependencies and block incomplete claims. Require independent numerical evidence for the same observable, unit, domain, method and error bound before extending a proof to floating arithmetic. See [AccountComposition](tests/CoreAssuranceTests.cpp).
 
 ## Regional contributions
 

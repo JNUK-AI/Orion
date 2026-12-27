@@ -2,6 +2,8 @@
 
 ## Executive Summary
 
+[Subsequent remediation and verification](2026-12-26-architecture-remediation.md) · This audit records the original failures. Physics remains on hold.
+
 **Keep physics on hold. Keep external contributions closed.** All twelve decisions have working controls within the approved scopes of phases A to K. The two districts do not yet run a simulation derived from the revision that the reviewer selected. Two negative tests also exposed gaps in transfer accounting and claim review. Resolve these before reconsidering phase 003.
 
 This audit covers Orion `afdb368a904a` and Resolution `c8be15b0ec1e` on 26 December 2026. Jonathan Noble retains review authority. The [decision register](2026-12-26-architecture-a.md) and [roadmap](../architecture/2026-12-26-world-roadmap.md) define the approved scope. These findings confer no further approval.

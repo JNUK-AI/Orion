@@ -297,8 +297,8 @@ namespace {
 void rejectTrial(Benchmark key, unsigned count, TrialSolver solver, std::string_view code)
 {
     try {
-        static_cast<void>(evaluateTrial(key, count, solver));
-        ADD_FAILURE() << "Invalid trial admitted";
+        const Trial unexpected = evaluateTrial(key, count, solver);
+        ADD_FAILURE() << "Invalid trial admitted at count " << unexpected.count;
     } catch (const std::invalid_argument& error) {
         EXPECT_TRUE(std::string_view(error.what()).starts_with(code)) << error.what();
     }

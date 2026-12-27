@@ -63,6 +63,11 @@ cpp_enum = "UtilityBlock"
 ordinal_fallback = true
 
 [proofs]
+bmc_overflow_check = true
+bmc_unsigned_overflow_check = true
+require_bmc_mutator_coverage = true
+bmc_mutator_coverage_mode = "all"
+max_bmc_mutator_waivers = 0
 per_requirement = true
 forbid_orphan_smt = true
 require_smt_solver_checks = true
@@ -129,6 +134,13 @@ forbidden_prefixes = ["SDL", "GL/", "imgui", "nlohmann/", "orion/control/", "ori
 forbidden_substrings = ["SDL", "imgui", "nlohmann"]
 
 [code_standards]
+forbid_void_cast_calls = true
+forbid_overflow_prone_ceil_div = true
+forbid_lossy_status_collapse = true
+forbid_inclusive_span_overflow = true
+forbid_cross_module_field_mutation = true
+encapsulated_types = ["RegionIndex", "RegionPage"]
+max_clean_allow_per_rule = { CC-001 = 0, CC-002 = 0, CC-003 = 0, CC-004 = 0, CC-005 = 0, CC-006 = 0, CC-007 = 0, CC-008 = 0, CC-009 = 0, MISRA-M23-001 = 0, MISRA-M23-002 = 0, MISRA-M23-003 = 0, MISRA-M23-004 = 0, MISRA-M23-005 = 0, MISRA-M23-006 = 0, MISRA-M23-007 = 0, MISRA-M23-008 = 0, MISRA-M23-009 = 0, MISRA-M23-010 = 0, MISRA-M23-011 = 0, MISRA-M23-012 = 0, MISRA-M23-013 = 0, MISRA-M23-014 = 0, MISRA-M23-015 = 0, MISRA-M23-016 = 0, MISRA-M23-017 = 0, MISRA-M23-018 = 0, MISRA-M23-019 = 0, MISRA-M23-020 = 0, MISRA-M23-021 = 0, MISRA-M23-022 = 0, MISRA-M23-023 = 0, MISRA-M23-024 = 0, MISRA-M23-025 = 0, MISRA-M23-026 = 0, MISRA-M23-027 = 0, MISRA-M23-028 = 0, MISRA-M23-029 = 0, MISRA-M23-030 = 0, MISRA-M23-031 = 0, MISRA-M23-032 = 0, MISRA-M23-033 = 0, MISRA-M23-034 = 0, MISRA-M23-035 = 0, MISRA-M23-036 = 0, MISRA-M23-037 = 0, MISRA-M23-038 = 0, MISRA-M23-039 = 0, MISRA-M23-040 = 0, MISRA-M23-041 = 0, MISRA-M23-042 = 0, MISRA-M23-043 = 0 }
 python_roots = ["cmake", "tools", "tests", "verification", "projects", "examples", "extensions", "src", "include", "editor", "player"]
 cpp_roots = ["cmake", "tools", "tests", "verification", "projects", "examples", "extensions", "src", "include", "editor", "player"]
 include_dirs = ["include"]
@@ -238,6 +250,7 @@ min_file_line_pct = 90.0
 timeout_s = 120.0
 
 [sanitisers]
+forbid_ndebug_in_sanitisers = true
 compiler = "/usr/bin/clang++"
 include_dirs = ["include", "build/dev/vendor/glm-9f3174561fd26904b23f0db5e560971cbf9b3cbda0b280f04d5c379d03bf234c/glm-1.0.1"]
 require_all_fuzz_globs = ["tests/fuzz/*.cpp"]
@@ -330,13 +343,15 @@ env = { ASAN_OPTIONS = "detect_leaks=0", UBSAN_OPTIONS = "print_stacktrace=1:hal
 profile = "application"
 default_timeout_s = 60.0
 require_explicit_waivers = true
+require_resilience_rollback_gates = true
+min_resilience_fault_gates = 1
 
 [[testing.gates]]
 id = "unit_core"
 category = "unit"
 driver = "ctest"
 label = "unit"
-min_tests = 501
+min_tests = 502
 
 [[testing.gates]]
 id = "unit_python_features"
@@ -387,8 +402,9 @@ id = "performance_core"
 category = "performance"
 driver = "command"
 cmd = ["{build_dir}/core_tests", "--gtest_brief=1"]
-stdout_regex = "\\[  PASSED  \\] 501 tests\\."
-tests_run = 501
+stdout_regex = "\\[  PASSED  \\] 502 tests\\."
+min_tests = 502
+tests_run = 502
 max_wall_s = 15.0
 max_rss_kb = 512000
 
@@ -441,6 +457,9 @@ category = "resilience"
 driver = "command"
 cmd = ["{build_dir}/core_tests", "--gtest_brief=1", "--gtest_filter=*Incident*:*Continuity*:*Validation*:*Acceptance*"]
 stdout_regex = "\\[  PASSED  \\] 19 tests\\."
+fault_injection = true
+tests_run_regex = '\[  PASSED  \] (\d+) tests\.'
+min_tests = 19
 tests_run = 19
 
 [[testing.gates]]
@@ -473,4 +492,4 @@ gates = ["format", "ste100", "code-standards", "dag"]
 gates = ["commit-report"]
 
 [hooks.pre_push]
-gates = ["sysml-verify"]
+gates = ["sysml-verify", "code-standards"]

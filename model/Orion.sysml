@@ -13581,7 +13581,7 @@ package OrionDesign {
 
     requirement <R546> exchangeAdmission {
         subject system : Orion;
-        doc /* Orion shall require one writer for each field of a trial group. Validate phase order, declared reads, compatible ports and a finite iteration limit for feedback before execution. */
+        doc /* Orion shall require one writer for each field of a trial group. Validate phase order, declared reads, compatible ports and a finite iteration limit for feedback before execution. Require complete directed accounts for interval outputs and pair each stock debit with one receiving credit. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Transactional exchange";
@@ -13593,14 +13593,14 @@ package OrionDesign {
     assert satisfy exchangeAdmission by editor;
     verification def ExchangeAdmission {
         subject sut : Orion;
-        doc /* Two writers cannot both hold authority over one field in an admitted group. */
+        doc /* Unique authority and one matching leg per stock reject missing or repeated transfers. */
         objective { verify exchangeAdmission; }
         @VerificationTrace {
             requirementId = "R546";
             subsystem = "exchangeAdmission";
             status = "verified";
             targetPhase = "Model invariant";
-            proofScope = "Two writers cannot both hold authority over one field in an admitted group.";
+            proofScope = "Unique authority and one matching leg per stock reject missing or repeated transfers.";
             smtProof = "verification/smt/R546.py";
             component = "include/orion/Exchange.h, src/orion/Exchange.cpp";
             runtimeTest = "tests/CoreExchangeTests.cpp";
@@ -13637,7 +13637,7 @@ package OrionDesign {
 
     requirement <R548> regionalLookup {
         subject system : Orion;
-        doc /* Orion shall bind regional enumeration to region, representation, coverage and revision. Distinguish resident, unloaded, retired, absent, unknown and unavailable results. Preserve complete local inspection. */
+        doc /* Orion shall bind regional enumeration to region, representation, coverage and revision. Distinguish resident, unloaded, retired, absent, unknown and unavailable results. Preserve complete local inspection. Publish residency changes under a new revision. Reject invalid reports before changing the index. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Partition ownership and replay";
@@ -13649,14 +13649,14 @@ package OrionDesign {
     assert satisfy regionalLookup by editor;
     verification def RegionalLookup {
         subject sut : Orion;
-        doc /* Partial coverage cannot establish absence for an unlisted object. */
+        doc /* Partial coverage cannot establish absence for an unlisted object. Invalid reports preserve the revision. */
         objective { verify regionalLookup; }
         @VerificationTrace {
             requirementId = "R548";
             subsystem = "regionalLookup";
             status = "verified";
             targetPhase = "Model invariant";
-            proofScope = "Partial coverage cannot establish absence for an unlisted object.";
+            proofScope = "Partial coverage cannot establish absence for an unlisted object. Invalid reports preserve the revision.";
             smtProof = "verification/smt/R548.py";
             component = "include/orion/Residency.h, src/orion/Residency.cpp, src/orion/control/Tools.cpp";
             runtimeTest = "tests/CoreResidencyTests.cpp";
@@ -13721,7 +13721,7 @@ package OrionDesign {
 
     requirement <R551> accountComposition {
         subject system : Orion;
-        doc /* Orion shall check exact local balances and require equal transfers across one boundary with the same port and interval. The evidence review shall trace stale dependencies and block incomplete claims. */
+        doc /* Orion shall check exact local balances and require equal transfers across one boundary with the same port and interval. The evidence review shall trace stale dependencies and block incomplete claims. Require independent numerical evidence for the same observable, unit, domain, method and error bound before extending a proof to floating arithmetic. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Compositional assurance";
@@ -13733,16 +13733,16 @@ package OrionDesign {
     assert satisfy accountComposition by editor;
     verification def AccountComposition {
         subject sut : Orion;
-        doc /* Two exact local accounts conserve their combined stock if the interface amounts match. */
+        doc /* Equal transfers conserve combined stock and a different measurement cannot discharge a floating bound. */
         objective { verify accountComposition; }
         @VerificationTrace {
             requirementId = "R551";
             subsystem = "accountComposition";
             status = "verified";
             targetPhase = "Model invariant";
-            proofScope = "Two exact local accounts conserve their combined stock if the interface amounts match.";
+            proofScope = "Equal transfers conserve combined stock and a different measurement cannot discharge a floating bound.";
             smtProof = "verification/smt/R551.py";
-            component = "include/orion/Assurance.h, src/orion/Assurance.cpp, verification/assurance.py";
+            component = "include/orion/Assurance.h, src/orion/Assurance.cpp, verification/assurance.py, verification/test_assurance.py";
             runtimeTest = "tests/CoreAssuranceTests.cpp";
         }
     }

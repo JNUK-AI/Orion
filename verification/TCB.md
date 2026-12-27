@@ -297,3 +297,26 @@ The [runtime checks](../tests/CoreBoundaryTests.cpp) also require canonical iden
 The [package reader](contribution.py) limits input to 65,536 bytes and rejects duplicate fields.
 The graph check requires a closed set of inputs and rejects cycles.
 These checks cannot establish a contributor's authority, survey accuracy or redistribution rights.
+
+## Directed transfer and measurement review
+
+The obligation for `R546` combines the writer count with one debit and one credit.
+The runtime checks require each integrated output in an equation.
+An intermediate output can supply another conversion once.
+A stock transfer requires a direct read of the debit by the receiving participant.
+The trial supports direct pairs only. A private script value without a stock declaration remains outside the account.
+
+The obligation for `R551` combines the stock equation with equality of abstract measurement identifiers.
+The reviewer checks the observable, unit, domain, norm, finite tolerance and method.
+The trusted inventory must independently supply the fingerprint of the numerical record under `measurement:<evidence>`.
+
+It must also pin the evidence file. Never derive that inventory from the proposed link.
+An absent measurement leaves the floating claim unknown.
+The proof does not establish the accuracy of the measuring instrument or the truth of the supplied metadata.
+
+## Regional revision guard
+
+The symbolic revision guard uses an unbounded integer and a Boolean validity input.
+An invalid report must preserve the revision. The mutation increments it on every report.
+Runtime checks cover malformed inputs and retained readings.
+The model assumes successful allocation. It does not prove atomicity under concurrent writes.

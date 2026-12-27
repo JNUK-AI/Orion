@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <limits>
+#include <map>
 #include <orion/Exchange.h>
 #include <set>
 #include <stdexcept>
@@ -117,6 +118,63 @@ void checkBalance(const ExchangeBalance& account, const ExchangePorts& ports)
         admit(ports.contains(key) && seen.insert(key).second);
         admit(ports.at(key).support == ExchangeSupport::Interval);
         admit(ports.at(key) == ports.at(entries.front()));
+    }
+}
+
+/// @brief Check a direct transfer between two private stocks.
+/// @details Only a single matching debit and credit can describe this transfer.
+/// @param account Typed equation with distinct field keys.
+/// @param debits Declared source fields.
+/// @param credits Destination fields and their input contracts.
+void checkTransfer(const ExchangeBalance& account, const std::set<std::string>& debits,
+    const std::map<std::string, ExchangePorts>& credits)
+{
+    for (const std::string& key : account.supplied) {
+        admit(!credits.contains(key));
+        if (debits.contains(key)) {
+            admit((account.supplied.size() == 1) && (account.used.size() == 1));
+            admit(credits.contains(account.used.front()));
+            admit(credits.at(account.used.front()).contains(key));
+        }
+    }
+    for (const std::string& key : account.used) {
+        admit(!debits.contains(key));
+        if (credits.contains(key)) {
+            admit((account.supplied.size() == 1) && debits.contains(account.supplied.front()));
+        }
+    }
+}
+
+/// @brief Require a complete set of directed legs.
+/// @details A conversion output can supply the next account once. Instant samples carry no stock.
+/// @param plan Candidate participant contracts.
+/// @param ports Unique output declarations.
+void checkCoverage(const ExchangePlan& plan, const ExchangePorts& ports)
+{
+    std::set<std::string> debits;
+    std::map<std::string, ExchangePorts> credits;
+    for (const Participant& member : plan.members) {
+        if (!member.debit.empty()) {
+            debits.insert(member.debit);
+        }
+        if (!member.credit.empty()) {
+            credits.emplace(member.credit, member.reads);
+        }
+    }
+    std::set<std::string> supplied;
+    std::set<std::string> used;
+    for (const ExchangeBalance& account : plan.balances) {
+        checkBalance(account, ports);
+        checkTransfer(account, debits, credits);
+        for (const std::string& key : account.supplied) {
+            admit(supplied.insert(key).second);
+        }
+        for (const std::string& key : account.used) {
+            admit(used.insert(key).second);
+        }
+    }
+    for (const auto& [key, port] : ports) {
+        admit((port.support == ExchangeSupport::Instant) || supplied.contains(key) || used.contains(key));
     }
 }
 
@@ -283,9 +341,7 @@ Exchange::Exchange(ExchangePlan plan)
     std::ranges::sort(contract.members, { }, &Participant::phase);
     const ExchangePorts ports = collect(contract, baseline);
     feedback                  = connections(contract, ports);
-    for (const ExchangeBalance& account : contract.balances) {
-        checkBalance(account, ports);
-    }
+    checkCoverage(contract, ports);
     for (const auto& [key, instant] : contract.events) {
         admit(!key.empty());
     }
