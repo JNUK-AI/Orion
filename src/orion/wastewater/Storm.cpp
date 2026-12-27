@@ -3,7 +3,7 @@
 #include <orion/Storm.h>
 #include <stdexcept>
 
-namespace orion {
+namespace orion::wastewater {
 namespace {
 /// @brief Combine nonnegative volumes safely.
 /// @details Throws overflow_error for a sum outside the volume domain.
@@ -80,6 +80,11 @@ FloodField stormField(const StormPlan& plan, std::set<Id>& owners)
     return FloodField(std::move(cells), edges, plan.classes.surface);
 }
 }
+}
+
+namespace orion {
+using wastewater::stormField;
+using wastewater::sumWater;
 
 StormSession::StormSession(const StormPlan& plan)
     : m_field(stormField(plan, m_owners))

@@ -4,6 +4,14 @@ Orion has two desktop hosts. The **editor** owns an editable document and can ru
 
 The [SysML model](model/Orion.sysml) defines requirements and verification objectives. This guide maps them to the running code. See [design decisions](docs/Design.md) for trade-offs and [AGENTS.md](AGENTS.md) for the change workflow.
 
+## Source layout
+
+Public engine headers stay in [include/orion](include/orion).
+The [wastewater implementation](src/orion/wastewater) groups collection, drainage, foul flow, sewer design, storms, surface flow and treatment.
+The matching [tests](tests/orion/wastewater) use the same module name.
+Private helpers belong to `orion::wastewater`.
+The public entry points retain their original names.
+
 ## Build boundaries
 
 The public headers under `include/orion` and implementations under `src/orion` share
@@ -587,26 +595,26 @@ Each requirement below has a scoped [symbolic proof](verification/smt/) and a ru
 | `R116` | `U15` [DirectedBoost](tests/SupplyTests.cpp) |
 | `R117` | `U16` [IsolationDesign](tests/SupplyTests.cpp) |
 | `R118` | `U16` [IsolationImpact](tests/SupplyTests.cpp) |
-| `R119` | `U17` [GravityProfiles](tests/SewerTests.cpp) |
-| `R120` | `U17` [GravitySpans](tests/SewerTests.cpp) |
-| `R121` | `U18` [CollectorLoads](tests/SewerTests.cpp) |
-| `R122` | `U18` [CollectorBalance](tests/SewerTests.cpp) |
-| `R123` | `U19` [LiftControl](tests/SewerTests.cpp) |
-| `R124` | `U19` [LiftPermissions](tests/SewerTests.cpp) |
-| `R125` | `U20` [RisingMains](tests/SewerTests.cpp) |
-| `R126` | `U20` [LiftGrants](tests/SewerTests.cpp) |
-| `R127` | `U21` [SewerSeparation](tests/SewerTests.cpp) |
-| `R128` | `U21` [SewerClearance](tests/SewerTests.cpp) |
-| `R129` | `U22` [SurfacePartition](tests/DrainageTests.cpp) |
-| `R130` | `U22` [SurfaceFlats](tests/DrainageTests.cpp) |
-| `R131` | `U23` [RunoffYield](tests/DrainageTests.cpp) |
-| `R132` | `U23` [RunoffCarry](tests/DrainageTests.cpp) |
-| `R133` | `U24` [InletAllocation](tests/DrainageTests.cpp) |
-| `R134` | `U24` [InletIdentity](tests/DrainageTests.cpp) |
-| `R135` | `U25` [SurchargeExchange](tests/DrainageTests.cpp) |
-| `R136` | `U25` [SurchargeTiming](tests/DrainageTests.cpp) |
-| `R137` | `U26` [FloodContinuity](tests/DrainageTests.cpp) |
-| `R138` | `U26` [SurfaceExits](tests/DrainageTests.cpp) |
+| `R119` | `U17` [GravityProfiles](tests/orion/wastewater/SewerTests.cpp) |
+| `R120` | `U17` [GravitySpans](tests/orion/wastewater/SewerTests.cpp) |
+| `R121` | `U18` [CollectorLoads](tests/orion/wastewater/SewerTests.cpp) |
+| `R122` | `U18` [CollectorBalance](tests/orion/wastewater/SewerTests.cpp) |
+| `R123` | `U19` [LiftControl](tests/orion/wastewater/SewerTests.cpp) |
+| `R124` | `U19` [LiftPermissions](tests/orion/wastewater/SewerTests.cpp) |
+| `R125` | `U20` [RisingMains](tests/orion/wastewater/SewerTests.cpp) |
+| `R126` | `U20` [LiftGrants](tests/orion/wastewater/SewerTests.cpp) |
+| `R127` | `U21` [SewerSeparation](tests/orion/wastewater/SewerTests.cpp) |
+| `R128` | `U21` [SewerClearance](tests/orion/wastewater/SewerTests.cpp) |
+| `R129` | `U22` [SurfacePartition](tests/orion/wastewater/DrainageTests.cpp) |
+| `R130` | `U22` [SurfaceFlats](tests/orion/wastewater/DrainageTests.cpp) |
+| `R131` | `U23` [RunoffYield](tests/orion/wastewater/DrainageTests.cpp) |
+| `R132` | `U23` [RunoffCarry](tests/orion/wastewater/DrainageTests.cpp) |
+| `R133` | `U24` [InletAllocation](tests/orion/wastewater/DrainageTests.cpp) |
+| `R134` | `U24` [InletIdentity](tests/orion/wastewater/DrainageTests.cpp) |
+| `R135` | `U25` [SurchargeExchange](tests/orion/wastewater/DrainageTests.cpp) |
+| `R136` | `U25` [SurchargeTiming](tests/orion/wastewater/DrainageTests.cpp) |
+| `R137` | `U26` [FloodContinuity](tests/orion/wastewater/DrainageTests.cpp) |
+| `R138` | `U26` [SurfaceExits](tests/orion/wastewater/DrainageTests.cpp) |
 | `R139` | `U27` [ProcessChains](tests/OperationTests.cpp) |
 | `R140` | `U27` [ProcessBuffers](tests/OperationTests.cpp) |
 | `R141` | `U28` [OutletBudgets](tests/OperationTests.cpp) |
@@ -651,26 +659,26 @@ Each requirement below has a scoped [symbolic proof](verification/smt/) and a ru
 | `R180` | `U47` [DistributionBands](tests/DistributionTests.cpp) |
 | `R181` | `U48` [SupplyContingency](tests/DistributionTests.cpp) |
 | `R182` | `U48` [DistributionReplay](tests/DistributionTests.cpp) |
-| `R183` | `U49` [CollectorContinuation](tests/CollectionTests.cpp) |
-| `R184` | `U49` [ExtensionBounds](tests/CollectionTests.cpp) |
-| `R185` | `U50` [ProfileCompatibility](tests/CollectionTests.cpp) |
-| `R186` | `U50` [CollectionClearance](tests/CollectionTests.cpp) |
-| `R187` | `U51` [TransferStations](tests/CollectionTests.cpp) |
-| `R188` | `U51` [TransferDuty](tests/CollectionTests.cpp) |
-| `R189` | `U52` [TerminalReservations](tests/CollectionTests.cpp) |
-| `R190` | `U52` [CollectionReceipts](tests/CollectionTests.cpp) |
-| `R191` | `U53` [CollectionPersistence](tests/CollectionTests.cpp) |
-| `R192` | `U53` [CollectionSurcharge](tests/CollectionTests.cpp) |
-| `R193` | `U54` [StormOwnership](tests/StormTests.cpp) |
-| `R194` | `U54` [StormConnectivity](tests/StormTests.cpp) |
-| `R195` | `U55` [StormSources](tests/StormTests.cpp) |
-| `R196` | `U55` [StormCarry](tests/StormTests.cpp) |
-| `R197` | `U56` [StormBindings](tests/StormTests.cpp) |
-| `R198` | `U56` [StormCapture](tests/StormTests.cpp) |
-| `R199` | `U57` [StormReturns](tests/StormTests.cpp) |
-| `R200` | `U57` [StormBackpressure](tests/StormTests.cpp) |
-| `R201` | `U58` [StormBalance](tests/StormTests.cpp) |
-| `R202` | `U58` [StormRollover](tests/StormTests.cpp) |
+| `R183` | `U49` [CollectorContinuation](tests/orion/wastewater/CollectionTests.cpp) |
+| `R184` | `U49` [ExtensionBounds](tests/orion/wastewater/CollectionTests.cpp) |
+| `R185` | `U50` [ProfileCompatibility](tests/orion/wastewater/CollectionTests.cpp) |
+| `R186` | `U50` [CollectionClearance](tests/orion/wastewater/CollectionTests.cpp) |
+| `R187` | `U51` [TransferStations](tests/orion/wastewater/CollectionTests.cpp) |
+| `R188` | `U51` [TransferDuty](tests/orion/wastewater/CollectionTests.cpp) |
+| `R189` | `U52` [TerminalReservations](tests/orion/wastewater/CollectionTests.cpp) |
+| `R190` | `U52` [CollectionReceipts](tests/orion/wastewater/CollectionTests.cpp) |
+| `R191` | `U53` [CollectionPersistence](tests/orion/wastewater/CollectionTests.cpp) |
+| `R192` | `U53` [CollectionSurcharge](tests/orion/wastewater/CollectionTests.cpp) |
+| `R193` | `U54` [StormOwnership](tests/orion/wastewater/StormTests.cpp) |
+| `R194` | `U54` [StormConnectivity](tests/orion/wastewater/StormTests.cpp) |
+| `R195` | `U55` [StormSources](tests/orion/wastewater/StormTests.cpp) |
+| `R196` | `U55` [StormCarry](tests/orion/wastewater/StormTests.cpp) |
+| `R197` | `U56` [StormBindings](tests/orion/wastewater/StormTests.cpp) |
+| `R198` | `U56` [StormCapture](tests/orion/wastewater/StormTests.cpp) |
+| `R199` | `U57` [StormReturns](tests/orion/wastewater/StormTests.cpp) |
+| `R200` | `U57` [StormBackpressure](tests/orion/wastewater/StormTests.cpp) |
+| `R201` | `U58` [StormBalance](tests/orion/wastewater/StormTests.cpp) |
+| `R202` | `U58` [StormRollover](tests/orion/wastewater/StormTests.cpp) |
 | `R203` | `U59` [WorksRecipes](tests/WorksTests.cpp) |
 | `R204` | `U59` [WorksInterlocks](tests/WorksTests.cpp) |
 | `R205` | `U60` [WorksHeadroom](tests/WorksTests.cpp) |
@@ -721,36 +729,36 @@ Each requirement below has a scoped [symbolic proof](verification/smt/) and a ru
 | `R250` | `U82` [PotableDecision](tests/PotableTests.cpp) |
 | `R251` | `U83` [PotableDispatch](tests/PotableTests.cpp) |
 | `R252` | `U83` [PotableRecovery](tests/PotableTests.cpp) |
-| `R253` | `U84` [FoulGrants](tests/FoulTests.cpp) |
-| `R254` | `U84` [FoulCarry](tests/FoulTests.cpp) |
-| `R255` | `U85` [FoulPaths](tests/FoulTests.cpp) |
-| `R256` | `U85` [FoulGeometry](tests/FoulTests.cpp) |
-| `R257` | `U86` [FoulLiftOrder](tests/FoulTests.cpp) |
-| `R258` | `U86` [FoulLiftDuty](tests/FoulTests.cpp) |
-| `R259` | `U87` [FoulReservations](tests/FoulTests.cpp) |
-| `R260` | `U87` [FoulReceipts](tests/FoulTests.cpp) |
-| `R261` | `U88` [FoulRecovery](tests/FoulTests.cpp) |
-| `R262` | `U88` [FoulSurface](tests/FoulTests.cpp) |
-| `R263` | `U89` [SurfaceMask](tests/SurfaceTests.cpp) |
-| `R264` | `U89` [SurfaceOwnership](tests/SurfaceTests.cpp) |
-| `R265` | `U90` [TileRegistration](tests/SurfaceTests.cpp) |
-| `R266` | `U90` [SeamRouting](tests/SurfaceTests.cpp) |
-| `R267` | `U91` [CaptureOwnership](tests/SurfaceTests.cpp) |
-| `R268` | `U91` [CaptureClasses](tests/SurfaceTests.cpp) |
-| `R269` | `U92` [StormReservations](tests/SurfaceTests.cpp) |
-| `R270` | `U92` [StormRecession](tests/SurfaceTests.cpp) |
-| `R271` | `U93` [WeatherSeries](tests/SurfaceTests.cpp) |
-| `R272` | `U93` [WeatherContinuity](tests/SurfaceTests.cpp) |
-| `R273` | `U94` [FacilityScreen](tests/TreatmentTests.cpp) |
-| `R274` | `U94` [FacilityRanking](tests/TreatmentTests.cpp) |
-| `R275` | `U95` [DutySizing](tests/TreatmentTests.cpp) |
-| `R276` | `U95` [ProcessCatalogue](tests/TreatmentTests.cpp) |
-| `R277` | `U96` [BufferEnvelope](tests/TreatmentTests.cpp) |
-| `R278` | `U96` [BufferDrift](tests/TreatmentTests.cpp) |
-| `R279` | `U97` [ReleasePolicy](tests/TreatmentTests.cpp) |
-| `R280` | `U97` [ReleaseQuota](tests/TreatmentTests.cpp) |
-| `R281` | `U98` [ProcessSettlement](tests/TreatmentTests.cpp) |
-| `R282` | `U98` [TreatmentReceipts](tests/TreatmentTests.cpp) |
+| `R253` | `U84` [FoulGrants](tests/orion/wastewater/FoulTests.cpp) |
+| `R254` | `U84` [FoulCarry](tests/orion/wastewater/FoulTests.cpp) |
+| `R255` | `U85` [FoulPaths](tests/orion/wastewater/FoulTests.cpp) |
+| `R256` | `U85` [FoulGeometry](tests/orion/wastewater/FoulTests.cpp) |
+| `R257` | `U86` [FoulLiftOrder](tests/orion/wastewater/FoulTests.cpp) |
+| `R258` | `U86` [FoulLiftDuty](tests/orion/wastewater/FoulTests.cpp) |
+| `R259` | `U87` [FoulReservations](tests/orion/wastewater/FoulTests.cpp) |
+| `R260` | `U87` [FoulReceipts](tests/orion/wastewater/FoulTests.cpp) |
+| `R261` | `U88` [FoulRecovery](tests/orion/wastewater/FoulTests.cpp) |
+| `R262` | `U88` [FoulSurface](tests/orion/wastewater/FoulTests.cpp) |
+| `R263` | `U89` [SurfaceMask](tests/orion/wastewater/SurfaceTests.cpp) |
+| `R264` | `U89` [SurfaceOwnership](tests/orion/wastewater/SurfaceTests.cpp) |
+| `R265` | `U90` [TileRegistration](tests/orion/wastewater/SurfaceTests.cpp) |
+| `R266` | `U90` [SeamRouting](tests/orion/wastewater/SurfaceTests.cpp) |
+| `R267` | `U91` [CaptureOwnership](tests/orion/wastewater/SurfaceTests.cpp) |
+| `R268` | `U91` [CaptureClasses](tests/orion/wastewater/SurfaceTests.cpp) |
+| `R269` | `U92` [StormReservations](tests/orion/wastewater/SurfaceTests.cpp) |
+| `R270` | `U92` [StormRecession](tests/orion/wastewater/SurfaceTests.cpp) |
+| `R271` | `U93` [WeatherSeries](tests/orion/wastewater/SurfaceTests.cpp) |
+| `R272` | `U93` [WeatherContinuity](tests/orion/wastewater/SurfaceTests.cpp) |
+| `R273` | `U94` [FacilityScreen](tests/orion/wastewater/TreatmentTests.cpp) |
+| `R274` | `U94` [FacilityRanking](tests/orion/wastewater/TreatmentTests.cpp) |
+| `R275` | `U95` [DutySizing](tests/orion/wastewater/TreatmentTests.cpp) |
+| `R276` | `U95` [ProcessCatalogue](tests/orion/wastewater/TreatmentTests.cpp) |
+| `R277` | `U96` [BufferEnvelope](tests/orion/wastewater/TreatmentTests.cpp) |
+| `R278` | `U96` [BufferDrift](tests/orion/wastewater/TreatmentTests.cpp) |
+| `R279` | `U97` [ReleasePolicy](tests/orion/wastewater/TreatmentTests.cpp) |
+| `R280` | `U97` [ReleaseQuota](tests/orion/wastewater/TreatmentTests.cpp) |
+| `R281` | `U98` [ProcessSettlement](tests/orion/wastewater/TreatmentTests.cpp) |
+| `R282` | `U98` [TreatmentReceipts](tests/orion/wastewater/TreatmentTests.cpp) |
 | `R283` | `U99` [RevisionJoin](tests/ContinuityTests.cpp) |
 | `R284` | `U99` [StockOwnership](tests/ContinuityTests.cpp) |
 | `R285` | `U100` [RebuildClosure](tests/ContinuityTests.cpp) |
@@ -978,7 +986,7 @@ Design outputs do not alter a survey or install equipment. Keep the supporting s
 
 ## Sewer design
 
-Phase 9 promotes `U17`–`U21` to `R119`–`R128`. [Sewer.h](include/orion/Sewer.h) provides offline design functions and the optional rising-main profile. [HydraulicNetwork](include/orion/Hydraulics.h) applies the profile in the shared 60 Hz simulation. Projects choose the survey, terrain, fluid keys, operating limits and permission to connect equipment. The [tests](tests/SewerTests.cpp) use synthetic data.
+Phase 9 promotes `U17`–`U21` to `R119`–`R128`. [Sewer.h](include/orion/Sewer.h) provides offline design functions and the optional rising-main profile. [HydraulicNetwork](include/orion/Hydraulics.h) applies the profile in the shared 60 Hz simulation. Projects choose the survey, terrain, fluid keys, operating limits and permission to connect equipment. The [tests](tests/orion/wastewater/SewerTests.cpp) use synthetic data.
 
 ### Gravity profiles
 
@@ -1008,7 +1016,7 @@ Subtract the greater of zero, static rise and downstream minus upstream hydrauli
 
 ### Sewer separation
 
-Run `sewerConflicts` on the sewer graph with one outside diameter per pipe and a minimum wall gap in metres. The [implementation](src/orion/Sewer.cpp) sweeps expanded X intervals, then measures three-dimensional distances between finite spans. It checks interior perpendiculars and endpoint projections. Subtract both outside radii from centreline distance. Equality passes.
+Run `sewerConflicts` on the sewer graph with one outside diameter per pipe and a minimum wall gap in metres. The [implementation](src/orion/wastewater/Sewer.cpp) sweeps expanded X intervals, then measures three-dimensional distances between finite spans. It checks interior perpendiculars and endpoint projections. Subtract both outside radii from centreline distance. Equality passes.
 
 Each violation identifies both link IDs, their zero-based span indices and the gap. Negative gaps mean overlap. Check for an empty conflict list before accepting a design.
 
@@ -1016,11 +1024,11 @@ The check compares distinct pipes and exempts spans directly incident at the sam
 
 ## Surface drainage
 
-Phase 10 promotes `U22`–`U26` to `R129`–`R138`. The [field](include/orion/Drainage.h) and [hydraulic devices](include/orion/Hydraulics.h) are optional Core services. Projects supply stable IDs, source evidence, barriers, effective rainfall, fluid keys and operating permissions. [Synthetic cases](tests/DrainageTests.cpp) cover offline partitioning and session accounting.
+Phase 10 promotes `U22`–`U26` to `R129`–`R138`. The [field](include/orion/Drainage.h) and [hydraulic devices](include/orion/Hydraulics.h) are optional Core services. Projects supply stable IDs, source evidence, barriers, effective rainfall, fluid keys and operating permissions. [Synthetic cases](tests/orion/wastewater/DrainageTests.cpp) cover offline partitioning and session accounting.
 
 ### Catchments and streaming
 
-Supply a complete catalogue of cells and undirected neighbour pairs. Omit edges across kerbs, walls and disconnected levels. Set each terminal to an inlet or an explicit boundary exit. The [partition](src/orion/Drainage.cpp) searches backwards from all terminals in ascending ID order, visiting equal or higher neighbours. Each cell reaches the nearest terminal in edge count along a level or descending path.
+Supply a complete catalogue of cells and undirected neighbour pairs. Omit edges across kerbs, walls and disconnected levels. Set each terminal to an inlet or an explicit boundary exit. The [partition](src/orion/wastewater/Drainage.cpp) searches backwards from all terminals in ascending ID order, visiting equal or higher neighbours. Each cell reaches the nearest terminal in edge count along a level or descending path.
 
 The lowest terminal ID breaks ties. An unreachable cell keeps its own water. This is a static routing approximation with instantaneous delivery. It does not simulate travel time, changes of water level across a flat or overtopping.
 
@@ -1168,7 +1176,7 @@ For each origin, opening stock equals admitted plus equipment-blocked plus capac
 
 Opening plus arrivals equals receipts plus closing stock, surcharge and rejection. Blocked and excess stock stays in the well. Before the first step, `last()` reports tick zero with empty balances. If a step throws, correct the input and retry. The tick, ledger, stock and pump latches remain unchanged.
 
-The session accounts for end-to-end reservations within a slot. It does not model travel time through individual reaches or automatically send surcharge into a surface simulation. [Collection tests](tests/CollectionTests.cpp) show the offline and session APIs.
+The session accounts for end-to-end reservations within a slot. It does not model travel time through individual reaches or automatically send surcharge into a surface simulation. [Collection tests](tests/orion/wastewater/CollectionTests.cpp) show the offline and session APIs.
 
 ## Surface drainage trials
 
@@ -1200,7 +1208,7 @@ The session starts with a dry surface and the plan’s initial port stocks. `own
 | Surface | Opening surface + precipitation + returns | Mobile + retained + infiltration + capture + exports |
 | Ports | Opening ports + capture | Closing ports + returns |
 
-`balanced()` checks both equalities independently. Capture and returns cancel when combining the accounts. The [storm tests](tests/StormTests.cpp) include partial roof coverage, conflicting barriers, competition, delayed recapture, rollover and rollback.
+`balanced()` checks both equalities independently. Capture and returns cancel when combining the accounts. The [storm tests](tests/orion/wastewater/StormTests.cpp) include partial roof coverage, conflicting barriers, competition, delayed recapture, rollover and rollback.
 
 ## Treatment and return flows
 

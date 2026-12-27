@@ -5,7 +5,7 @@
 #include <stdexcept>
 #include <tuple>
 
-namespace orion {
+namespace orion::wastewater {
 namespace {
 /// @brief Enforce declared sewer design inputs.
 /// @details Malformed input throws invalid_argument before any result escapes.
@@ -37,6 +37,12 @@ struct Junction {
     double flow                 = 0; ///< Remaining litres per second.
 };
 }
+}
+
+namespace orion {
+using wastewater::checked;
+using wastewater::Junction;
+using wastewater::requireSewer;
 
 /// @brief Validate gravity limits.
 /// @details Require a complete profile and physically ordered cover and grade limits.

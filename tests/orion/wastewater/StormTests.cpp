@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include <orion/Storm.h>
 
-namespace orion::Tests {
+namespace orion::wastewater {
 
 namespace {
 /// @brief Build a single square metre with two possible inlets.

@@ -57,7 +57,7 @@ def promotion_rows(architecture: str) -> list[tuple[str, str, str, str]]:
     """Read plain or code-formatted identifiers with matching delimiters per cell."""
     pattern = (
         r"^\| (`?)(R\d+)\1 \| (`?)(U\d+)\3 "
-        r"[^|\n]*?\[(\w+)\]\((tests/\w+\.cpp)\) \|$"
+        r"[^|\n]*?\[(\w+)\]\((tests/(?:\w+/)*\w+\.cpp)\) \|$"
     )
     return [(code, proposal, suite, file) for _, code, _, proposal, suite, file
             in re.findall(pattern, architecture, re.M)]
@@ -71,6 +71,8 @@ def engine_plan():
     require(len(rows) == 231 and {r[0] for r in rows} == {f"R{i}" for i in range(88, 319)}, "Active generation IDs")
     require({r[1] for r in rows} == {f"U{i:02}" for i in range(1, 117)}, "Promoted proposals")
     for code, proposal, suite, file in rows:
+        source = (ROOT / file).resolve()
+        require(source.is_relative_to(ROOT / "tests") and source.is_file(), file)
         block = model.split(f"    requirement <{code}> ")[-1].split("    requirement <")[0]
         require(f'verification def {suite} ' in block and f'runtimeTest = "{file}"' in block, code)
         if int(code[1:]) >= 97:

@@ -4,7 +4,7 @@
 #include <stdexcept>
 #include <tuple>
 
-namespace orion {
+namespace orion::wastewater {
 namespace {
 /// @brief Validate a tiled surface input.
 /// @details Throws invalid_argument before publication.
@@ -184,6 +184,12 @@ SurfaceReport partition(const SurfacePlan& plan, const std::vector<Id>& active)
     return report;
 }
 }
+}
+
+namespace orion {
+using wastewater::initialise;
+using wastewater::partition;
+using wastewater::require;
 
 SurfaceSession::SurfaceSession(SurfacePlan plan, uint64_t elapsed)
     : m_plan(std::move(plan))

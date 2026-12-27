@@ -3,7 +3,7 @@
 #include <queue>
 #include <stdexcept>
 
-namespace orion {
+namespace orion::wastewater {
 namespace {
 /// @brief Increase a nonnegative volume safely.
 /// @details Throws overflow_error before changing an unrepresentable sum.
@@ -29,6 +29,11 @@ Microlitres shareWater(Microlitres volume, int points, std::uint64_t& carry)
     return static_cast<long>(scaled / 10000);
 }
 }
+}
+
+namespace orion {
+using wastewater::accumulateWater;
+using wastewater::shareWater;
 
 /// @brief Validate drainage cell.
 /// @details Check rates, storage and the permitted runoff targets.

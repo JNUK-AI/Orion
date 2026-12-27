@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include <tuple>
 
-namespace orion {
+namespace orion::wastewater {
 namespace {
 /// @brief Check a treatment precondition.
 /// @details Reject malformed declarations before publication.
@@ -96,6 +96,15 @@ void observe(BufferProfile& profile, Microlitres capacity, size_t slot)
         profile.firstOverflow = slot;
 }
 }
+}
+
+namespace orion {
+using wastewater::add;
+using wastewater::convert;
+using wastewater::fit;
+using wastewater::observe;
+using wastewater::require;
+using wastewater::validate;
 
 /// @brief Validate facility evidence.
 /// @details Check reference versions and process interfaces.

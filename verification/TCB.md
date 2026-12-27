@@ -73,13 +73,13 @@ Tests cover the actual scheduling order, reverse transfers, snapshot isolation a
 
 `R119` assumes a constant positive diameter and crown cover. `R120` uses one positive run and grade. `R121` compares two distinct tributaries and `R122` two binding capacities. `R123` assumes a running pump inside the hysteresis band. `R124` checks a power interruption with available stock.
 
-`R125` uses positive static lift below gain and `R126` a receiving space limit. `R127` assumes different classes without a converter. `R128` treats an ideal plan crossing with a prescribed vertical gap. These local properties leave rounding, traversal, arbitrary geometry, session rollback and device interaction to the [sewer tests](../tests/SewerTests.cpp). They cannot establish actual pipe locations, suitability of project criteria or full hydraulic performance.
+`R125` uses positive static lift below gain and `R126` a receiving space limit. `R127` assumes different classes without a converter. `R128` treats an ideal plan crossing with a prescribed vertical gap. These local properties leave rounding, traversal, arbitrary geometry, session rollback and device interaction to the [sewer tests](../tests/orion/wastewater/SewerTests.cpp). They cannot establish actual pipe locations, suitability of project criteria or full hydraulic performance.
 
 ## Surface drainage
 
 `R129` assumes a blocked exit. `R130` orders two reachable terminals with ordered IDs. `R131` checks a unit pulse and `R132` checks two positive fixed-point contributions. `R133` bounds two grants and `R134` uses a shared stock after the first debit. `R135` equates a store debit with a surface credit.
 
-`R136` bounds capture by opening stock before a positive return. `R137` updates a different array index and `R138` balances one export. These ideal integer, array and real properties do not prove graph search, finite arithmetic, device sequencing, survey interpretation or flood prediction. [Drainage tests](../tests/DrainageTests.cpp) exercise the implementation and rollback paths.
+`R136` bounds capture by opening stock before a positive return. `R137` updates a different array index and `R138` balances one export. These ideal integer, array and real properties do not prove graph search, finite arithmetic, device sequencing, survey interpretation or flood prediction. [Drainage tests](../tests/orion/wastewater/DrainageTests.cpp) exercise the implementation and rollback paths.
 
 ## Continuous water operation
 
@@ -101,11 +101,11 @@ These local claims leave graph identity, input authority, pressure convergence a
 
 `R183`–`R184` check an acyclicity gate and a settlement limit. `R185`–`R186` cover incompatible fixed inverts and unresolved clearance. `R187`–`R188` check exact gain and a missing power signal. `R189`–`R190` check reservation and dispatch partitions. `R191`–`R192` check retention on rejection and a bounded overflow split.
 
-The [collection tests](../tests/CollectionTests.cpp) exercise search, wall geometry, controls, shared capacity and rollback. The obligations assume exact integer arithmetic and supplied predicates. They establish neither corridor suitability nor hydraulic travel times, source accuracy or authority to discharge.
+The [collection tests](../tests/orion/wastewater/CollectionTests.cpp) exercise search, wall geometry, controls, shared capacity and rollback. The obligations assume exact integer arithmetic and supplied predicates. They establish neither corridor suitability nor hydraulic travel times, source accuracy or authority to discharge.
 
 `R193`–`R194` check a two-layer area partition and a barrier predicate on a declared edge. They assume disjoint footprint pieces, valid levels and correct project masks. `R195`–`R196` check exclusive source selection and exact fixed-point splitting. `R197`–`R198` cover receiver eligibility and two grants sharing finite budgets. `R199`–`R200` check delayed return accounting and the full or inactive case.
 
-`R201`–`R202` cancel a paired capture and the storage boundary between two intervals. These integer abstractions assume valid nonnegative quantities. The [storm tests](../tests/StormTests.cpp) exercise actual device order, class separation, remapping, checked arithmetic and transaction rollback. The proofs do not establish the accuracy of geographic clipping, observed depths, pipe capacity or inferred connections.
+`R201`–`R202` cancel a paired capture and the storage boundary between two intervals. These integer abstractions assume valid nonnegative quantities. The [storm tests](../tests/orion/wastewater/StormTests.cpp) exercise actual device order, class separation, remapping, checked arithmetic and transaction rollback. The proofs do not establish the accuracy of geographic clipping, observed depths, pipe capacity or inferred connections.
 
 `R203`–`R204` check recipe permission and the intersection of three equipment interlocks. `R205`–`R206` bound a grant by opening space and prevent spending new product. `R207` partitions a scaled delivery into consumption and one return destination, with a remainder in ten-thousandths. `R208` covers expiry. `R209`–`R210` require permission and bound two competing outlet grants.
 
@@ -135,15 +135,15 @@ These scoped obligations assume a complete service register, independent stock m
 
 ## Foul network completion
 
-`R253`–`R262` assume valid units, declared sanitary classes, stable identities, measured constraints and externally supplied permissions and intake limits. The scalar obligations cover partial grants, integer remainder, cover, wall gaps, lift gain, well thresholds, shared capacity, receipts, blocked flow and finite surface room. They do not prove the submitted route set complete, validate external acknowledgements or certify a real sewer. [Behavioural tests](../tests/FoulTests.cpp) exercise topology, the potable interface, replay and atomic retries. Callers must supply consecutive committed frames from one trusted supply session and coordinate external transactions.
+`R253`–`R262` assume valid units, declared sanitary classes, stable identities, measured constraints and externally supplied permissions and intake limits. The scalar obligations cover partial grants, integer remainder, cover, wall gaps, lift gain, well thresholds, shared capacity, receipts, blocked flow and finite surface room. They do not prove the submitted route set complete, validate external acknowledgements or certify a real sewer. [Behavioural tests](../tests/orion/wastewater/FoulTests.cpp) exercise topology, the potable interface, replay and atomic retries. Callers must supply consecutive committed frames from one trusted supply session and coordinate external transactions.
 
 ## Surface integration
 
-`R263`–`R272` assume registered integer coordinates, explicit classes, stable device IDs, trusted source revisions and supplied nonnegative depths. The scalar obligations check coverage gaps, overlap subtraction, retained or blocked flow, capture shares, combined permission, full store rejection, return ordering, recession and fractional carry. [Synthetic tests](../tests/SurfaceTests.cpp) separately exercise directed routing over flats, tile changes, shared reservations and closed exits. These proofs and tests do not establish real tile survey accuracy or project footprint approximations. They also omit physical flood travel times and town-scale performance.
+`R263`–`R272` assume registered integer coordinates, explicit classes, stable device IDs, trusted source revisions and supplied nonnegative depths. The scalar obligations check coverage gaps, overlap subtraction, retained or blocked flow, capture shares, combined permission, full store rejection, return ordering, recession and fractional carry. [Synthetic tests](../tests/orion/wastewater/SurfaceTests.cpp) separately exercise directed routing over flats, tile changes, shared reservations and closed exits. These proofs and tests do not establish real tile survey accuracy or project footprint approximations. They also omit physical flood travel times and town-scale performance.
 
 ## Treatment and outlet sizing
 
-`R273`–`R282` cover scalar examples for minimum area, equal-cost ordering, duty rounding, insufficient ratings and inventory growth. They also check two-cycle accumulation, denied releases, shared quotas, conversion conservation and duplicate rejection. They assume validated identities, aligned intervals, nonnegative volumes and supplied policies. [Tests](../tests/TreatmentTests.cpp) exercise finite arithmetic, receipt reconciliation, stock limits, fractional carries and retry. Neither the proofs nor the tests establish real plant suitability, discharge authority, indefinite feasibility or atomic publication across sessions.
+`R273`–`R282` cover scalar examples for minimum area, equal-cost ordering, duty rounding, insufficient ratings and inventory growth. They also check two-cycle accumulation, denied releases, shared quotas, conversion conservation and duplicate rejection. They assume validated identities, aligned intervals, nonnegative volumes and supplied policies. [Tests](../tests/orion/wastewater/TreatmentTests.cpp) exercise finite arithmetic, receipt reconciliation, stock limits, fractional carries and retry. Neither the proofs nor the tests establish real plant suitability, discharge authority, indefinite feasibility or atomic publication across sessions.
 
 ## Continuous publication
 
@@ -194,6 +194,11 @@ These checks do not prove floating point precision, compiler behaviour or the ac
 - **`R519`** A positive absolute tolerance gives a positive bound even at a zero reference.
 - **`R520`** One invalid component prevents replacement of the complete state.
 - **`R521`** At least four equal subdivisions of one unit keep each interval within one quarter.
+  The bounded checker compares the production predicate with integer ceiling division for every unsigned count.
+  The three minimum counts are 4, 8 and 16.
+  Zero uses a separate branch to avoid division by zero.
+  The negative probe must reject an unstable subdivision.
+
 
 The proofs use exact real arithmetic, natural counts and a Boolean validity flag for each component.
 The stock identity assumes one unit and two participants. It does not establish conservation for an entire world.
