@@ -1573,7 +1573,7 @@ The verification harness uses the core library. The editor owns evidence checks 
 
 **`R548`** Orion shall bind regional enumeration to region, representation, coverage and revision. Distinguish resident, unloaded, retired, absent, unknown and unavailable results. Preserve complete local inspection. Publish residency changes under a new revision. Reject invalid reports before changing the index. See [RegionalLookup](tests/CoreResidencyTests.cpp).
 
-**`R549`** Orion shall keep one owner per object. Commit a boundary transfer of state and pending events with a new epoch. Reject stale writers and invalid candidates. Label read copies with revision and validity. See [PartitionAuthority](tests/CoreResidencyTests.cpp).
+**`R549`** Orion shall keep one owner per object. Commit a boundary transfer of state and pending events with a new epoch. Reject stale writers and invalid candidates. Label read copies with revision and validity. For a service transfer, require a resident destination in the selected regional revision. See [PartitionAuthority](tests/CoreResidencyTests.cpp).
 
 **`R550`** Orion shall validate replay dependencies and supported worker settings. Order simultaneous events by phase, system, subject and sequence. Key trial streams by scenario, process and persistent object. Reject incomplete checkpoint support. Install versioned state and effect identifiers under one expected parent or retain the last complete revision. See [ExecutionProfile](tests/CoreResidencyTests.cpp).
 

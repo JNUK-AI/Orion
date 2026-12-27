@@ -187,6 +187,12 @@ bool Authority::commit(OwnedRecord candidate)
     return false;
 }
 
+bool Authority::commitResident(OwnedRecord candidate, const RegionIndex& index, const RegionScope& selected)
+{
+    return (index.scope == selected) && validObject(candidate.owner)
+        && (index.lookup(candidate.owner) == Residency::Resident) && commit(std::move(candidate));
+}
+
 bool Authority::write(const std::string& owner, std::uint64_t epoch, std::int64_t value)
 {
     if ((owner != active.owner) || (epoch != active.epoch) || (active.revision == last)) {

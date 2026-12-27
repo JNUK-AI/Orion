@@ -13666,7 +13666,7 @@ package OrionDesign {
 
     requirement <R549> partitionAuthority {
         subject system : Orion;
-        doc /* Orion shall keep one owner per object. Commit a boundary transfer of state and pending events with a new epoch. Reject stale writers and invalid candidates. Label read copies with revision and validity. */
+        doc /* Orion shall keep one owner per object. Commit a boundary transfer of state and pending events with a new epoch. Reject stale writers and invalid candidates. Label read copies with revision and validity. For a service transfer, require a resident destination in the selected regional revision. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Partition ownership and replay";
@@ -13678,14 +13678,14 @@ package OrionDesign {
     assert satisfy partitionAuthority by editor;
     verification def PartitionAuthority {
         subject sut : Orion;
-        doc /* The ownership epoch advances if and only if the transfer commits. */
+        doc /* The ownership epoch advances if and only if the transfer commits. A service transfer also requires a resident target and a current scope. */
         objective { verify partitionAuthority; }
         @VerificationTrace {
             requirementId = "R549";
             subsystem = "partitionAuthority";
             status = "verified";
             targetPhase = "Model invariant";
-            proofScope = "The ownership epoch advances if and only if the transfer commits.";
+            proofScope = "The ownership epoch advances if and only if the transfer commits. A service transfer also requires a resident target and a current scope.";
             smtProof = "verification/smt/R549.py";
             component = "include/orion/Residency.h, src/orion/Residency.cpp";
             runtimeTest = "tests/CoreResidencyTests.cpp";

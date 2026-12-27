@@ -281,6 +281,9 @@ One thread owns the group. Effects are entries in a committed log. External deli
 `R548` assumes an unlisted subject. A provider declares coverage and supplies a fresh revision for each changed set.
 `R549` models a serial handover below the maximum epoch. A single coordinator holds each authoritative record.
 
+The service check assumes a stable index for the call. The proof models residence and scope as independent predicates.
+The tests check the actual lookup, retry, epoch and queue. The caller must retain the selected destination and event time.
+
 `R550` checks that phase priority cannot move an input across a time boundary.
 The second check models one publication under an expected parent and refuses a stale writer.
 It assumes a single ordered revision chain. The [journal](checkpoints.py) tests durable local transactions separately.

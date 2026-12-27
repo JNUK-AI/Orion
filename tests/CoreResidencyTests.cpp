@@ -135,6 +135,30 @@ TEST(PartitionAuthority, Interruption)
     EXPECT_TRUE(authority.deliver("east", 2, 2).empty());
 }
 
+/// @brief Recover a service transfer after the endpoint returns.
+/// @details Reject incomplete coverage, stale views and a second delivery.
+TEST(PartitionAuthority, Service)
+{
+    RegionIndex index = region();
+    Authority source(initial());
+    const OwnedRecord staged = source.prepare(bridge, 1);
+    index.publish(bridge, Residency::Unloaded, true);
+    const RegionScope prior = index.scope;
+    EXPECT_FALSE(source.commitResident(staged, index, prior));
+    EXPECT_EQ(source.record(), initial());
+    Authority recovered(source.record());
+    index.publish(bridge, Residency::Resident, true);
+    EXPECT_FALSE(recovered.commitResident(staged, index, prior));
+    index.available = false;
+    EXPECT_FALSE(recovered.commitResident(staged, index, index.scope));
+    index.available = true;
+    EXPECT_TRUE(recovered.commitResident(staged, index, index.scope));
+    EXPECT_FALSE(recovered.commitResident(staged, index, index.scope));
+    EXPECT_FALSE(recovered.write("west", 1, 2));
+    EXPECT_EQ(recovered.deliver(bridge, 2, 2).size(), 1U);
+    EXPECT_TRUE(recovered.deliver(bridge, 2, 2).empty());
+}
+
 /// @brief Sort independent input batches deterministically.
 /// @details Workers cannot affect tie order or the object stream.
 TEST(ExecutionProfile, Order)

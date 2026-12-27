@@ -351,7 +351,7 @@ id = "unit_core"
 category = "unit"
 driver = "ctest"
 label = "unit"
-min_tests = 504
+min_tests = 505
 
 [[testing.gates]]
 id = "unit_python_features"
@@ -402,9 +402,9 @@ id = "performance_core"
 category = "performance"
 driver = "command"
 cmd = ["{build_dir}/core_tests", "--gtest_brief=1"]
-stdout_regex = "\\[  PASSED  \\] 504 tests\\."
-min_tests = 504
-tests_run = 504
+stdout_regex = "\\[  PASSED  \\] 505 tests\\."
+min_tests = 505
+tests_run = 505
 max_wall_s = 15.0
 max_rss_kb = 512000
 

@@ -148,6 +148,13 @@ public:
     /// @param candidate Proposed ownership and queue.
     /// @return False for an invalid or stale proposal.
     bool commit(OwnedRecord candidate);
+    /// @brief Transfer to a resident service.
+    /// @details The owner key identifies the destination service. Retain the queue on failure.
+    /// @param candidate Proposed transfer with the expected epoch.
+    /// @param index Current destination inventory.
+    /// @param selected Scope selected for this attempt.
+    /// @return True for one complete transfer to the selected service.
+    bool commitResident(OwnedRecord candidate, const RegionIndex& index, const RegionScope& selected);
     /// @brief Update the owner's payload at the current boundary.
     /// @details Increment the state revision only on success.
     /// @param owner Writer partition.
