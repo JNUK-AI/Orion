@@ -321,7 +321,9 @@ The review does not infer numerical accuracy or regional validity from a mathema
 
 ## Regional contributions
 
-`R552` assumes two distinct endpoints and one directed network edge.
+`R552` assumes two distinct endpoints and one directed network edge. The source and selection checks model equality of dataset and origin identifiers.
+
+Python tests cover ordered dates, gaps and full record equality.
 The proof excludes the reverse direction when both endpoint identifiers agree.
 The [runtime checks](../tests/CoreBoundaryTests.cpp) also require canonical identifiers and a network relation.
 The [package reader](contribution.py) limits input to 65,536 bytes and rejects duplicate fields.

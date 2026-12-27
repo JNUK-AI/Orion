@@ -13751,7 +13751,7 @@ package OrionDesign {
 
     requirement <R552> boundaryAgreement {
         subject system : Orion;
-        doc /* Orion shall reject inconsistent directed links between adjacent regions. Bound package input and reject incomplete or cyclic dependency graphs. Require distinct authorised contributors and reviewers. Check all required capabilities and propagate each blocked input to every dependent product. */
+        doc /* Orion shall reject inconsistent directed links between adjacent regions. Bound package input and reject incomplete or cyclic dependency graphs. Require distinct authorised contributors and reviewers. Check all required capabilities and propagate each blocked input to every dependent product. Match dated source keys by provider, dataset and feature. Join adjacent selection intervals only when their complete records agree. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Regional contributions";
@@ -13763,14 +13763,14 @@ package OrionDesign {
     assert satisfy boundaryAgreement by editor;
     verification def BoundaryAgreement {
         subject sut : Orion;
-        doc /* Agreement on the two directed endpoints excludes a reversed link between distinct objects. A blocked ancestor prevents release. */
+        doc /* Agreement on the two directed endpoints excludes a reversed link between distinct objects. A blocked ancestor prevents release. A dataset mismatch excludes a match. Different origins prevent a join. */
         objective { verify boundaryAgreement; }
         @VerificationTrace {
             requirementId = "R552";
             subsystem = "boundaryAgreement";
             status = "verified";
             targetPhase = "Model invariant";
-            proofScope = "Agreement on the two directed endpoints excludes a reversed link between distinct objects. A blocked ancestor prevents release.";
+            proofScope = "Agreement on the two directed endpoints excludes a reversed link between distinct objects. A blocked ancestor prevents release. A dataset mismatch excludes a match. Different origins prevent a join.";
             smtProof = "verification/smt/R552.py";
             component = "include/orion/Boundary.h, src/orion/Boundary.cpp, verification/contribution.py, verification/test_contribution.py";
             runtimeTest = "tests/CoreBoundaryTests.cpp";

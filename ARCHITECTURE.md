@@ -1587,4 +1587,6 @@ Compare measured local profiles against all agreed limits. Report the first dive
 
 ## Regional contributions
 
-**`R552`** Orion shall reject inconsistent directed links between adjacent regions. Bound package input and reject incomplete or cyclic dependency graphs. Require distinct authorised contributors and reviewers. Check all required capabilities and propagate each blocked input to every dependent product. See [BoundaryAgreement](tests/CoreBoundaryTests.cpp).
+**`R552`** Orion shall reject inconsistent directed links between adjacent regions. Bound package input and reject incomplete or cyclic dependency graphs. Require distinct authorised contributors and reviewers. Check all required capabilities and propagate each blocked input to every dependent product. Match dated source keys by provider, dataset and feature. Join adjacent selection intervals only when their complete records agree.
+
+See [BoundaryAgreement](tests/CoreBoundaryTests.cpp).

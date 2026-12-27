@@ -62,6 +62,30 @@ def check_review(contributor, reviewer, policy):
     require(reviewer != contributor, "self approval")
 
 
+def matches_source(row, key, instant):
+    """Match a complete source key at a half-open cut in ordered source dates."""
+    identity = tuple(row.get(field) for field in ("provider", "dataset", "feature"))
+    return (
+        all(isinstance(item, str) and item for item in identity)
+        and identity == key
+        and row["start"] <= instant
+        and (not row["end"] or instant < row["end"])
+    )
+
+
+def join_selections(rows):
+    """Remove redundant boundaries from ordered intervals without losing lineage."""
+    result = []
+    for start, end, item in rows:
+        require(start < end, "empty interval")
+        require(not result or result[-1][1] <= start, "overlap")
+        if result and result[-1][1] == start and result[-1][2] == item:
+            result[-1][1] = end
+        else:
+            result.append([start, end, item])
+    return result
+
+
 def closure(graph):
     """Include each node itself and reject cycles, duplicate edges and missing inputs."""
     require(

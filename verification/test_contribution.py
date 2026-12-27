@@ -9,6 +9,29 @@ from contribution import decode, closure
 class InputTests(unittest.TestCase):
     """Keep validation independent of regional policy."""
 
+    def test_dated_key(self):
+        """Distinguish equal feature names in separate datasets at a replacement."""
+        row = dict(provider="a", dataset="t", feature="a/b", start="1", end="3")
+        key = ("a", "t", "a/b")
+        self.assertTrue(contribution.matches_source(row, key, "1"))
+        self.assertFalse(contribution.matches_source(row, key, "3"))
+        for name in ("provider", "dataset", "feature"):
+            self.assertFalse(contribution.matches_source(row | {name: "x"}, key, "2"))
+
+    def test_selection(self):
+        """Keep provenance, gaps and different selections separate."""
+        item = dict(value=5, origin="survey")
+        rows = [[0, 1, item], [1, 2, dict(item)]]
+        self.assertEqual(contribution.join_selections(rows), [[0, 2, item]])
+        self.assertEqual(rows[0][1], 1)
+        for change in (dict(value=6), dict(origin="other"), dict(manual=True)):
+            split = [rows[0], [1, 2, item | change]]
+            self.assertEqual(contribution.join_selections(split), split)
+        gap = [rows[0], [2, 3, item]]
+        self.assertEqual(contribution.join_selections(gap), gap)
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            contribution.join_selections(rows + rows)
+
     def test_reader(self):
         """Reject shadow fields, excessive input and non-integer quantities."""
         for raw in (
