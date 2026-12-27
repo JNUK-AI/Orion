@@ -13386,7 +13386,7 @@ package OrionDesign {
 
     requirement <R539> projectMigration {
         subject system : Orion;
-        doc /* Orion shall migrate version 1 to a fresh version 2 path with one namespace and a reusable legacy map. Validate versioned components and linked assets before publication. Protect unknown data. Require an explicit export and loss report for downgrade. */
+        doc /* Orion shall migrate version 1 to a fresh version 2 path with one namespace and a reusable legacy map. Validate versioned components and linked assets before publication. Protect unknown data. Require an explicit export and loss report for downgrade. Map only recorded keys after deletion of the highest legacy key. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Persistent identity and migration";

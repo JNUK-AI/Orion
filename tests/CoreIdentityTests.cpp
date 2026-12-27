@@ -1,12 +1,74 @@
+#include "../src/orion/Publication.h"
 #include "PersistenceFixture.h"
+#include <cstddef>
+#include <filesystem>
 #include <fstream>
+#include <gtest/gtest.h>
+#include <ios>
+#include <iterator>
+#include <map>
+#include <orion/Identity.h>
 #include <orion/Project.h>
 #include <orion/Simulation.h>
+#include <orion/World.h>
+#include <stdexcept>
+#include <string>
+#include <utility>
 
 namespace orion::Tests {
+namespace {
+constexpr Id station = 42; ///< Local handle in both districts.
 /// @brief Use a disposable root for migration.
 /// @details Keep the original fixtures intact.
-class ProjectMigration : public Persistence { };
+class ProjectMigration : public Persistence {
+protected:
+    /// @brief Check rejection without losing the live objects.
+    /// @details Propagate unexpected exceptions to the test framework.
+    /// @param live Original project.
+    /// @return True after rejection of invalid input.
+    bool rejectedReload(World& live) const
+    {
+        try {
+            live = loadProject(file, registry);
+            return false;
+        } catch (const std::runtime_error&) {
+            return true;
+        }
+    }
+
+    /// @brief Attempt one invalid reload.
+    /// @details The old handle must remain current.
+    /// @param live Original project.
+    /// @param first Current station handle.
+    /// @param bytes Supported version 2 document.
+    /// @param change Source fragment and replacement.
+    void checkDamage(World& live, const ObjectHandle& first, const std::string& bytes,
+        const std::pair<const std::string, std::string>& change) const
+    {
+        const auto& [before, after] = change;
+        std::string damaged         = bytes;
+        const size_t offset         = damaged.find(before);
+        ASSERT_NE(offset, std::string::npos);
+        damaged.replace(offset, before.size(), after);
+        std::ofstream(file) << damaged;
+        EXPECT_TRUE(rejectedReload(live));
+        EXPECT_EQ(live.resolve(first), 42U);
+    }
+
+    /// @brief Try each invalid document independently.
+    /// @details The original live station must survive each rejection.
+    /// @param live Original document.
+    /// @param first Current station.
+    /// @param bytes Source text.
+    /// @param changes Replacement fragments.
+    void checkChanges(World& live, const ObjectHandle& first, const std::string& bytes,
+        const std::map<std::string, std::string>& changes) const
+    {
+        for (const std::pair<const std::string, std::string>& change : changes) {
+            checkDamage(live, first, bytes, change);
+        }
+    }
+};
 
 /// @brief Protect optional data.
 /// @details Unknown fields must survive an attempted save.
@@ -16,9 +78,7 @@ TEST_F(ProjectMigration, Unknown)
     const World world = loadProject(file, registry);
     EXPECT_THROW(saveProject(file, world), std::runtime_error);
 }
-}
 
-namespace orion::Tests {
 /// @brief Use a private world to test durable identity.
 /// @details Each test has a separate installation.
 class PersistentObjects : public Persistence { };
@@ -33,10 +93,10 @@ class ObjectRelations : public Persistence { };
 /// @param name File stem.
 /// @param registry Installed components.
 /// @return Versioned draft with one object at local handle 42.
-static World district(const std::filesystem::path& root, const std::string& name, const Registry& registry)
+World district(const std::filesystem::path& root, const std::string& name, const Registry& registry)
 {
     World source;
-    source.create("Station", 42);
+    source.create("Station", station);
     const std::filesystem::path legacy = root / (name + ".world");
     const std::filesystem::path result = root / (name + "-v2.world");
     saveProject(legacy, source);
@@ -81,7 +141,7 @@ TEST_F(ObjectRelations, Districts)
     EXPECT_EQ(town.locate(second), imported);
     EXPECT_THROW(town.merge(other), std::invalid_argument);
     EXPECT_EQ(town.entities().size(), 2U);
-    town.connect({ Relation::Service, first, second });
+    town.connect({ .kind = Relation::Service, .from = first, .to = second });
     const World detached = town.unload(imported);
     saveProject(file, town);
     World loaded = loadProject(file, registry);
@@ -102,12 +162,12 @@ TEST_F(ObjectRelations, Duplicate)
     EXPECT_FALSE(town.reparent(42, child));
     const std::string first  = town.handle(42).object;
     const std::string second = town.handle(child).object;
-    town.connect({ Relation::Network, first, second });
-    town.connect({ Relation::Network, second, first });
-    town.connect({ Relation::Ownership, first, second });
+    town.connect({ .kind = Relation::Network, .from = first, .to = second });
+    town.connect({ .kind = Relation::Network, .from = second, .to = first });
+    town.connect({ .kind = Relation::Ownership, .from = first, .to = second });
     const std::string shape = newObject();
-    town.represent({ first, shape, newObject() });
-    town.represent({ first, shape, newObject() });
+    town.represent({ .object = first, .key = shape, .revision = newObject() });
+    town.represent({ .object = first, .key = shape, .revision = newObject() });
     const Id copy = town.duplicate(42);
     saveProject(file, town);
     const World loaded       = loadProject(file, registry);
@@ -141,9 +201,96 @@ TEST_F(ProjectMigration, Retry)
     EXPECT_THROW(migrateProject(file, root / "stale.world", registry, &map), std::runtime_error);
     EXPECT_FALSE(std::filesystem::exists(root / "stale.world"));
 }
+
+/// @brief Collect the reason for a refused migration.
+/// @details Successful migration returns an empty message.
+/// @param source Extended scene.
+/// @param destination Fresh output path.
+/// @param registry Installed definitions.
+/// @return Diagnostic from the reader.
+std::string migrationFailure(
+    const std::filesystem::path& source, const std::filesystem::path& destination, const Registry& registry)
+{
+    try {
+        migrateProject(source, destination, registry);
+        return { };
+    } catch (const std::runtime_error& error) {
+        return error.what();
+    }
 }
 
-namespace orion::Tests {
+/// @brief Ensure the rejected document remains readable and intact.
+/// @details Compare the retained source with its preflight bytes.
+/// @param extended Protected document.
+/// @param registry Installed definitions.
+/// @param bytes Source before the migration attempt.
+void checkProtected(const std::filesystem::path& extended, const Registry& registry, const std::string& bytes)
+{
+    EXPECT_TRUE(loadProject(extended, registry).readOnly());
+    EXPECT_EQ(readParent(extended)->bytes, bytes);
+}
+
+/// @brief Protect an extended copy of a supported scene.
+/// @details Check the specific refusal and preserve the full source document.
+/// @param source Supported legacy path.
+/// @param registry Installed project definitions.
+void protectExtendedCopy(const std::filesystem::path& source, const Registry& registry)
+{
+    const std::filesystem::path extended = source.parent_path() / "extended.world";
+    const std::filesystem::path output   = source.parent_path() / "blocked.world";
+    std::filesystem::copy_file(source, extended);
+    std::ofstream(extended, std::ios::app) << "\nfutureField: retained\n";
+    const std::string bytes = readParent(extended)->bytes;
+    EXPECT_NE(migrationFailure(extended, output, registry).find("unknown fields"), std::string::npos);
+    EXPECT_FALSE(std::filesystem::exists(output));
+    checkProtected(extended, registry, bytes);
+}
+
+/// @brief Get the linked surface of a required scene component.
+/// @details A missing child surface fails the test.
+/// @param entity Child of the script owner.
+/// @return Borrowed mesh and material.
+const Surface& requiredSurface(const Entity& entity)
+{
+    if (!entity.surface) {
+        throw std::logic_error("Missing linked surface");
+    }
+    return *entity.surface;
+}
+
+/// @brief Check the linked mesh.
+/// @details Keep the triangle and the original source path.
+/// @param original Original child.
+/// @param copy Migrated child.
+void checkSurface(const Entity& original, const Entity& copy)
+{
+    const Surface& surface = requiredSurface(copy);
+    EXPECT_EQ(surface.source, requiredSurface(original).source);
+    ASSERT_NE(surface.mesh, nullptr);
+    EXPECT_EQ(surface.mesh->size(), 3U);
+}
+
+/// @brief Compare linked components after relocation.
+/// @details Check the exact parent, cone and script and the resolved triangle.
+/// @param original Live legacy scene.
+/// @param copy Migrated document.
+/// @param lamp Scripted parent.
+/// @param child Linked child.
+void checkComponents(const World& original, const World& copy, Id lamp, Id child)
+{
+    EXPECT_EQ(copy.at(lamp), original.at(lamp));
+    EXPECT_EQ(copy.parent(child), lamp);
+    checkSurface(original.at(child), copy.at(child));
+}
+
+/// @brief Register the test behaviour.
+/// @details The handler does not execute during migration.
+/// @param registry Test definitions.
+void registerDrive(Registry& registry)
+{
+    registry.addBehaviour("Drive", { { "speed", 1 } }, [](Entity&, const Parameters&, const Step&) { });
+}
+
 /// @brief Rebase an external mesh without changing the hierarchy.
 /// @details Start with the protected fixture and use a separate known schema input.
 TEST_F(ProjectMigration, LinkedComponents)
@@ -152,24 +299,42 @@ TEST_F(ProjectMigration, LinkedComponents)
     const std::filesystem::path destination = root / "nested" / "new.world";
     std::filesystem::create_directory(destination.parent_path());
     std::filesystem::copy_file(corpus / "part.obj", root / "part.obj");
-    registry.addBehaviour("Drive", { { "speed", 1 } }, [](Entity&, const Parameters&, const Step&) { });
+    registerDrive(registry);
     EXPECT_THROW(migrateProject(corpus / "linked.world", destination, registry), std::runtime_error);
     ASSERT_FALSE(std::filesystem::exists(destination));
+    constexpr float cone   = 30;
+    constexpr double speed = 19;
     World original;
     const Id lamp           = original.create("Lamp");
-    original.at(lamp).light = Light { .halfAngle = 30 };
-    original.at(lamp).scripts.push_back({ "Drive", { { "speed", 19 } } });
+    original.at(lamp).light = Light { .halfAngle = cone };
+    original.at(lamp).scripts.push_back({ .key = "Drive", .parameters = { { "speed", speed } } });
     const Id child             = original.create("Triangle");
     original.at(child).surface = importObj(root / "part.obj");
     ASSERT_TRUE(original.reparent(child, lamp));
+    const Id highest = original.create("Removed");
+    original.erase(highest);
     saveProject(file, original);
-    migrateProject(file, destination, registry);
+    World reopened = loadProject(file, registry);
+    EXPECT_EQ(reopened.create("Next"), highest);
+    EXPECT_EQ(original.create("Next"), highest + 1U);
+    const std::string bytes    = readParent(file)->bytes;
+    const MigrationMap mapping = migrateProject(file, destination, registry);
+    EXPECT_FALSE(mapping.legacy.contains(highest));
+    ASSERT_EQ(mapping.legacy.size(), 2U);
+    const std::filesystem::path repeat = root / "repeat" / "copy.world";
+    std::filesystem::create_directory(repeat.parent_path());
+    EXPECT_EQ(migrateProject(file, repeat, registry, &mapping), mapping);
+    const World second = loadProject(repeat, registry);
+    ASSERT_NE(second.identities(), nullptr);
+    EXPECT_TRUE(second.identities()->retired.empty());
+    EXPECT_EQ(second.identities()->objects, mapping.legacy);
+    checkComponents(original, second, lamp, child);
+    protectExtendedCopy(file, registry);
+    EXPECT_EQ(readParent(file)->bytes, bytes);
     const World loaded = loadProject(destination, registry);
-    EXPECT_EQ(loaded.at(lamp), original.at(lamp));
-    EXPECT_EQ(loaded.parent(child), lamp);
-    ASSERT_TRUE(loaded.at(child).surface.has_value());
-    EXPECT_EQ(loaded.at(child).surface->source, original.at(child).surface->source);
-    EXPECT_EQ(loaded.at(child).surface->mesh->size(), 3U);
+    ASSERT_NE(loaded.identities(), nullptr);
+    EXPECT_EQ(*loaded.identities(), *second.identities());
+    checkComponents(original, loaded, lamp, child);
     EXPECT_EQ(loadProject(file, registry).identities(), nullptr);
 }
 
@@ -183,22 +348,15 @@ TEST_F(ProjectMigration, Boundaries)
     saveProject(file, live);
     std::ifstream input(file);
     const std::string bytes(std::istreambuf_iterator<char>(input), { });
-    for (const auto& [before, after] :
-        std::map<std::string, std::string> { { live.handle(other).object, first.object }, { "next: 44", "next: 42" },
-            { "orion.light: 1", "orion.light: 9" }, { "enabled: true", "enabled: null" } }) {
-        std::string damaged = bytes;
-        const size_t offset = damaged.find(before);
-        ASSERT_NE(offset, std::string::npos);
-        damaged.replace(offset, before.size(), after);
-        std::ofstream(file) << damaged;
-        EXPECT_THROW(live = loadProject(file, registry), std::exception);
-        EXPECT_EQ(live.resolve(first), 42U);
-    }
+    const std::map<std::string, std::string> changes { { live.handle(other).object, first.object },
+        { "next: 44", "next: 42" }, { "orion.light: 1", "orion.light: 9" }, { "enabled: true", "enabled: null" } };
+    checkChanges(live, first, bytes, changes);
     std::ofstream(file) << bytes << "optional: null\n";
     const World protectedDraft = loadProject(file, registry);
     EXPECT_TRUE(protectedDraft.readOnly());
     EXPECT_THROW(saveProject(file, protectedDraft), std::runtime_error);
     std::ofstream(file) << bytes;
     EXPECT_EQ(loadProject(file, registry), live);
+}
 }
 }

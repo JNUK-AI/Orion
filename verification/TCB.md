@@ -231,6 +231,9 @@ Process tests cover local Linux behaviour. They cannot establish persistence acr
 `R537` assumes a valid high water mark. `R538` models two endpoints under a common positive translation.
 The implementation checks individual keys and uses an explicit map for copies. `R539` models the publication conditions as binary variables.
 
+The linked scene test checks the retained map and loss of the highest deleted key in version 1.
+The proof assumes a valid map. It cannot recover unrecorded deletion history.
+
 Tests check file contents and failed transitions. The proofs assume distinct allocations and reliable storage. They cannot reconstruct earlier deletions.
 
 ## Frames and quantity kinds

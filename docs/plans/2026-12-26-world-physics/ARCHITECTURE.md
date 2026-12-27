@@ -100,11 +100,11 @@ The captured symbols express intent. Use these current code paths when the corre
 | Contract | Current entry and required distinction |
 |---|---|
 | `O.R27` | [WalkerFall::advance](../../../src/orion/Navigation.cpp) keeps 9.81 m/s² in legacy mode. A physical session uses profile gravity. |
-| `R.R53` | [Traffic::update](../../../../Resolution/TrafficFlow.cpp) and [townTime](../../../../Resolution/SurveyData.cpp) own resident timing. Preserve current civil time on legacy startup and resume. |
-| `R.R28` | [Explorer](../../../../Resolution/Explorer.h) contains `accelerate`. The proposed `groundAcceleration` helper is absent. Preserve the 30 m/s² demand and apply traction only in the selected physical mode. |
-| `R.R21` | [WeatherCycle](../../../../Resolution/SceneEnvironment.h) and [registration](../../../../Resolution/Chepstow.cpp) must select one weather source. Preserve the legacy preset cycle. |
-| `R.R25–26` | [Wye::animate](../../../../Resolution/Wye.cpp) is the current path. `surfaceStage` and `currentSample` are proposed helpers. Preserve the 240 s cycle and 0.24 m/s visual limit in legacy mode. |
-| `R.R335` | [TownPlay::advance](../../../../Resolution/WaterTown.cpp) handles pending work. `publishInterval` is a proposed helper. Complete outstanding legacy work before one paused advance. |
+| `R.R53` | [Traffic::update](../../../../Resolution/src/Chepstow/Scene/TrafficFlow.cpp) and [townTime](../../../../Resolution/src/Chepstow/SurveyData.cpp) own resident timing. Preserve current civil time on legacy startup and resume. |
+| `R.R28` | [Explorer](../../../../Resolution/include/Chepstow/Scene/Explorer.h) contains `accelerate`. The proposed `groundAcceleration` helper is absent. Preserve the 30 m/s² demand and apply traction only in the selected physical mode. |
+| `R.R21` | [WeatherCycle](../../../../Resolution/include/Chepstow/Scene/SceneEnvironment.h) and [registration](../../../../Resolution/src/Chepstow.cpp) must select one weather source. Preserve the legacy preset cycle. |
+| `R.R25–26` | [Wye::animate](../../../../Resolution/src/Chepstow/Wye.cpp) is the current path. `surfaceStage` and `currentSample` are proposed helpers. Preserve the 240 s cycle and 0.24 m/s visual limit in legacy mode. |
+| `R.R335` | [TownPlay::advance](../../../../Resolution/src/Chepstow/WaterTown.cpp) handles pending work. `publishInterval` is a proposed helper. Complete outstanding legacy work before one paused advance. |
 | `R.R348` | Keep the existing 60 tick batch and asynchronous `submitSecond` path. A coupled step must synchronously commit exactly 1/60 s. Prevent a second application of the same forcing. |
 
 For a repeat audit, compare the sorted eight columns of all `ADD` and `MODIFY` rows in the phase sheets with the master. Group by repository and identifier. Check the model, verification definition, local proof file, registered test inventory and target path for each group. Compare the original amendment sentences with the current model before using the proposed text. Regenerate the crosswalk whenever an allocation or entry point changes.
