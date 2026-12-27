@@ -4,6 +4,21 @@ Orion is an extensible C++23 graphics engine for Linux. Keep the default editor 
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md) for ownership and dependencies. Use the [README](README.md) for setup and controls. Run the commands below from the Orion root.
 
+<!-- vanguard:incident-response:start v1 -->
+## Mandatory incident escalation
+
+When a credible defect, near-miss, or verification omission emerges, start incident triage immediately.
+Read `tools/vanguard/.agents/skills/engineering-incident-response/SKILL.md`.
+Do not wait for a request to investigate why verification missed the defect.
+
+Keep the original task in scope. Separate suspected defects from confirmed escapes.
+For each finding, report expected behaviour, observed evidence, first failed obligation, and prevention decision.
+
+For read-only reviews, report provisional records inline. Preserve local approval rules for edits.
+If the skill is unavailable, run this triage inline and report the missing path.
+A test that catches an ordinary defect as intended needs no escape record.
+<!-- vanguard:incident-response:end -->
+
 ## Known transient vertex colour errors
 
 The maintainer knows about intermittent `Invalid vertex paint` failures with `green=1.0625` across unrelated meshes. Do not investigate this transient signature unless the maintainer requests it.
@@ -88,6 +103,7 @@ Use the [pinned skills](.agents/skills) for applicable tasks. Read the selected 
 The repository link follows `tools/vanguard/.agents/skills`. Keep the submodule initialised.
 Use the following groups to select a workflow.
 
+- Coordinate incident triage with `engineering-incident-response`.
 - Capture requirements with `greenfield-requirements-capture` or `feature-requirements-capture`.
 - Check changes with `change-impact-analysis`, `verification-integrity-review` and `cross-project-validation`.
 - Set up and check tools with `verification-environment-provisioning`, `verification-environment-diagnosis` and `toolchain-upgrade-assessment`.
