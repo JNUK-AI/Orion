@@ -1592,3 +1592,11 @@ Compare measured local profiles against all agreed limits. Report the first dive
 Identify review rules by version and named implementation inputs. Reject a comparison under a different rule.
 
 See [BoundaryAgreement](tests/CoreBoundaryTests.cpp).
+
+## Portable scenes
+
+The scene in `orion_core` contains identifiers, view membership, camera history and interaction state.
+`R553` restores the previous camera and view while retaining the active selection.
+`R554` requires an explicit grant for each selection, filter and highlight operation.
+`R555` uses top-left pixel coordinates and half-open bounds for native and browser picking.
+The Workbench project binds these primitives to requirements. The desktop editor starts with no workbench content.

@@ -2373,6 +2373,7 @@ package OrionDesign {
         attribute textureDeps : String = "";
         attribute wastewaterDeps : String = "";
         attribute courageousDeps : String = "";
+        attribute workbenchDeps : String = "";
         attribute bmcDeps : String = "";
         attribute doxygenDeps : String = "";
         attribute fuzzDeps : String = "";
@@ -13774,6 +13775,90 @@ package OrionDesign {
             smtProof = "verification/smt/R552.py";
             component = "include/orion/Boundary.h, src/orion/Boundary.cpp, verification/contribution.py, verification/test_contribution.py";
             runtimeTest = "tests/CoreBoundaryTests.cpp";
+        }
+    }
+
+    requirement <R553> sceneNavigation {
+        subject system : Orion;
+        doc /* Orion shall restore the camera after a view change without clearing the selected identifier. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Portable scenes";
+            clause = "R553";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy sceneNavigation by editor;
+    verification def SceneNavigation {
+        subject sut : Orion;
+        doc /* Restoring a saved camera after a pan leaves its original position unchanged. */
+        objective { verify sceneNavigation; }
+        @VerificationTrace {
+            requirementId = "R553";
+            subsystem = "sceneNavigation";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Restoring a saved camera after a pan leaves its original position unchanged.";
+            smtProof = "verification/smt/R553.py";
+            component = "include/orion/Scene.h, src/orion/Scene.cpp";
+            runtimeTest = "tests/CoreSceneTests.cpp";
+        }
+    }
+
+    requirement <R554> sceneGrants {
+        subject system : Orion;
+        doc /* Orion shall reject ungranted scene operations without changing selection, filter or highlight. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Portable scenes";
+            clause = "R554";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy sceneGrants by editor;
+    verification def SceneGrants {
+        subject sut : Orion;
+        doc /* An absent grant preserves the prior identifier for a proposed change. */
+        objective { verify sceneGrants; }
+        @VerificationTrace {
+            requirementId = "R554";
+            subsystem = "sceneGrants";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "An absent grant preserves the prior identifier for a proposed change.";
+            smtProof = "verification/smt/R554.py";
+            component = "include/orion/Scene.h, src/orion/Scene.cpp";
+            runtimeTest = "tests/CoreSceneTests.cpp";
+        }
+    }
+
+    requirement <R555> scenePicking {
+        subject system : Orion;
+        doc /* Orion shall preserve the picked identifier across native and browser hosts. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Portable scenes";
+            clause = "R555";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy scenePicking by editor;
+    verification def ScenePicking {
+        subject sut : Orion;
+        doc /* A positive scale and translation preserve membership of a half-open interval. */
+        objective { verify scenePicking; }
+        @VerificationTrace {
+            requirementId = "R555";
+            subsystem = "scenePicking";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A positive scale and translation preserve membership of a half-open interval.";
+            smtProof = "verification/smt/R555.py";
+            component = "include/orion/Scene.h, src/orion/Scene.cpp";
+            runtimeTest = "tests/CoreSceneTests.cpp";
         }
     }
 }

@@ -361,3 +361,9 @@ The symbolic revision guard uses an unbounded integer and a Boolean validity inp
 An invalid report must preserve the revision. The mutation increments it on every report.
 Runtime checks cover malformed inputs and retained readings.
 The model assumes successful allocation. It does not prove atomicity under concurrent writes.
+
+`R553` models one coordinate of the camera stack. It assumes an exact copy of the saved coordinate.
+`R554` models one state field and one grant. Runtime tests also exercise rejected identifiers.
+`R555` uses exact integer arithmetic for a half-open interval. The host limits scale and translation.
+
+These checks exclude transport, rasterisation and compiler correctness.

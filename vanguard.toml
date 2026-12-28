@@ -151,7 +151,7 @@ encapsulated_types = ["RegionIndex", "RegionPage"]
 max_clean_allow_per_rule = { CC-001 = 0, CC-002 = 0, CC-003 = 0, CC-004 = 0, CC-005 = 0, CC-006 = 0, CC-007 = 0, CC-008 = 0, CC-009 = 0, MISRA-M23-001 = 0, MISRA-M23-002 = 0, MISRA-M23-003 = 0, MISRA-M23-004 = 0, MISRA-M23-005 = 0, MISRA-M23-006 = 0, MISRA-M23-007 = 0, MISRA-M23-008 = 0, MISRA-M23-009 = 0, MISRA-M23-010 = 0, MISRA-M23-011 = 0, MISRA-M23-012 = 0, MISRA-M23-013 = 0, MISRA-M23-014 = 0, MISRA-M23-015 = 0, MISRA-M23-016 = 0, MISRA-M23-017 = 0, MISRA-M23-018 = 0, MISRA-M23-019 = 0, MISRA-M23-020 = 0, MISRA-M23-021 = 0, MISRA-M23-022 = 0, MISRA-M23-023 = 0, MISRA-M23-024 = 0, MISRA-M23-025 = 0, MISRA-M23-026 = 0, MISRA-M23-027 = 0, MISRA-M23-028 = 0, MISRA-M23-029 = 0, MISRA-M23-030 = 0, MISRA-M23-031 = 0, MISRA-M23-032 = 0, MISRA-M23-033 = 0, MISRA-M23-034 = 0, MISRA-M23-035 = 0, MISRA-M23-036 = 0, MISRA-M23-037 = 0, MISRA-M23-038 = 0, MISRA-M23-039 = 0, MISRA-M23-040 = 0, MISRA-M23-041 = 0, MISRA-M23-042 = 0, MISRA-M23-043 = 0 }
 python_roots = ["cmake", "tools", "tests", "verification", "projects", "examples", "extensions", "src", "include", "editor", "player"]
 cpp_roots = ["cmake", "tools", "tests", "verification", "projects", "examples", "extensions", "src", "include", "editor", "player"]
-include_dirs = ["include"]
+include_dirs = ["include", "../victorios/userspace/libs/diagram/include", "../victorios/userspace/libs/wsbc/include"]
 exclude_globs = ["**/build/**", "**/__pycache__/**", "**/.cache/**", "tools/vanguard/*"]
 py_max_file_lines = 800
 cpp_max_file_lines = 800
@@ -309,6 +309,7 @@ sources = [
     "src/orion/Replay.cpp",
     "src/orion/Assurance.cpp",
     "src/orion/Boundary.cpp",
+    "src/orion/Scene.cpp",
     "src/orion/Measure.cpp",
     "src/orion/Envelope.cpp",
     "src/orion/Generation.cpp",
@@ -339,6 +340,7 @@ sources = [
     "tests/CoreResidencyTests.cpp",
     "tests/CoreAssuranceTests.cpp",
     "tests/CoreBoundaryTests.cpp",
+    "tests/CoreSceneTests.cpp",
     "tests/CoreMotionTests.cpp",
     "tests/CoreVehicleTests.cpp",
     "tests/CoreTrafficTests.cpp",
@@ -359,7 +361,7 @@ id = "unit_core"
 category = "unit"
 driver = "ctest"
 label = "unit"
-min_tests = 505
+min_tests = 508
 
 [[testing.gates]]
 id = "unit_python_features"
@@ -410,9 +412,9 @@ id = "performance_core"
 category = "performance"
 driver = "command"
 cmd = ["{build_dir}/core_tests", "--gtest_brief=1"]
-stdout_regex = "\\[  PASSED  \\] 505 tests\\."
-min_tests = 505
-tests_run = 505
+stdout_regex = "\\[  PASSED  \\] 508 tests\\."
+min_tests = 508
+tests_run = 508
 max_wall_s = 15.0
 max_rss_kb = 512000
 
