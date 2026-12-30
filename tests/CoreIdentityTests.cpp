@@ -219,7 +219,7 @@ std::string migrationFailure(
     }
 }
 
-/// @brief Ensure the rejected document remains readable and intact.
+/// @brief Check that the rejected document remains readable and intact.
 /// @details Compare the retained source with its preflight bytes.
 /// @param extended Protected document.
 /// @param registry Installed definitions.

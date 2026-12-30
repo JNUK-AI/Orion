@@ -75,7 +75,7 @@ AssemblySnapshot build(AssemblyPlan plan, const AssemblyPolicy& policy = rules()
 }
 
 /// @brief Reject stale or cyclic study ancestry.
-/// @details Restore the original DAG after each fault.
+/// @details Restore the original directed acyclic graph after each fault.
 TEST(StudyClosure, Pins)
 {
     AssemblyPlan p = example();

@@ -84,20 +84,20 @@ struct Files {
     }
 
     /// @brief Disable copy construction.
-    /// @details Only the creating fixture may remove its temporary directory.
+    /// @details Only the fixture that created the temporary directory can remove it.
     /// @param other Source object.
     Files(const Files& other) = delete;
     /// @brief Disable copy assignment.
-    /// @details Only the creating fixture may remove its temporary directory.
+    /// @details Only the fixture that created the temporary directory can remove it.
     /// @param other Source object.
     /// @return No result because assignment is deleted.
     Files& operator=(const Files& other) = delete;
     /// @brief Disable move construction.
-    /// @details Only the creating fixture may remove its temporary directory.
+    /// @details Only the fixture that created the temporary directory can remove it.
     /// @param other Source object.
     Files(Files&& other) = delete;
     /// @brief Disable move assignment.
-    /// @details Only the creating fixture may remove its temporary directory.
+    /// @details Only the fixture that created the temporary directory can remove it.
     /// @param other Source object.
     /// @return No result because assignment is deleted.
     Files& operator=(Files&& other) = delete;

@@ -42,7 +42,7 @@ TEST(SupplyFrontiers, Permissions)
     EXPECT_THROW(reviewDistribution(p), std::invalid_argument);
 }
 /// @brief Require an explicit raw conversion.
-/// @details Reject connections that could turn consumers into feeds.
+/// @details Reject connections that turn consumers into feeds.
 TEST(PotableInterfaces, Conversion)
 {
     DistributionPlan p          = supply();
@@ -113,7 +113,7 @@ TEST(StorageContinuity, Opening)
     EXPECT_THROW(replayReserve({ { 1, 0, 0 } }, 8, 9, 1), std::invalid_argument);
 }
 /// @brief Include wrapping deficits and varying floors.
-/// @details A one-pass capacity may fail on the next pass.
+/// @details A capacity that meets the first limit can fail on the next pass.
 TEST(ReserveSizing, Wrapping)
 {
     std::vector<ReserveDemand> slots = { { 4, 8, 1 }, { 4, 0, 2 } };

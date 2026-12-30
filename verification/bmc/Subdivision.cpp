@@ -1,6 +1,9 @@
 // @esbmc-extra-flags: --unwind 4 --memlimit 2048m
 #include "../../src/orion/Subdivision.h"
 #include <cassert>
+/// @brief Select a symbolic unsigned value.
+/// @details The model checker explores all values in the type range.
+/// @return One unsigned value for the proof.
 extern "C" unsigned nondet_uint();
 
 /// @brief Check the partition guard for each supported refinement level.

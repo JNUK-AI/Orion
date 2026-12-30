@@ -20,7 +20,7 @@
 namespace orion::Tests {
 
 /// @brief Verify the legacy spelling of the engine API.
-/// @details A project may pass a registry and a mesh between old and new callers without conversion.
+/// @details A project can pass a registry and a mesh between old and new callers without conversion.
 TEST(Modules, PublicNamespaceCompatibility)
 {
     static_assert(std::is_same_v<Orion::Registry, orion::Registry>);

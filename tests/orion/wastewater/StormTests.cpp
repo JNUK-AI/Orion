@@ -156,7 +156,7 @@ TEST(StormCapture, Competition)
 }
 
 /// @brief Keep combined returns away from separate storm ports.
-/// @details A new receipt cannot finance surcharge or be recaptured immediately.
+/// @details Do not use new receipts for surcharge or capture them again in the same tick.
 TEST(StormReturns, TypedDelay)
 {
     StormPlan plan = yard();

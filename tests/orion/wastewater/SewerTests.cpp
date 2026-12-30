@@ -260,7 +260,7 @@ TEST(CollectorBalance, Bottlenecks)
 
 namespace {
 /// @brief Change the start threshold of a test lift.
-/// @details Fail the fixture before the network rejection check if the main is missing.
+/// @details If the main is missing, fail the fixture before the network rejection check.
 /// @param pipe Lift profile to modify.
 /// @param start Start threshold in microlitres.
 void setStart(PipeProfile& pipe, Microlitres start)

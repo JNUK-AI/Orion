@@ -60,7 +60,7 @@ struct Trial final {
 };
 
 /// @brief Check a required scheduler invariant outside test macros.
-/// @details Stop the trial immediately if a participant misses its boundary.
+/// @details If a participant misses its boundary, stop the trial immediately.
 /// @param valid Expected condition.
 void requireTrial(bool valid)
 {

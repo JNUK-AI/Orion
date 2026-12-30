@@ -99,7 +99,7 @@ TEST(DemandObservations, Conflict)
     EXPECT_EQ(demandCensus(s, policy()).entries.at(a).measured, 8);
     EXPECT_TRUE(r.evidence->review.contains(meter));
 }
-/// @brief Ensure classification never promotes an inferred field.
+/// @brief Check that classification never promotes an inferred field.
 /// @details Remove ancestry and alternatives in turn.
 TEST(DemandLineage, Ancestors)
 {

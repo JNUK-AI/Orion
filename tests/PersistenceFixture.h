@@ -16,7 +16,7 @@ protected:
     Registry registry; ///< Definitions used during reload.
 
     /// @brief Create the fixture directory.
-    /// @details Fails the test if a new isolated directory cannot be created.
+    /// @details If directory creation fails, fail the test.
     void SetUp() override
     {
         acquired = std::filesystem::create_directory(root);

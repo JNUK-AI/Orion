@@ -54,6 +54,6 @@
 #include <orion/texture/Sample.h>
 
 /// @brief Namespace aligning the umbrella translation unit with its folder module.
-/// @details Keeps ARCH-001 and MISRA-M23-022 satisfied without wrapping header includes.
+/// @details Satisfy `ARCH-001` and `MISRA-M23-022` without wrapping header includes.
 namespace doxygen {
 }

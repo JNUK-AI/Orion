@@ -40,7 +40,7 @@ static std::vector<glm::vec2> averageLayerResponse(const Orion::DetailMaps& maps
 /// @param p Input p.
 /// @param extent Input extent.
 /// @param vertex Input vertex.
-/// @return Whether this vertex should be skipped.
+/// @return True to skip this vertex.
 static bool outsideMachine(glm::vec3 p, float extent, const Orion::Vertex& vertex)
 {
     return (std::abs(p.x) > 1.86f) || (p.y < 0) || (p.y > 2.9f) || (std::abs(p.z) > extent)

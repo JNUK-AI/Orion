@@ -338,7 +338,7 @@ static void islandEnd(Geometry& g, Passage& path, bool aft)
     }
 }
 
-/// @brief Trace the rounded steel opening in the YZ plane.
+/// @brief Trace the rounded steel opening in the plane of the Y and Z axes.
 /// @details Four ten-segment quadrants join straight sides. The low sill clears a walking step.
 /// @param index Perimeter sample, wrapping at 44.
 /// @param inset Offset towards the centre in metres.

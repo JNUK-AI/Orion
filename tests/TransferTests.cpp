@@ -105,7 +105,7 @@ TEST(TransferProvenance, Rule)
     EXPECT_NO_THROW(TransferSession(p, decode(inputs()).treatment));
 }
 /// @brief Verify relay timing.
-/// @details No arrival can be pumped twice in one tick.
+/// @details Never pump the same arrival twice in one tick.
 TEST(TransferCascade, Relay)
 {
     TransferPlan p = region();

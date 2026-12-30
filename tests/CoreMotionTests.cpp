@@ -217,7 +217,7 @@ TEST(BipedMotion, BipedFootPlacement)
     }
 }
 
-/// @brief Keep feet ordered and the stance shoe fixed through turns and reversals.
+/// @brief Keep the shoes in order and the stance shoe fixed through turns and reversals.
 /// @details Track a toe and heel on each sole during short changes of direction.
 TEST(BipedMotion, BipedSteering)
 {

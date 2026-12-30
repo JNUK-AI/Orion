@@ -37,7 +37,7 @@ TEST(UtilityTopology, Junction)
 }
 
 /// @brief Keep the active graph and balances on failed replacement.
-/// @details Corrected data may replace the graph after any rejection.
+/// @details Corrected data can replace the graph after any rejection.
 TEST(UtilityValidation, TransactionalLoad)
 {
     UtilityNetwork network(crossing());

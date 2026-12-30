@@ -39,7 +39,7 @@ TEST(FlightDeck, DetailAcrossUnbrokenSurfaces)
 }
 
 /// @brief Bound shadow work for one moving cube aboard the eight-lamp carrier.
-/// @details Alternate seven stationary and moving frames after warm-up. Report synchronized
+/// @details Alternate seven stationary and moving frames after warm-up. Report synchronised
 /// median times for comparison on the same device. Only primitive counts determine the budget.
 TEST(FlightDeck, MovingCubeShadowBudget)
 {

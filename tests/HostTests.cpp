@@ -136,6 +136,13 @@ TEST(SourceChecks, RejectsIncompleteDocumentation)
     EXPECT_EQ(run(CMAKE_PATH, "-DCASE=docs", "-P" SOURCE_FIXTURE), 0);
 }
 
+/// @brief Compare the source inventory with the two style checks.
+/// @details Require proof files and reject a separate dependency in the same build tree.
+TEST(SourceChecks, ChecksProjectInventory)
+{
+    EXPECT_EQ(run(CMAKE_PATH, "-DCASE=inventory", "-P" SOURCE_FIXTURE), 0);
+}
+
 /// @brief Check deduction rules in a newly added source.
 /// @details Exercises permitted declarations, invalid uses and a subsequent repair in the same build tree.
 TEST(SourceChecks, RejectsAmbiguousAutoAndAcceptsRepairs)
@@ -257,77 +264,77 @@ TEST(BoundaryClearance, Survey)
 }
 
 /// @brief Check report contents after route rejection and successful recovery.
-/// @details Exercise the R34 fixtures independently of other import stages.
+/// @details Exercise the `R34` fixtures independently of other import stages.
 TEST(GeometryValidation, Publication)
 {
     checkGeometry();
 }
 
 /// @brief Check road control geometry.
-/// @details Exercise R45 independently of traffic rules and survey data.
+/// @details Exercise `R45` independently of traffic rules and survey data.
 TEST(RoadControls, Approaches)
 {
     checkGeometry();
 }
 
 /// @brief Exercise metric marking and furniture layout.
-/// @details Run the R44 synthetic geometry cases through the import fixture.
+/// @details Run the `R44` synthetic geometry cases through the import fixture.
 TEST(RoadsideLayout, Placement)
 {
     checkGeometry();
 }
 
 /// @brief Check mapped widths, shared approaches and asphalt extents at crossings.
-/// @details Exercise the R36 fixtures independently of other import stages.
+/// @details Exercise the `R36` fixtures independently of other import stages.
 TEST(GeometrySections, WidthsAndEnds)
 {
     checkGeometry();
 }
 
 /// @brief Detect all three threshold violations on a protected synthetic hill.
-/// @details Exercise the R37 fixtures independently of other import stages.
+/// @details Exercise the `R37` fixtures independently of other import stages.
 TEST(GeometryProfiles, SurveyLimits)
 {
     checkGeometry();
 }
 
 /// @brief Check climbs, descents, bank support, perimeter rounding and protected cells.
-/// @details Exercise the R38 fixtures independently of other import stages.
+/// @details Exercise the `R38` fixtures independently of other import stages.
 TEST(GeometryGrades, GradingSafety)
 {
     checkGeometry();
 }
 
 /// @brief Vary road width, wall height and exclusions beside a sloping road.
-/// @details Exercise the R39 fixtures independently of other import stages.
+/// @details Exercise the `R39` fixtures independently of other import stages.
 TEST(GeometryWalls, RoadClearance)
 {
     checkGeometry();
 }
 
 /// @brief Check steps, uncertain joins, malformed spans and sustained deck inclines.
-/// @details Exercise the R40 fixtures independently of other import stages.
+/// @details Exercise the `R40` fixtures independently of other import stages.
 TEST(GeometryDecks, SurveyTies)
 {
     checkGeometry();
 }
 
 /// @brief Check skew spans, lower road isolation, insufficient separation and survey edges.
-/// @details Exercise the R41 fixtures independently of other import stages.
+/// @details Exercise the `R41` fixtures independently of other import stages.
 TEST(GeometryUnderpasses, LowerRoad)
 {
     checkGeometry();
 }
 
 /// @brief Check polygon repair, cap coverage, passage protection, overlaps and foundation gaps.
-/// @details Exercise the R42 fixtures independently of other import stages.
+/// @details Exercise the `R42` fixtures independently of other import stages.
 TEST(GeometryBuildings, TopologyAndSupport)
 {
     checkGeometry();
 }
 
 /// @brief Check blocked, repeated, unsupported and unusually tall crown samples.
-/// @details Exercise the R43 fixtures independently of other import stages.
+/// @details Exercise the `R43` fixtures independently of other import stages.
 TEST(GeometryTrees, CrownScreening)
 {
     checkGeometry();

@@ -27,16 +27,16 @@ public:
     FrameProbe& operator=(const FrameProbe& other) = delete;
 
     /// @brief Disable move construction.
-    /// @details Only the creating probe may delete the query.
+    /// @details Only the probe that created the query can delete it.
     /// @param other Source object.
     FrameProbe(FrameProbe&& other) = delete;
     /// @brief Disable move assignment.
-    /// @details Only the creating probe may delete the query.
+    /// @details Only the probe that created the query can delete it.
     /// @param other Source object.
     /// @return No result because assignment is deleted.
     FrameProbe& operator=(FrameProbe&& other) = delete;
 
-    /// @brief Record a synchronized frame measurement.
+    /// @brief Record a synchronised frame measurement.
     /// @details Counts include colour, ambient and shadow passes.
     struct Sample {
         GLuint triangles; ///< Primitives before clipping.

@@ -202,7 +202,7 @@ TEST(OverflowDischarge, TreatedOutlet)
     EXPECT_THROW(works(processes), std::invalid_argument);
 }
 
-/// @brief Observe live snapshot exchange through the ordinary R04 dispatch path.
+/// @brief Observe live snapshot exchange through the ordinary `R04` dispatch path.
 /// @details Pause, manual advance and fresh Play retain independent authored rain.
 TEST(SurfaceCapture, PlayBinding)
 {

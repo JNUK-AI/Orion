@@ -173,7 +173,7 @@ TEST(BoundedCalibration, Residuals)
     EXPECT_EQ(r.study.samples.back().measured, 7);
 }
 /// @brief Exercise real dispatch on a deliberately reduced horizon.
-/// @details A full qualification cannot be obtained from this small fixture.
+/// @details This small fixture lacks the evidence for full qualification.
 TEST(DispatchHorizon, Truncated)
 {
     ContinuousStore s = town();

@@ -316,8 +316,11 @@ The [implementation](../src/orion/Assurance.cpp) bounds each term before arithme
 
 The [review](assurance.py) trusts the producer of each record, its declared dependencies and the independent inventory.
 Digests identify content. They cannot establish authenticity or completeness.
-The [history control](history-assurance.json) covers one bounded insertion under the assumptions in the original harness.
 The review does not infer numerical accuracy or regional validity from a mathematical proof.
+
+The [history control](history-assurance.json) covers one bounded insertion under the assumptions in the original harness.
+The revision identifies the production predicate. The pins identify the inputs to the latest check.
+After a harness change, repeat the bounded check and its vacuity probe. Record the previous control and the new results separately.
 
 ## Regional contributions
 

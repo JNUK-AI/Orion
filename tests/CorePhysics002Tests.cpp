@@ -225,7 +225,7 @@ void checkRefinement(Benchmark key)
 
 }
 /// @brief Test two successive halvings of each spacing.
-/// @details An exact constant may keep zero error.
+/// @details Permit zero error for an exact constant.
 TEST(PhysicsReferenceRefinement, TimeAndSpace)
 {
     checkRefinement(Benchmark::Ramp);

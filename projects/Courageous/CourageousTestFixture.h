@@ -83,7 +83,7 @@ protected:
     }
 
     /// @brief Measure the first matching assembly.
-    /// @details Transforms all corners to world coordinates and records a test failure if the mesh is absent.
+    /// @details Transform all corners to world coordinates. If the mesh is absent, fail the test.
     /// @param name Registry mesh name.
     /// @return Axis-aligned dimensions in metres, or a zero vector after failure.
     glm::vec3 extent(std::string name) const

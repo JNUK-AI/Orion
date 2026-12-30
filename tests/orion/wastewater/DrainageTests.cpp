@@ -122,7 +122,7 @@ TEST(InletAllocation, Competition)
     EXPECT_EQ(water.step(block, field).capture.at(3).accepted, 100);
 }
 
-/// @brief Keep mapped and R80 capture independent.
+/// @brief Keep mapped and `R80` capture independent.
 /// @details Off-window and overlapping tile IDs confer no extra budget.
 TEST(InletIdentity, Seam)
 {
@@ -141,7 +141,7 @@ TEST(InletIdentity, Seam)
 }
 
 /// @brief Limit returns and preserve fluid identities.
-/// @details Only storm stock may re-enter the storm inlet.
+/// @details Only storm stock can re-enter the storm inlet.
 TEST(SurchargeExchange, Classes)
 {
     FloodField field       = basin(300000);
@@ -220,7 +220,7 @@ TEST(SurfaceExits, Balance)
 }
 
 /// @brief Share a receiver across distinct surface sources.
-/// @details A powered stable inlet has priority. R08 supplies only the remaining space.
+/// @details A powered stable inlet has priority. `R08` supplies only the remaining space.
 TEST(InletIdentity, IndependentSources)
 {
     UtilityGraph graph { { { 1, { 0, 0, 0 }, "storm", 0, 600000 } }, { } };

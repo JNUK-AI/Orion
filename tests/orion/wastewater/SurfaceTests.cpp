@@ -162,7 +162,7 @@ TEST(CaptureClasses, Permission)
     EXPECT_EQ(s.stock(6), 0);
 }
 /// @brief Share finite port and surface capacity.
-/// @details A rejected exchange can be retried without a debit.
+/// @details Retry a rejected exchange without a debit.
 TEST(StormReservations, Shared)
 {
     SurfacePlan p                     = yard();

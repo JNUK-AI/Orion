@@ -27,7 +27,7 @@ struct Aircraft {
 };
 
 /// @brief Coordinate wing hinges, towing and lift cargo.
-/// @details One tow runs at a time. Only folded aircraft may cross a docked lift sill.
+/// @details One tow runs at a time. Only folded aircraft can cross a docked lift sill.
 struct Handling {
     std::array<Orion::Surface, 9>
         parts; ///< Body, port and starboard panels, crew and rotor exposures, store and spray.
@@ -61,7 +61,7 @@ struct Handling {
     /// @details An aircraft on a lift is operated by its lift key until unloaded.
     /// @param world Live aircraft poses.
     /// @param eye Walker eye in metres.
-    /// @return Index in planes or -1 if no aircraft is available.
+    /// @return Index in planes or -1 for no available aircraft.
     int nearest(const Orion::World& world, Point eye) const;
 
     /// @brief Request loading or unloading along the clear centre lane.
@@ -80,7 +80,7 @@ struct Handling {
     void runEngine(Orion::World& world, Aircraft& plane, const Point* eye, float throttle = 0) const;
 
     /// @brief Advance one fixed step of the deck crew's work.
-    /// @details Keep the paired wings and bracing rigid and stop the tow if the walker enters its path.
+    /// @details Keep the paired wings and bracing rigid. If the walker enters the tow path, stop the tow.
     /// @param world Live ship receiving body and panel poses.
     /// @param eye Walker eye in metres, or null when absent.
     /// @param actions One-shot number key mask.

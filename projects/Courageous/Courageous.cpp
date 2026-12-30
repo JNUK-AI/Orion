@@ -58,7 +58,7 @@ float incline(float height, float wavenumber, float phase, float span)
 /// @details Read sea state and reset the visible walking camera.
 /// @param world World borrowed for the duration of the call.
 /// @param state Updated state.
-/// @return Borrowed camera lens or null if the walking camera is inactive.
+/// @return Borrowed lens for the active walking camera, otherwise null.
 static Orion::Lens* walkingLens(Orion::World& world, float& state)
 {
     Orion::Lens* lens = nullptr;

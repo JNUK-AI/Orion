@@ -140,7 +140,7 @@ TEST(TransferStations, Eligibility)
     EXPECT_NO_THROW(CollectionSession { p });
 }
 /// @brief A second path cannot bypass a rising main's controls.
-/// @details Independent branches may still share the gravity trunk.
+/// @details Independent branches can still share the gravity trunk.
 TEST(TransferStations, ExclusivePump)
 {
     CollectionPlan p = plan();
@@ -186,7 +186,7 @@ TEST(TerminalReservations, LastUnit)
     EXPECT_EQ(r.remainingTerminals.at(4), 1);
 }
 /// @brief Account for every grant and reject invalid routes.
-/// @details Cycles and incompatible receivers cannot be reserved.
+/// @details Reject reservations for cycles and incompatible receivers.
 TEST(CollectionReceipts, Partition)
 {
     CollectionPlan p = plan();

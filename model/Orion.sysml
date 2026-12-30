@@ -3783,7 +3783,9 @@ package OrionDesign {
         doc /* Build isolated fixtures with missing and incomplete contracts
                and ambiguous type deduction. Check diagnostics, permitted
                initializers and repair on a subsequent build. Ignore examples
-               inside comments and string literals. */
+               inside comments and string literals.
+               Compare the build and style inventories. Include proof sources
+               and reject files from the separate Vanguard repository. */
         objective { verify sourceChecks; }
         @VerificationTrace {
             requirementId = "R19";

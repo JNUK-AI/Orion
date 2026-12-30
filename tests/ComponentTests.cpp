@@ -27,7 +27,7 @@ TEST(Modules, PlainMeshColours)
 }
 
 /// @brief Fit a fascia above existing openings without masking trim.
-/// @details Overlapping obstacles may be supplied in any order.
+/// @details Accept overlapping obstacles in any order.
 TEST(Modules, ClearFascia)
 {
     const std::array<glm::vec2, 2> blocked { glm::vec2(3, 4), glm::vec2(1, 3.2f) };

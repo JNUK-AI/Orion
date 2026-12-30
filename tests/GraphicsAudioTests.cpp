@@ -17,7 +17,7 @@
 namespace orion::Tests {
 
 /// @brief Compare native device bytes with float output across block boundaries.
-/// @details A malformed buffer must be silenced without consuming the pending cue.
+/// @details Silence a malformed buffer without consuming the pending cue.
 /// Offset the valid output by a byte and guard both ends against stray writes.
 TEST(Standalone, DeviceBufferAlignmentAndRecovery)
 {

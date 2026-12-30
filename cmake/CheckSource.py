@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import tomllib
 import xml.etree.ElementTree as ET
 
 
@@ -286,15 +287,48 @@ def check_source(path, comments, types):
     return errors
 
 
-## @brief Run both checks for the current CMake build.
-# @details Report both kinds of violation in one pass and remove temporary XML on exit.
+## @brief Expand the source patterns for a Vanguard style check.
+# @details Vanguard accepts a file name pattern or a suffix with a leading dot.
+# @param targets Directory and file patterns from the project profile.
+# @return Set of paths relative to the source tree.
+def style_files(targets):
+    paths = set()
+    for target in targets:
+        for pattern in target.get("extensions", [".hpp", ".cpp"]):
+            glob = "*" + pattern if pattern.startswith(".") else pattern
+            paths.update(Path(target["dir"]).rglob(glob))
+    return paths
+
+
+## @brief Check both style inventories against the build manifest.
+# @details Report missing project files and extra dependency files. Standalone fixtures can omit the profile.
+# @param files First-party source paths relative to the working directory.
+# @return True for a difference in either inventory.
+def check_inventory(files):
+    profile = Path("vanguard.toml")
+    if not profile.is_file():
+        return False
+    config = tomllib.loads(profile.read_text(encoding="utf-8"))
+    expected = set(files)
+    errors = False
+    for group, key in (("format", "targets"), ("ste100", "comment_targets")):
+        selected = style_files(config[group][key])
+        for path in sorted(expected ^ selected):
+            reason = "missing from" if path in expected else "unexpected in"
+            print(f"{path}:1: error: {reason} {group}.{key} in {profile}", file=sys.stderr)
+            errors = True
+    return errors
+
+
+## @brief Run the checks for the current CMake build.
+# @details Report violations in one pass and remove temporary XML on exit.
 # @param doxygen Path to the Doxygen executable.
 # @param manifest File containing one absolute source path per line.
 # @return Zero on success or one if either check failed.
 def main(doxygen, manifest):
     files = [Path(line).relative_to(Path.cwd()) for line in manifest.read_text().splitlines()]
     comments, types = {}, {}
-    errors = False
+    errors = check_inventory(files)
     for path in files:
         errors |= check_source(path, comments, types)
     with tempfile.TemporaryDirectory(dir=manifest.parent) as output:

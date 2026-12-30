@@ -52,7 +52,7 @@ TEST_F(DeckWalk, SailorView)
 }
 
 /// @brief Keep the sailor in view while riding the forward lift.
-/// @details The walking interlock must hold the feet without collapsing the camera boom.
+/// @details The walking interlock must keep both shoes in place without collapsing the camera boom.
 TEST_F(DeckWalk, SailorOnLift)
 {
     session.stop();

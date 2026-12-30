@@ -19,8 +19,18 @@
     "Orion/R02": "ba70af7bc70a84d584a60aa2aa22689d5a00523c005fa6430d6a95fa03a5fa59",
     "Orion/src/orion/History.h": "0c1365a675d13199c2fb7f0ca6cefcac1b522f4b1e988776e64d854fcd1d14b0",
     "Orion/verification/toolchain.lock": "6bbc5902d40e998f59509f8cae12861986fd5269c6900f0aa78cfb73e96a88d5",
-    "Orion/verification/bmc/History.cpp": "60353795b47f6e391d5ee0766a9fb5d1bf44c89fcd2e8ccd558c2bb99228282a",
+    "Orion/verification/bmc/History.cpp": "2f70d8de27b4a159150c549db662736ded53f9109331dc58c981e83e3db73a15",
     "Orion/verification/history.json": "cc8cdee4f74f6dee67efcc5ccecf552f10e43adda171e7c0ee7fd73dbcbb1497"
+  },
+  "replay": {
+    "previous_record": "ded7e7a19b68483c1b69acac3ff822687cf1a32f:verification/history-assurance.json",
+    "previous_harness": "60353795b47f6e391d5ee0766a9fb5d1bf44c89fcd2e8ccd558c2bb99228282a",
+    "vanguard_revision": "dbea860d5e736a915b6775ed34620dceb7f7e1dc",
+    "command": "cmake --build --preset dev --target verify_all",
+    "change": "Document the external declarations and name the assumption parameter. The predicate, bounds and assertions remain unchanged.",
+    "result": "PASS",
+    "vacuity_probe": "VANGUARD_VACUITY_PROBE",
+    "vacuity_result": "FAILED_AS_EXPECTED"
   },
   "result": "bounded",
   "assumptions": [

@@ -2,9 +2,15 @@
 #include "../../src/orion/ProfileFields.h"
 #include <cassert>
 
+/// @brief Select a symbolic unsigned value.
+/// @details The model checker explores all values in the type range.
+/// @return One unsigned value for the proof.
 extern "C" unsigned nondet_uint();
 #ifndef __ESBMC__
-extern "C" void __ESBMC_assume(bool);
+/// @brief Restrict the symbolic inputs.
+/// @details Reject paths that violate the proof assumptions.
+/// @param condition Required predicate for this path.
+extern "C" void __ESBMC_assume(bool condition);
 #endif
 
 /// @brief Check the field mask of a candidate profile.

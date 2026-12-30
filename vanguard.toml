@@ -95,16 +95,18 @@ bmc_linkage_prefixes = ["src/orion"]
 style = "file"
 forbid_using_namespace = true
 targets = [
-    { dir = "include", extensions = [".h", ".hpp"] },
-    { dir = "src", extensions = [".h", ".hpp", ".cpp"] },
-    { dir = "editor", extensions = [".h", ".cpp"] },
-    { dir = "player", extensions = [".cpp"] },
-    { dir = "extensions", extensions = [".cpp"] },
-    { dir = "examples", extensions = [".cpp"] },
-    { dir = "tools", extensions = [".h", ".cpp"] },
-    { dir = "tests", extensions = [".h", ".cpp"] },
-    { dir = "projects/Courageous", extensions = [".h", ".cpp"] },
-    { dir = "verification/bmc", extensions = [".cpp"] },
+    { dir = "include", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "src", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "editor", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "player", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "extensions", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "examples", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "tests", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "projects", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "verification", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "cmake", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    # Use file names in the shared tools directory. CheckSource compares this list with the build manifest.
+    { dir = "tools", extensions = ["Codex.cpp", "Codex.h", "Settings.cpp", "SdlControl.cpp"] },
 ]
 
 [dag]
@@ -212,13 +214,18 @@ python_roots = [
     "tools/orion_vegetation.py",
 ]
 comment_targets = [
-    { dir = "include", extensions = [".h", ".hpp"] },
-    { dir = "src", extensions = [".h", ".hpp", ".cpp"] },
-    { dir = "editor", extensions = [".h", ".cpp"] },
-    { dir = "player", extensions = [".cpp"] },
-    { dir = "extensions", extensions = [".cpp"] },
-    { dir = "examples", extensions = [".cpp"] },
-    { dir = "tools", extensions = [".h", ".cpp"] },
+    { dir = "include", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "src", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "editor", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "player", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "extensions", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "examples", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "tests", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "projects", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "verification", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    { dir = "cmake", extensions = [".h", ".hh", ".hpp", ".hxx", ".cpp", ".cc", ".cxx", ".ipp", ".inl"] },
+    # Use file names in the shared tools directory. CheckSource compares this list with the build manifest.
+    { dir = "tools", extensions = ["Codex.cpp", "Codex.h", "Settings.cpp", "SdlControl.cpp"] },
 ]
 
 [commit_report]
@@ -237,7 +244,8 @@ enforce_in_sysml_verify = true
 doxyfile = "Doxyfile.vanguard"
 doxygen_bin = "/usr/bin/doxygen"
 compiler = "/usr/bin/clang++"
-project_roots = ["include"]
+# Match the engine roots in Doxyfile.vanguard. The AST profile checks the public header declarations.
+project_roots = ["include", "src"]
 ast_profiles = [
     { name = "core", flags = ["-std=c++23", "-I{source_root}/include", "-isystem", "{source_root}/build/dev/vendor/glm-9f3174561fd26904b23f0db5e560971cbf9b3cbda0b280f04d5c379d03bf234c/glm-1.0.1", "-isystem", "{source_root}/build/dev/vendor/json-4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187/json-3.12.0/include", "-isystem", "/usr/include/SDL2"], tu_dirs = ["tests/doxygen"] },
 ]

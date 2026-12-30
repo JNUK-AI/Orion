@@ -12,7 +12,7 @@
 namespace orion::Tests {
 
 /// @brief Represent protocol fixtures as JSON.
-/// @details Tests serialize requests and parse replies at the same string boundary as a real client.
+/// @details Tests serialise requests and parse replies at the same string boundary as a real client.
 using Json = nlohmann::json;
 
 namespace {
@@ -38,7 +38,7 @@ struct Client {
     }
 
     /// @brief Round-trip one JSON-RPC request.
-    /// @details Uses a fixed string ID and parses the server’s serialized reply.
+    /// @details Uses a fixed string ID and parses the server’s serialised reply.
     /// @param method Protocol method name.
     /// @param params Request parameters.
     /// @param busy Simulate an editor gesture in progress.
@@ -50,7 +50,7 @@ struct Client {
     }
 
     /// @brief Complete protocol negotiation.
-    /// @details Checks the selected version and verifies the initialized notification has no response.
+    /// @details Check the selected version and confirm that the initialisation notification receives no reply.
     void connect()
     {
         Json result = request("initialize",
@@ -65,7 +65,7 @@ struct Client {
     /// @details Unwraps the JSON-RPC result while retaining the MCP error indicator.
     /// @param name Tool name.
     /// @param args Tool arguments.
-    /// @param busy Whether the host should simulate busy input.
+    /// @param busy True to simulate busy input.
     /// @return Tool content and error flag.
     Json call(std::string name, Json args = Json::object(), bool busy = false)
     {
@@ -99,7 +99,7 @@ const Json cube { { "op", "create" }, { "name", "Box" },
 }
 
 /// @brief Check the MCP session handshake.
-/// @details Exercises negotiation, discovery and protocol errors before and after initialization.
+/// @details Exercises negotiation, discovery and protocol errors before and after initialisation.
 TEST(ModelProtocol, NegotiationDiscoveryAndErrors)
 {
     Client client;
@@ -447,7 +447,7 @@ TEST(ModelProtocol, RejectsDeepOrOversizedRequestsAndRecovers)
 }
 
 /// @brief Check stepped preview controls.
-/// @details Ensures the speed modifier and look displacement apply to the requested simulation steps.
+/// @details Check that the speed modifier and look displacement apply to the requested simulation steps.
 TEST(ModelPreview, LookAndFastApplyOnlyToSteppedInput)
 {
     Client client;

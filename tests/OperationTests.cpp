@@ -216,7 +216,7 @@ TEST(DelayedReturns, Residual)
 }
 
 /// @brief Reject a due offer once and only once.
-/// @details A failed tick retains the queue even if the receiver is full.
+/// @details When the receiver is full, a failed tick still retains the queue.
 TEST(ReturnExpiry, Full)
 {
     WaterOperation run(works({ }, 60), recycle());

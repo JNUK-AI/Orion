@@ -64,7 +64,7 @@ TEST(RigidFrames, Admission)
     EXPECT_EQ(SpatialPoint { }.frame, "local/unlocated");
 }
 
-/// @brief Check whether two kinds can be added.
+/// @brief Check whether the two quantity kinds permit addition.
 /// @details Inspect the expression without evaluation.
 /// @tparam Left First operand.
 /// @tparam Right Second operand.

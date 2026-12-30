@@ -180,7 +180,7 @@ struct Passage : Orion::CollisionMap {
     /// @param from Starting eye position in metres.
     /// @param dx Transverse displacement in metres.
     /// @param dz Longitudinal displacement in metres.
-    /// @return Adjusted eye position, or the original position if blocked.
+    /// @return The original eye position for a blocked path, otherwise the adjusted position.
     /// @param openings Current door and lift travel fractions.
     Point tryMove(Point from, float dx, float dz, Point openings) const;
 

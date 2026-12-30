@@ -60,7 +60,7 @@ TEST(ReplayEvents, Merge)
     plan.events.front().input.commands.power[98] = true;
     EXPECT_THROW(replayScenario(start, plan), std::invalid_argument);
 }
-/// @brief Ensure isolated complete runs.
+/// @brief Check that complete runs stay independent.
 /// @details Observe only committed states and abort without publication.
 TEST(ReplayCompletion, Restart)
 {
