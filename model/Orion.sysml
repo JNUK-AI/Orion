@@ -2373,6 +2373,7 @@ package OrionDesign {
         attribute textureDeps : String = "";
         attribute wastewaterDeps : String = "";
         attribute courageousDeps : String = "";
+        attribute puttingchallengeDeps : String = "";
         attribute workbenchDeps : String = "";
         attribute bmcDeps : String = "";
         attribute doxygenDeps : String = "";
