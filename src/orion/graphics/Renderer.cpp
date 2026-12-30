@@ -47,7 +47,10 @@ int Renderer::maxSamples() const
 
 void Renderer::render(const Frame& frame, int width, int height, bool grid, Id selected)
 {
-    m_impl->bind(width, height);
+    const auto ink      = [](const Draw& draw) { return draw.surface.outline > 0; };
+    const bool contours = (std::ranges::any_of(frame.draws, ink))
+        || ((frame.inspection != nullptr) && (std::ranges::any_of(*frame.inspection, ink)));
+    m_impl->bind(width, height, contours);
     m_impl->draw(frame, grid, selected);
 }
 

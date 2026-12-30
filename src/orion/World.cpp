@@ -331,7 +331,7 @@ static bool sameSurfaceRuntime(const Surface& a, const Surface& b)
     return (a.swell == b.swell) && (a.chop == b.chop) && (a.amplitudes == b.amplitudes)
         && (a.whitewater == b.whitewater) && (a.drift == b.drift) && (a.rainField == b.rainField)
         && (a.downlights == b.downlights) && (a.weather == b.weather) && (a.wind == b.wind)
-        && (a.foliageFade == b.foliageFade);
+        && (a.foliageFade == b.foliageFade) && exactEqual(a.celShade, b.celShade) && exactEqual(a.outline, b.outline);
 }
 
 bool Surface::operator==(const Surface& other) const

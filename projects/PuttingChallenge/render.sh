@@ -15,7 +15,7 @@ ffmpeg -v error -nostdin -i "$clip" -map 0:a:0 -ac 1 -ar 48000 -f f32le sound.ra
 SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy "$renderer" 1280 0 1193 |
     ffmpeg -nostdin -v warning -f rawvideo -s 1280x960 -pix_fmt rgb24 -framerate 30 -i - \
         -i "$clip" -map 0:v:0 -map 1:a:0 -t 39.767 \
-        -vf 'gblur=sigma=0.54:steps=2,scale=out_color_matrix=bt709,format=yuv420p' \
+        -vf 'scale=out_color_matrix=bt709,format=yuv420p' \
         -colorspace bt709 -color_trc bt709 -color_primaries bt709 \
         -c:v libopenh264 -b:v 8500k -g 90 -profile:v high -c:a aac -b:a 192k \
         -movflags +faststart -metadata title="Lee Carvallo’s Putting Challenge | Orion" film.mp4

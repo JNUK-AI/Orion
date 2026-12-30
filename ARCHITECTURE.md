@@ -78,6 +78,10 @@ Both hosts use [AmbientMixer](include/orion/Desktop.h). The device callback rend
 
 [Character helpers](include/orion/Character.h) provide heading-relative walking, a biped with optional elbow, knee and ankle joints and a follow camera. Each project owns the runtime instances, input bindings, surfaces and collision rules. [Courageous](projects/Courageous/Sailor.cpp) restores the eye pose before machinery moves, poses the sailor after walking and limits camera reach using the ship layout.
 
+For `R558` to `R561`, [Skeleton](include/orion/Skeleton.h) owns the joint hierarchy and its current pose in Orion Core. The project supplies the bind pose, motion cues, targets and mesh weights. Forward kinematics composes constrained local rotations from parent to child. Inverse kinematics solves two links in the plane of a bend guide. Each solve returns the remaining target error in metres.
+
+[Skin](src/orion/Skeleton.cpp) combines the posed joint matrices with inverse bind matrices on the CPU. Each output mesh is an immutable snapshot. The renderer, shadows and picking all use the same vertices. No graphics context or change to the world file format is necessary. [Putting Challenge](projects/PuttingChallenge/Action.cpp) uses this path for the shirt and trousers. It uses joint transforms for rigid attachments.
+
 [Navigation](include/orion/Navigation.h) provides rectangular and convex footprint collision queries, stair flights with optional handrail clearance, sliding and hinged doors and passenger lifts. The world system owns each mechanism for one simulation session. A hinged door manages its own proximity thresholds and drive. A lift route coordinates a drive across successive landings. [Courageous](projects/Courageous/Portals.cpp) binds the drives to ship entities and controls, checks aircraft interlocks and publishes the resulting travel fractions for lighting and walking. Its [layout](projects/Courageous/Layout.h) defines the deck outlines, labelled stair routes and stepped lift wells.
 
 [Simulation.cpp](src/orion/Simulation.cpp) copies the authored world on the first Play. Play resumes a paused session with its clock and callbacks intact. A second Play while running fails. Stop releases the copy before a new session starts. Real-time advancement runs at 60 Hz with at most eight ticks per call.
@@ -125,6 +129,10 @@ The scene pass writes colour and integer entity IDs against the same multisample
 With `GL_ARB_gpu_shader5`, the mesh shader skips lighting when the incoming coverage mask fits in one word and is empty. Any covered sample keeps the full shading path. OpenGL 3.3 devices without the extension use the same shader with this check omitted.
 
 The renderer defaults to four samples per pixel. The hosts accept two, four or eight, capped by the common limit of the three attachment formats. If a driver allocates extra samples, a coverage mask and matching resolve indices select the requested count. Shadow and ambient passes keep their original resolutions. A fullscreen pass averages colour into the display texture and copies the ID of the closest covered sample into a separate integer texture. A thin edge remains selectable when it covers only part of a pixel.
+
+For `R556`, a positive `Surface::celShade` selects three bands of sunlight. The mesh shader uses the current world normal and preserves unlit paint. It filters each band boundary over the width of a fragment. The default value of zero keeps the ordinary lighting path.
+
+For `R557`, a positive `Surface::outline` sets the opacity of contours on opaque geometry. The scene pass stores normals and opacity in an extra colour attachment when a surface requests contours. The resolve pass compares depth and normals at adjacent samples. It applies ink to covered samples before it averages colour. Colour differences alone do not cause a line.
 
 Picking reads the nearest visible ID and converts top-left UI coordinates to the GL origin. The editor displays the colour texture and adds manipulation handles. The player blits colour to the window. The geometry cache uses weak mesh ownership so the next draw evicts expired entries.
 
@@ -553,6 +561,8 @@ Each requirement below has a scoped [symbolic proof](verification/smt/) and a ru
 | `R01`–`R04` and `R11` | [Graph, history, registration, fixed steps and systems](tests/CoreTests.cpp) |
 | `R05`–`R07` | [Mesh input, persistence and extraction](tests/DataTests.cpp) |
 | `R08` and linked module coverage for `R03` | [Real OpenGL readback and project behaviours](tests/GraphicsTests.cpp) |
+| `R556` and `R557` | [Light bands, contours and picking](tests/GraphicsLightingTests.cpp) |
+| `R558` to `R561` | [Rigid chains, limits, reach and weighted vertices](tests/CoreSkeletonTests.cpp) |
 | `R09`–`R10` and `R16` | [Editor interaction, independent player processes and launcher arguments](tests/HostTests.cpp) plus [device playback and recovery](tests/GraphicsTests.cpp) |
 | `R12`–`R16` | [Protocol, edits, preview, save scope and launcher](tests/ControlTests.cpp) and [end-to-end stdio](tests/Mcp.cmake) |
 | `R18` | [Desktop mouse capture](src/orion/desktop/Desktop.cpp) and [focus, camera and motion tests](tests/GraphicsTests.cpp) |

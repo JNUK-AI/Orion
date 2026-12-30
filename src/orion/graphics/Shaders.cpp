@@ -1,7 +1,79 @@
 #include "Shaders.h"
 
 namespace orion::graphics {
-const char backgroundVertex[] = R"glsl(#version 330 core
+const char* const materialInputs = R"glsl(#version 330 core
+#ifdef GL_ARB_gpu_shader5
+#extension GL_ARB_gpu_shader5 : enable
+#endif
+centroid in vec4 paint;
+centroid in float returnStrength;
+centroid in float coverage;
+centroid in vec2 coordinates;
+flat in uint layerIndex;
+flat in int leaf;
+uniform sampler2DArray detailMaps;
+uniform uint reflectiveLayers;
+uniform uint skyLayer;
+uniform uint waterLayer;
+uniform vec3 swell, chop;
+uniform float diffuseFill;
+uniform float shoreDepth;
+uniform vec3 current, breakers[8];
+uniform bool hasSolids;
+uniform float panoramaSlice;
+uniform bool hasDetails;
+centroid in vec3 world;
+centroid in vec3 direction;
+layout(location=0) out vec4 color;
+layout(location=1) out uint identity;
+uniform vec3 eye;
+uniform vec3 albedo;
+uniform float roughness;
+uniform float metallic;
+uniform uint id;
+uniform uint selected;
+uniform int lightCount;
+uniform vec3 positions[8];
+uniform vec3 energies[8];
+uniform vec3 beamDirection[8];
+uniform float beamLimit[8];
+uniform float night, lampPower;
+uniform samplerBuffer fixedLights;
+uniform bool hasFixedLights;
+uniform vec3 fixedEnergy;
+uniform float fixedRange, fixedLimit;
+uniform int shadowCount;
+uniform samplerCubeShadow lampMaps[8];
+uniform vec3 lampDepth;
+uniform bool translucent;
+uniform vec3 sun;
+uniform float cloudCover;
+uniform float hazeDistance;
+uniform uint wetLayers, puddleLayers;
+uniform sampler2D rainGrid;
+uniform bool hasRainGrid;
+uniform vec3 rainOrigin;
+uniform vec3 precipitation; // Rain, retained water and repeating phase.
+uniform vec2 drift;
+const vec3 horizon = vec3(.78,.81,.84);
+uniform sampler2DArrayShadow shadows;
+uniform mat4 lightVP[4];
+uniform vec4 splitDepths;
+uniform vec4 texels;
+uniform sampler2D occlusion;
+uniform sampler2DArray rooms;
+uniform sampler2D hitDepth;
+uniform sampler2D hitColour;
+uniform mat4 vp;
+uniform int roomCount;
+uniform int transferBase[8], blendBelow[8];
+uniform vec3 apertures;
+
+uniform vec2 style;
+layout(location=2) out vec4 shape;
+)glsl";
+
+const char* const backgroundVertex = R"glsl(#version 330 core
 uniform mat4 inverseVP;
 out vec4 nearPoint;
 out vec4 farPoint;
@@ -16,10 +88,11 @@ void main()
 }
 )glsl";
 
-const char backgroundFragment[] = R"glsl(#version 330 core
+const char* const backgroundFragment = R"glsl(#version 330 core
 in vec4 nearPoint;
 in vec4 farPoint;
 uniform bool showGrid;
+layout(location=2) out vec4 shape;
 layout(location=0) out vec4 color;
 layout(location=1) out uint identity;
 /// @brief Estimate antialiased grid coverage.
@@ -40,6 +113,7 @@ void main()
     vec3 ray = normalize(farPoint.xyz / farPoint.w - a);
     vec3 base = mix(vec3(.105,.121,.147), vec3(.235,.263,.303), smoothstep(-.95,.45,ray.y));
     identity = 0u;
+    shape = vec4(0);
     if (showGrid) {
         float t = -a.y / (abs(ray.y) < .00001 ? .00001 : ray.y);
         vec2 p = (a + t * ray).xz;
@@ -54,14 +128,47 @@ void main()
 }
 )glsl";
 
-const char resolveFragment[] = R"glsl(#version 330 core
+const char* const resolveFragment = R"glsl(#version 330 core
 uniform sampler2DMS colours;
 uniform usampler2DMS identities;
 uniform sampler2DMS depths;
+uniform sampler2DMS shapes;
+uniform bool outlines;
 uniform int samples;
 uniform int indices[8];
 layout(location=0) out vec4 color;
 layout(location=1) out uint identity;
+/// @brief Detect visible silhouettes and sharp changes of orientation.
+/// @details Compare matching coverage samples. Only the nearer side draws a depth step.
+/// Subtract opposite depth slopes to suppress lines on continuous sloping planes.
+/// @param p Screen pixel.
+/// @param index Coverage sample.
+/// @param depth Reversed depth at the centre.
+/// @return Ink opacity on this sample.
+float ink(ivec2 p, int index, float depth)
+{
+    vec4 centre = texelFetch(shapes,p,index);
+    if (centre.a <= 0.0 || depth <= 0.0) return 0.0;
+    vec3 n = centre.rgb * 2.0 - 1.0;
+    ivec2 last = textureSize(depths) - 1;
+    float edge = 0.0;
+    for (int axis = 0; axis < 2; ++axis) {
+        ivec2 offset = axis == 0 ? ivec2(1,0) : ivec2(0,1);
+        ivec2 a = max(p - offset, ivec2(0));
+        ivec2 b = min(p + offset, last);
+        float da = texelFetch(depths,a,index).r;
+        float db = texelFetch(depths,b,index).r;
+        float gap = (2.0 * depth - da - db) / depth;
+        edge = max(edge, smoothstep(.003, .011, gap));
+        vec3 na = texelFetch(shapes,a,index).rgb * 2.0 - 1.0;
+        vec3 nb = texelFetch(shapes,b,index).rgb * 2.0 - 1.0;
+        float turn = min(dot(n,na),dot(n,nb));
+        if (max(da,db) <= depth * 1.003)
+            edge = max(edge, .76 * (1.0 - smoothstep(.32, .64, turn)));
+    }
+    return centre.a * edge;
+}
+
 /// @brief Average the selected colour samples and preserve one exact entity ID.
 /// @details Empty samples contain the background and clear depth. A thin foreground
 /// edge remains selectable even when most of the pixel shows a more distant object.
@@ -73,8 +180,11 @@ void main()
     identity = 0u;
     for (int i = 0; i < samples; ++i) {
         int index = indices[i];
-        sum += texelFetch(colours, p, index);
+        vec4 sampleColour = texelFetch(colours, p, index);
         float depth = texelFetch(depths, p, index).r;
+        if (outlines)
+            sampleColour.rgb = mix(sampleColour.rgb, vec3(.037,.032,.055), ink(p, index, depth));
+        sum += sampleColour;
         if (depth > nearest) {
             nearest = depth;
             identity = texelFetch(identities, p, index).r;
@@ -84,7 +194,7 @@ void main()
 }
 )glsl";
 
-const char meshVertex[] = R"glsl(#version 330 core
+const char* const meshVertex = R"glsl(#version 330 core
 layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec3 tint;
@@ -153,7 +263,7 @@ void main()
 }
 )glsl";
 
-const char coverageTest[] = R"glsl(
+const char* const coverageTest = R"glsl(
 uniform vec2 coverageBand;
 uniform vec4 foliageFade;
 /// @brief Keep exactly one layer per pixel during an opaque replacement.
@@ -172,7 +282,7 @@ void applyCoverage()
 }
 )glsl";
 
-const char shadowFragment[] = R"glsl(#version 330 core
+const char* const shadowFragment = R"glsl(#version 330 core
 centroid in vec3 world;
 centroid in vec2 coordinates;
 flat in uint layerIndex;
@@ -187,7 +297,7 @@ void main()
 }
 )glsl";
 
-const char surfaceFragment[] = R"glsl(#version 330 core
+const char* const surfaceFragment = R"glsl(#version 330 core
 centroid in vec3 direction;
 centroid in vec3 world;
 uniform mat4 view;
@@ -216,7 +326,7 @@ void main()
 }
 )glsl";
 
-const char occlusionFragment[] = R"glsl(#version 330 core
+const char* const occlusionFragment = R"glsl(#version 330 core
 uniform sampler2D surfaces;
 uniform vec2 projectionScale;
 layout(location=0) out vec2 ambient;

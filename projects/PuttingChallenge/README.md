@@ -18,7 +18,7 @@ To start the demonstration from the Orion root, use the following command.
 "$PWD/build/putting/player" "$PWD/projects/PuttingChallenge/PuttingChallenge.world"
 ```
 
-Press Space to pause or resume. The player holds the closing shot. Press Escape to exit. The native camera uses the window aspect ratio. The film uses a 4:3 frame with an additional outline pass.
+Press Space to pause or resume. The player holds the closing shot. Press Escape to exit. The native camera uses the window aspect ratio. The film uses a 4:3 frame. Both use the same real-time cel shading and outlines.
 
 ## Render the film
 
@@ -35,8 +35,18 @@ The script builds the optional `putting_challenge` target. It writes `build/Putt
 ## How the shot works
 
 - [Stage](Stage.cpp), [Golfer](Golfer.cpp) and [Course](Course.cpp) build the meshes with Orion and register them under local keys (R03).
-- [Action](Action.cpp) poses the joints and club. [Take](Take.cpp) advances the Orion sequence by two 60 Hz ticks per frame (R20). The speech level controls the mouth.
+- [Action](Action.cpp) poses a 29-joint [Orion skeleton](../../docs/Extensions.md#animate-a-skeleton). The wrists follow the grip and the ankles follow the stance. The elbows and knees have hinge limits. The speech level controls the mouth.
+- [Golfer](Golfer.cpp) weights the shirt between the pelvis and chest. Both trouser panels share a waist and bend across the knees. [Live](Live.cpp) publishes each deformed mesh on the same entity.
 - [Course](Course.cpp) aims the camera at the ball. Each gravity arc uses the interval between recorded impacts. The shot uses authored contact times and a rolling stop.
-- [Take](Take.cpp) reads the Orion render target (R08) and adds dark outlines at colour boundaries. FFmpeg encodes the new frames with the supplied audio.
+- [Stage](Stage.cpp) sets [shade strength and contour opacity](../../docs/Extensions.md#cel-shading-and-outlines) for each part (R556 and R557). The face and hands use softer shadows than the cap. The scenery uses lighter contours.
+- [Take](Take.cpp) advances the Orion sequence by two 60 Hz ticks per frame (R20) and reads the render target (R08). FFmpeg encodes the frames with the supplied audio.
 
 The [sequence](Sequence.cpp) supplies the same poses to the exporter and player. Only the project build registers the camera behaviour and system (R10 and R11). No source video frames enter either presentation.
+
+## Geometry checks
+
+The first version scaled the arms to fit each pose. During the greeting the forearm changed from 0.245 m at 4.8 s to 0.354 m at 5.1 s. The [player tests](PlaybackTests.cpp) now check the length of each 0.312 m arm segment and the elbow connections on all 1,641 visible ticks. They also check the grip, the stationary shoes during the greeting and the change in shirt geometry. Run these tests after the native build.
+
+```sh
+ctest --test-dir build/putting -R '^Standalone[.]PuttingChallenge' --output-on-failure
+```

@@ -1,5 +1,12 @@
 #include "Stage.h"
+#include <algorithm>
 #include <array>
+#include <cmath>
+#include <cstddef>
+#include <glm/common.hpp>
+#include <orion/Frame.h>
+#include <orion/World.h>
+#include <string>
 
 namespace PuttingChallenge {
 namespace {
@@ -15,16 +22,16 @@ void horizon(Stage& stage)
     m.patch({ tint(-320, 0, 0xc1ecf8U), tint(320, 0, 0xc1ecf8U), tint(320, 46, 0x7acbf3U), tint(-320, 46, 0x7acbf3U) });
     m.patch(
         { tint(-320, 46, 0x7acbf3U), tint(320, 46, 0x7acbf3U), tint(320, 650, 0x2668b8U), tint(-320, 650, 0x2668b8U) });
-    stage.add("sky", m, 0);
+    stage.add("sky", m, 0, 0);
     oval(m, 0xfffdf1U, { 0, 0, 0 }, { 5.5F, .55F, 1.1F });
     oval(m, 0xfffdf1U, { -2.4F, .55F, 0 }, { 1.8F, 1.05F, 1.4F });
     oval(m, 0xfffdf1U, { .1F, 1.1F, 0 }, { 2.1F, 1.92F, 1.8F });
     oval(m, 0xfffdf1U, { 2.4F, .25F, 0 }, { 1.4F, 1, 1 });
-    stage.add("cloud", m, .33F);
+    stage.add("cloud", m, .055F, .18F);
     oval(m, 0x549e86U, { 0, 0, 0 }, { 1, 1, 1 });
-    stage.add("hill", m, .7F);
+    stage.add("hill", m, .12F, .2F);
     oval(m, 0x87bd63U, { 0, 0, 0 }, { 1, 1, 1 });
-    stage.add("bank", m, .6F);
+    stage.add("bank", m, .1F, .25F);
     m.tube(rgb(0x623839U), { 0, 0, 0 }, { 0, 3, 0 }, .22F, 10, .13F);
     m.tube(rgb(0x623839U), { 0, 1.1F, 0 }, { .78F, 2.6F, 0 }, .12F, 9, .06F);
     m.tube(rgb(0x623839U), { 0, 1.4F, 0 }, { -.85F, 2.54F, 0 }, .11F, 9, .07F);
@@ -33,11 +40,11 @@ void horizon(Stage& stage)
     oval(m, 0x2b835cU, { .94F, 3.08F, 0 }, { 1.02F, 1.13F, 1.01F });
     oval(m, 0x399861U, { .22F, 4.07F, -.21F }, { 1.17F, 1.47F, 1.18F });
     oval(m, 0x479e5FU, { -.05F, 3.73F, .68F }, { .72F, .84F, .67F });
-    stage.add("elm", m);
+    stage.add("elm", m, .24F, .48F);
     oval(m, 0x60a44eU, { .27F, -.022F, 0 }, { 1.69F, .004F, .7F });
-    stage.add("tree shade", m, 0);
+    stage.add("tree shade", m, 0, 0);
     oval(m, 0x579451U, { 0, 0, 0 }, { 1, .75F, .82F });
-    stage.add("shrub", m);
+    stage.add("shrub", m, .18F, .5F);
 }
 
 /// @brief Construct the green and flag.
@@ -73,9 +80,9 @@ void green(Stage& stage)
                 foot + Point(.04F, 0, 0));
         }
     }
-    stage.add("green", m, 0);
+    stage.add("green", m, 0, 0);
     oval(m, 0x619847U, { 0, 0, 0 }, { .052F, .001F, .045F });
-    stage.add("tee shade", m, 0);
+    stage.add("tee shade", m, 0, 0);
     m.triangle(rgb(0xff542cU), { 0, 0, 0 }, { -.86F, -.21F, .11F }, { 0, -.46F, 0 });
     m.triangle(rgb(0xffbc23U), { 0, 0, .002F }, { -.86F, -.21F, .112F }, { 0, -.32F, .002F });
     stage.add("flag", m, 0);
@@ -154,7 +161,7 @@ void parking(Stage& stage)
         }
     }
     m.box(rgb(0x7db454U), { 0, -.25F, -57 }, { 200, .48F, 200 });
-    stage.add("asphalt", m, 0);
+    stage.add("asphalt", m, 0, 0);
     int i = 0;
     for (Colour colour : { 0xee835aU, 0x83caa8U, 0x405087U, 0xffbb39U, 0xb94232U, 0xffe6baU, 0x638fd0U, 0xb66f94U }) {
         oval(m, 0x836f70U, { .14F, .008F, -.03F }, { 1.32F, .007F, 2.6F });
@@ -239,9 +246,9 @@ void landscape(Stage& stage)
     parking(stage);
     Model m;
     oval(m, white, { }, Point(1));
-    stage.add("ball", m);
+    stage.add("ball", m, .17F, .9F);
     oval(m, 0x775f63U, { }, Point(1));
-    stage.add("contact", m, 0);
+    stage.add("contact", m, 0, 0);
 }
 namespace {
 constexpr float impact  = 27.15F; ///< Strike in seconds.

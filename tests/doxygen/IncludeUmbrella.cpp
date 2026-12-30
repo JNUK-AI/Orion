@@ -35,6 +35,7 @@
 #include <orion/Routing.h>
 #include <orion/Sewer.h>
 #include <orion/Simulation.h>
+#include <orion/Skeleton.h>
 #include <orion/Storm.h>
 #include <orion/Supply.h>
 #include <orion/Surface.h>

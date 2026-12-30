@@ -2581,7 +2581,8 @@ package OrionDesign {
                Between explicitly linked stacked interiors, interpolate lighting
                across the vertical gap within their common footprint. Reject
                missing, overlapping or upward links. Unlinked gaps remain outside.
-               Lighting shall preserve picking identity. */
+               Lighting shall preserve picking identity.
+               Keep the same depth and identity rules for optional surface styles. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Verification map";
@@ -4331,6 +4332,9 @@ package OrionDesign {
                and check recovery after a partial-sample buffer.
                Compare low and high frequency output and check continuous gain transitions.
                Check that the player desktop starts with text input disabled.
+               Check that a project can supply moving surfaces with independent ink and shade settings.
+               Check that the golfer retains arm lengths on each tick from the greeting through the swing.
+               Check foot contact during the greeting and hand contact with the club during the swing.
                Check sample selection and invalid values. Remove the file
                and check that the player reports failure. */
         objective { verify standalone; }
@@ -13862,6 +13866,174 @@ package OrionDesign {
             smtProof = "verification/smt/R555.py";
             component = "include/orion/Scene.h, src/orion/Scene.cpp";
             runtimeTest = "tests/CoreSceneTests.cpp";
+        }
+    }
+
+    requirement <R556> celShading {
+        subject system : Orion;
+        doc /* Orion shall apply three light bands to selected surfaces using current world normals and the direction of sunlight. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Rendering";
+            clause = "R556";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy celShading by player;
+    verification def CelShading {
+        subject sut : Orion;
+        doc /* Rotate a mesh across the bands. Check full pigment, a shared plateau and the darker band. Preserve unlit paint and default lighting. */
+        objective { verify celShading; }
+        @VerificationTrace {
+            requirementId = "R556";
+            subsystem = "celShading";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Increasing the light response cannot darken the three discrete bands at a fixed shade strength.";
+            smtProof = "verification/smt/R556.py";
+            component = "src/orion/graphics/ShadersLighting.cpp";
+            runtimeTest = "tests/GraphicsLightingTests.cpp";
+        }
+    }
+
+    requirement <R557> geometryOutlines {
+        subject system : Orion;
+        doc /* Orion shall draw optional contours at visible depth or normal changes while preserving the nearest sample identifier. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Rendering";
+            clause = "R557";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy geometryOutlines by player;
+    verification def GeometryOutlines {
+        subject sut : Orion;
+        doc /* Check a silhouette, a crease, equal colours at different depths and a flat colour seam. Change sample counts and target size. */
+        objective { verify geometryOutlines; }
+        @VerificationTrace {
+            requirementId = "R557";
+            subsystem = "geometryOutlines";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "The nearest distinct covered sample keeps its identifier independently of contour opacity.";
+            smtProof = "verification/smt/R557.py";
+            component = "src/orion/graphics/Shaders.cpp";
+            runtimeTest = "tests/GraphicsLightingTests.cpp";
+        }
+    }
+
+    requirement <R558> forwardKinematics {
+        subject system : Orion;
+        doc /* Orion shall compose local joint rotations through a parent hierarchy while preserving rigid offsets. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R558";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy forwardKinematics by player;
+    verification def ForwardKinematics {
+        subject sut : Orion;
+        doc /* Rotate a translated chain. Verify child positions, copy isolation, reset and rejection of cyclic ancestry. */
+        objective { verify forwardKinematics; }
+        @VerificationTrace {
+            requirementId = "R558";
+            subsystem = "forwardKinematics";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "An orthogonal planar rotation preserves the squared length of a joint offset.";
+            smtProof = "verification/smt/R558.py";
+            component = "include/orion/Skeleton.h, src/orion/Skeleton.cpp";
+            runtimeTest = "tests/CoreSkeletonTests.cpp";
+        }
+    }
+
+    requirement <R559> jointConstraints {
+        subject system : Orion;
+        doc /* Orion shall bound local joint rotations by a cone or a signed hinge interval relative to the bind pose. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R559";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy jointConstraints by player;
+    verification def JointConstraints {
+        subject sut : Orion;
+        doc /* Clamp rotation on both sides of a hinge. Reject invalid limits. Verify a cone bound and a free joint. */
+        objective { verify jointConstraints; }
+        @VerificationTrace {
+            requirementId = "R559";
+            subsystem = "jointConstraints";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Clamping a signed hinge angle respects both limits and leaves admissible angles unchanged.";
+            smtProof = "verification/smt/R559.py";
+            component = "include/orion/Skeleton.h, src/orion/Skeleton.cpp";
+            runtimeTest = "tests/CoreSkeletonTests.cpp";
+        }
+    }
+
+    requirement <R560> inverseKinematics {
+        subject system : Orion;
+        doc /* Orion shall solve two rigid links towards a target with a bend guide and report the residual after joint limits. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R560";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy inverseKinematics by player;
+    verification def InverseKinematics {
+        subject sut : Orion;
+        doc /* Check reachable, collinear, folded, constrained and unreachable chains. Verify both lengths and the requested bend side. */
+        objective { verify inverseKinematics; }
+        @VerificationTrace {
+            requirementId = "R560";
+            subsystem = "inverseKinematics";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "The clamped target distance satisfies both triangle inequalities for positive link lengths.";
+            smtProof = "verification/smt/R560.py";
+            component = "include/orion/Skeleton.h, src/orion/Skeleton.cpp";
+            runtimeTest = "tests/CoreSkeletonTests.cpp";
+        }
+    }
+
+    requirement <R561> weightedSkinning {
+        subject system : Orion;
+        doc /* Orion shall deform mesh positions and normals from up to four weighted joint transforms relative to the bind pose. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R561";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy weightedSkinning by player;
+    verification def WeightedSkinning {
+        subject sut : Orion;
+        doc /* Check rigid and blended vertices, normal length, unchanged paint, bind recovery and invalid weights. */
+        objective { verify weightedSkinning; }
+        @VerificationTrace {
+            requirementId = "R561";
+            subsystem = "weightedSkinning";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Normalised non-negative influences reproduce a common coordinate when their sum is positive.";
+            smtProof = "verification/smt/R561.py";
+            component = "include/orion/Skeleton.h, src/orion/Skeleton.cpp";
+            runtimeTest = "tests/CoreSkeletonTests.cpp";
         }
     }
 }

@@ -2,12 +2,16 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <functional>
 #include <glm/gtc/matrix_transform.hpp>
+#include <map>
 #include <orion/Frame.h>
 #include <orion/MeshBuilder.h>
 #include <orion/Motion.h>
 #include <orion/Simulation.h>
+#include <orion/Skeleton.h>
 #include <span>
+#include <string>
 
 namespace PuttingChallenge {
 /// @brief World position in metres.
@@ -16,9 +20,16 @@ using Point = glm::vec3;
 /// @brief Pose in the parent frame.
 /// @details Use this type for the putting demonstration.
 using Matrix = glm::mat4;
-/// @brief Triangle assembly.
-/// @details Use this type for the putting demonstration.
-using Model = orion::MeshBuilder<>;
+/// @brief Prepare project geometry for the shared renderer.
+/// @details Fixed paint retains the original vertex colours under all lights.
+class Model final : public orion::MeshBuilder<> {
+public:
+    /// @brief Transfer the vertices and clear the builder.
+    /// @details Set the lighting bypass only for fixed paint.
+    /// @param fixed True for surfaces with no shading.
+    /// @return Immutable triangles for the registry.
+    orion::Mesh finish(bool fixed);
+};
 /// @brief Display colour in hexadecimal.
 /// @details Use this type for the putting demonstration.
 using Colour           = unsigned int;
@@ -44,16 +55,14 @@ Matrix pose(Point offset, Point angle = { }, Point scale = Point(1));
 /// @details Use an elliptical loft with a rounded profile.
 /// @param model Destination.
 /// @param colour Display colour.
-/// @param p Centre in metres.
-/// @param r Radii in metres.
-void oval(Model& model, Colour colour, Point p, Point r);
+/// @param centre Centre in metres.
+/// @param radii Radii in metres.
+void oval(Model& model, Colour colour, Point centre, Point radii);
 
-/// @brief Bake two bands of shade into a painted surface.
-/// @details Use the original mesh normals. Keep full brightness on the lit side.
-/// @param model Assembly to consume.
-/// @param strength Shade intensity.
-/// @return Coloured mesh.
-orion::Mesh paint(Model& model, float strength);
+/// @brief Create the golfer's bind pose.
+/// @details Place the root at the belt. Use the same limb lengths on both sides.
+/// @return One independent skeleton for a playback session.
+orion::Skeleton figure();
 
 /// @brief Keep shared models alive between frames.
 /// @details The registry validates each model before the first draw.
@@ -64,7 +73,8 @@ public:
     /// @param key Unique name.
     /// @param model Completed model.
     /// @param strength Shade intensity.
-    void add(const std::string& key, Model& model, float strength = 1);
+    /// @param outline Contour opacity from zero to one.
+    void add(const std::string& key, Model& model, float strength = .26F, float outline = .96F);
 
     /// @brief Place a registered part.
     /// @details Each draw shares geometry across instances.
@@ -72,8 +82,17 @@ public:
     /// @param transform Placement in world space.
     void put(const std::string& key, const Matrix& transform = Matrix(1));
 
+    /// @brief Bind an existing garment to the golfer.
+    /// @details Evaluate weights once for each corner in the bind pose.
+    /// @param key Registered garment key.
+    /// @param weights Local assignment of joint influences.
+    void bind(const std::string& key, const std::function<orion::Weights(Point)>& weights);
+
+    orion::Skeleton rig { figure() }; ///< Model pose relative to the belt.
     orion::Frame frame; ///< Current submission to the Orion renderer.
 private:
+    std::map<std::string, orion::Surface> m_materials; ///< Runtime styles with shared geometry.
+    std::map<std::string, orion::Skin> m_skins; ///< Garments in the common bind frame.
     orion::Registry m_registry; ///< Validated models.
 };
 
@@ -106,7 +125,7 @@ void landscape(Stage& stage);
 /// @param time Seconds from the first cue.
 void shot(Stage& stage, float time);
 /// @brief Build the golfer.
-/// @details Keep the limbs separate for the swing.
+/// @details Bind the clothing and register the rigid attachments.
 /// @param stage Model library.
 void costume(Stage& stage);
 /// @brief Pose the golfer.

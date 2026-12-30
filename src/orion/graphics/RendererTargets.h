@@ -8,7 +8,8 @@ namespace orion::graphics {
 struct MultisampleTarget {
     Program resolve { backgroundVertex, resolveFragment }; ///< Fullscreen resolve.
     GLuint target { 0 }; ///< Framebuffer for the final scene pass.
-    GLuint textures[3] { }; ///< RGBA8, R32UI and depth in resolve texture-unit order.
+    GLuint textures[4] { }; ///< Colour, identity, reversed depth and optional contour data.
+    bool contours { false }; ///< The scene supplies a fourth texture for the current resolve.
     int maximum { 1 }; ///< Highest common setting supported by this context.
     int samples { 1 }; ///< Effective sample count for the next draw.
     int allocated { 0 }; ///< Setting used to configure the current attachments.
@@ -32,7 +33,7 @@ struct MultisampleTarget {
         }
         samples = std::min(maximum, Renderer::defaultSamples);
         glGenFramebuffers(1, &target);
-        glGenTextures(3, textures);
+        glGenTextures(4, textures);
     }
 
     /// @brief Free the multisample attachments.
@@ -40,7 +41,7 @@ struct MultisampleTarget {
     ~MultisampleTarget()
     {
         glDeleteFramebuffers(1, &target);
-        glDeleteTextures(3, textures);
+        glDeleteTextures(4, textures);
     }
 
     /// @brief Disable copy construction.
@@ -97,18 +98,24 @@ struct MultisampleTarget {
     /// Throws std::runtime_error for incomplete attachments.
     /// @param width Viewport width in pixels.
     /// @param height Viewport height in pixels.
-    void allocate(int width, int height)
+    /// @param ink Include a normal and ink attachment for styled surfaces.
+    void allocate(int width, int height, bool ink)
     {
         glBindFramebuffer(GL_FRAMEBUFFER, target);
-        constexpr GLenum formats[] { GL_RGBA8, GL_R32UI, GL_DEPTH_COMPONENT32F };
-        constexpr GLenum attachments[] { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1, GL_DEPTH_ATTACHMENT };
-        for (int i = 0; i < 3; ++i) {
+        contours = ink;
+        constexpr GLenum formats[] { GL_RGBA8, GL_R32UI, GL_DEPTH_COMPONENT32F, GL_RGBA8 };
+        constexpr GLenum attachments[] { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1, GL_DEPTH_ATTACHMENT,
+            GL_COLOR_ATTACHMENT2 };
+        constexpr GLenum outputs[] { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1, GL_COLOR_ATTACHMENT2 };
+        if (!ink)
+            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT2, GL_TEXTURE_2D_MULTISAMPLE, 0, 0);
+        for (int i = 0; i < (ink ? 4 : 3); ++i) {
             glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, textures[i]);
             glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, samples, formats[i], width, height, GL_TRUE);
             glFramebufferTexture2D(GL_FRAMEBUFFER, attachments[i], GL_TEXTURE_2D_MULTISAMPLE, textures[i], 0);
         }
         glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, 0);
-        glDrawBuffers(2, attachments);
+        glDrawBuffers(ink ? 3 : 2, outputs);
         checkTarget("multisample");
         GLint storage = 0;
         glGetIntegerv(GL_SAMPLES, &storage);
@@ -122,6 +129,8 @@ struct MultisampleTarget {
         glUniform1i(resolve.location("colours"), 0);
         glUniform1i(resolve.location("identities"), 1);
         glUniform1i(resolve.location("depths"), 2);
+        glUniform1i(resolve.location("shapes"), 3);
+        glUniform1i(resolve.location("outlines"), ink);
         glUniform1i(resolve.location("samples"), samples);
         glUniform1iv(resolve.location("indices[0]"), samples, indices.data());
         allocated = samples;
@@ -132,7 +141,7 @@ struct MultisampleTarget {
     /// @param destination Single-sample framebuffer for devices without multisampling.
     void begin(GLuint destination) const
     {
-        glBindFramebuffer(GL_FRAMEBUFFER, samples > 1 ? target : destination);
+        glBindFramebuffer(GL_FRAMEBUFFER, ((samples > 1) || contours) ? target : destination);
         glEnable(GL_MULTISAMPLE);
         if (static_cast<bool>(mask)) {
             glSampleMaski(0, mask);
@@ -141,7 +150,7 @@ struct MultisampleTarget {
     }
 
     /// @brief Resolve the scene into the two single-sample output textures.
-    /// @details Reads all three attachments with depth testing and blending disabled.
+    /// @details Reads the active attachments with depth testing and blending disabled.
     /// @param destination Framebuffer for display and picking.
     /// @param array Empty vertex array for the fullscreen triangle.
     void finish(GLuint destination, GLuint array) const
@@ -154,12 +163,12 @@ struct MultisampleTarget {
         glDisable(GL_DEPTH_TEST);
         resolve.use();
         glBindVertexArray(array);
-        for (int i = 0; i < 3; ++i) {
+        for (int i = 0; i < (contours ? 4 : 3); ++i) {
             glActiveTexture(GL_TEXTURE0 + i);
             glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, textures[i]);
         }
         glDrawArrays(GL_TRIANGLES, 0, 3);
-        for (int i = 2; i >= 0; --i) {
+        for (int i = contours ? 3 : 2; i >= 0; --i) {
             glActiveTexture(GL_TEXTURE0 + i);
             glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, 0);
         }

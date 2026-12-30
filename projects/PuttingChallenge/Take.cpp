@@ -1,13 +1,10 @@
 #include "Stage.h"
 #include <GL/gl.h>
-#include <algorithm>
 #include <array>
 #include <charconv>
-#include <cmath>
 #include <cstddef>
 #include <cstdio>
 #include <exception>
-#include <glm/common.hpp>
 #include <iostream>
 #include <memory>
 #include <orion/Desktop.h>
@@ -31,41 +28,6 @@ using Pixel = std::array<unsigned char, channels>;
 /// @details Use this type for the putting demonstration.
 using Image = std::vector<Pixel>;
 
-/// @brief Measure local contrast.
-/// @details Use the strongest colour change for fine outlines.
-/// @param left First pixel.
-/// @param right Second pixel.
-/// @return Maximum absolute channel difference.
-int contrast(Pixel left, Pixel right)
-{
-    return std::max(
-        { std::abs(left.at(0) - right.at(0)), std::abs(left.at(1) - right.at(1)), std::abs(left.at(2) - right.at(2)) });
-}
-
-/// @brief Ink high contrast boundaries in the rendered image.
-/// @details Leave tonal variation inside a single colour band visible.
-/// @param source Colour buffer from Orion.
-/// @param i Centre index.
-/// @param width Row length in pixels.
-/// @return Pixel with a narrow border.
-Pixel outline(const Image& source, std::size_t i, std::size_t width)
-{
-    const int horizontal     = contrast(source.at(i - 1), source.at(i + 1));
-    const int vertical       = contrast(source.at(i - width), source.at(i + width));
-    const int edge           = std::max(horizontal, vertical);
-    constexpr float nearEdge = 42.F;
-    constexpr float hardEdge = 102.F;
-    constexpr float opacity  = .89F;
-    const float amount       = opacity * glm::smoothstep(nearEdge, hardEdge, static_cast<float>(edge));
-    Pixel pixel              = source.at(i);
-    constexpr Pixel line { 22, 25, 42 };
-    for (std::size_t k = 0; k < channels; ++k) {
-        pixel.at(k) = static_cast<unsigned char>(
-            glm::mix(static_cast<float>(pixel.at(k)), static_cast<float>(line.at(k)), amount));
-    }
-    return pixel;
-}
-
 /// @brief Record one frame.
 /// @details Convert the OpenGL origin to the upper left and write raw video.
 /// @param renderer Active context.
@@ -76,19 +38,15 @@ void capture(orion::Renderer& renderer, const orion::Frame& frame, int width)
     const int height = width * 3 / 4;
     renderer.render(frame, width, height);
     Image source(static_cast<std::size_t>(width * height));
-    Image output(source.size());
     glBindTexture(GL_TEXTURE_2D, renderer.texture());
     glGetTexImage(GL_TEXTURE_2D, 0, GL_RGB, GL_UNSIGNED_BYTE, source.data());
     const std::size_t stride = static_cast<std::size_t>(width);
-    for (std::size_t i = 0; i < source.size(); ++i) {
-        const std::size_t x   = i % stride;
-        const std::size_t pos = source.size() - stride - (i - x) + x;
-        output.at(pos)        = ((i < stride) || (i >= source.size() - stride) || (x == 0) || (x == stride - 1))
-            ? source.at(i)
-            : outline(source, i, stride);
-    }
-    if (std::fwrite(output.data(), sizeof(Pixel), output.size(), stdout) != output.size()) {
-        throw std::runtime_error("Cannot write the captured frame");
+    const std::span<const Pixel> pixels(source);
+    for (int line = height; line > 0; --line) {
+        const std::span<const Pixel> row = pixels.subspan(static_cast<std::size_t>(line - 1) * stride, stride);
+        if (std::fwrite(row.data(), sizeof(Pixel), stride, stdout) != stride) {
+            throw std::runtime_error("Cannot write the captured frame");
+        }
     }
 }
 

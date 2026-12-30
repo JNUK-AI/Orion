@@ -1,20 +1,145 @@
 #include "FrameProbe.h"
+#include "RasterChecks.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstring>
+#include <glm/ext/vector_float2.hpp>
+#include <glm/ext/vector_float3.hpp>
 #include <gtest/gtest.h>
 #include <limits>
+#include <memory>
 #include <orion/Desktop.h>
+#include <orion/Frame.h>
 #include <orion/Navigation.h>
 #include <orion/Renderer.h>
 #include <orion/Simulation.h>
 #include <orion/UtilityView.h>
+#include <orion/World.h>
+#include <vector>
 
 /// @file
 /// @brief Checks ambient occlusion, linked modules, point shadows and mouse look.
 
 namespace orion::Tests {
+
+namespace rasterChecks {
+namespace {
+/// @brief Build a vertical rectangle for the surface style tests.
+/// @details Use the same primitive for colour seams, normal changes and depth steps.
+/// @param normal Direction towards the viewer before rotation.
+/// @param unlit Fraction of the paint that ignores light.
+/// @return Two triangles that cover the centre of the image.
+Mesh stylePanel(glm::vec3 normal, float unlit)
+{
+    auto panel = std::make_shared<std::vector<Vertex>>();
+    for (const glm::vec2 corner : { glm::vec2(-1, -1), glm::vec2(1, -1), glm::vec2(1, 1), glm::vec2(1, 1),
+             glm::vec2(-1, 1), glm::vec2(-1, -1) }) {
+        panel->push_back({ .position = glm::vec3(corner, 0), .normal = normal, .unlit = unlit });
+    }
+    return panel;
+}
+
+/// @brief Test light bands on a rotating surface.
+/// @details Two orientations share the middle band. Unlit paint retains its original value.
+TEST(CelShading, WorldNormalsSelectThreeBands)
+{
+    Desktop desktop("Cel test", true);
+    Renderer renderer;
+    World world;
+    const Id panelId  = world.create("Panel");
+    Entity& panel     = world.at(panelId);
+    Surface& material = panel.surface.emplace();
+    material.mesh     = stylePanel({ 0, 0, 1 }, 0);
+    material.color    = glm::vec3(1);
+    View view;
+    view.eye          = { 0, 0, 3 };
+    const auto sample = [&](float angle) {
+        channel(panel.transform.rotation, 0) = angle;
+        renderer.render(extract(world, view), 101, 101);
+        checkEqual(renderer.pick(50, 50), panelId);
+        return channel(renderer.pixel(50, 50), 1);
+    };
+    const int original = sample(0);
+    material.celShade  = .6F;
+    checkEqual(sample(0), 255);
+    checkNear(sample(28), 156, 1);
+    checkNear(sample(40), 156, 1);
+    checkNear(sample(65), 102, 1);
+    material.celShade = 0;
+    checkEqual(sample(0), original);
+    material.mesh     = stylePanel({ 0, 0, 1 }, 1);
+    material.celShade = 1;
+    checkEqual(sample(65), 255);
+    checkEqual(glGetError(), GL_NO_ERROR);
+}
+
+/// @brief Place a white panel with a full contour.
+/// @details The unlit surface isolates the contour from lighting changes.
+/// @param world Test scene.
+/// @param panelId Existing panel.
+/// @param offset Horizontal position in metres.
+void placePanel(World& world, Id panelId, float offset)
+{
+    Entity& panel                        = world.at(panelId);
+    Surface& material                    = panel.surface.emplace();
+    material.mesh                        = stylePanel({ 0, 0, 1 }, 1);
+    material.color                       = glm::vec3(1);
+    material.outline                     = 1;
+    channel(panel.transform.position, 0) = offset;
+}
+
+/// @brief Test contours without relying on a colour change.
+/// @details Check both sides of a seam, the covered identifier and subsequent ordinary draws.
+TEST(GeometryOutlines, DepthCreasesAndFlatPaint)
+{
+    Desktop desktop("Ink test", true);
+    Renderer renderer;
+    World world;
+    const Id left  = world.create("Left");
+    const Id right = world.create("Right");
+    View view;
+    view.eye = { 0, 0, 3 };
+    placePanel(world, left, -1);
+    placePanel(world, right, 1);
+    glm::vec3& position = world.at(left).transform.position;
+
+    Surface& nearPaint = selected(world, left);
+    Surface& farPaint  = selected(world, right);
+    for (int width : { 128, 182 }) {
+        renderer.setSamples(width == 128 ? 2 : 4);
+        const int mid     = width / 2;
+        const auto sample = [&]() {
+            renderer.render(extract(world, view), width, width);
+            checkEqual(renderer.pick(mid - 1, mid), left);
+            checkEqual(renderer.pick(mid, mid), right);
+            return channel(renderer.pixel(mid - 1, mid), 0);
+        };
+        farPaint.color = glm::vec3(0, 0, 1);
+        checkEqual(sample(), 255);
+        farPaint.color = glm::vec3(1);
+        farPaint.mesh  = stylePanel({ .96F, 0, .28F }, 1);
+        checkGreater(95, sample());
+        farPaint.mesh        = nearPaint.mesh;
+        channel(position, 2) = .25F;
+        checkGreater(45, sample());
+        checkEqual(channel(renderer.pixel(mid, mid), 0), 255);
+        nearPaint.outline = 0;
+        farPaint.outline  = 0;
+        checkEqual(sample(), 255);
+        nearPaint.outline    = 1;
+        farPaint.outline     = 1;
+        channel(position, 2) = 0;
+    }
+    world.at(right).enabled = false;
+    renderer.render(extract(world, view), 128, 128);
+    checkGreater(45, channel(renderer.pixel(63, 64), 0));
+    checkEqual(renderer.pick(63, 64), left);
+    checkEqual(renderer.pick(64, 64), 0U);
+    checkEqual(glGetError(), GL_NO_ERROR);
+}
+}
+}
 
 /// @brief Isolate ambient contact shading from directional shadowing.
 /// @details A wall on the side opposite the sun can block sky fill but cannot cast onto the probe.

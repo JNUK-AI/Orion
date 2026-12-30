@@ -82,6 +82,32 @@ Normal strides resume at the exit landing even while the trailing shoe still nee
 
    Use its return value to enable or hide the body. The [sailor](../projects/Courageous/Sailor.cpp) shows how project rules can account for moving platforms and low ceilings.
 
+## Animate a skeleton
+
+Use [Skeleton.h](../include/orion/Skeleton.h) for a runtime pose. List joints in parent order. Set the root offset in model coordinates and each child offset in the parent frame. Use metres for offsets and radians for joint limits. Each local rotation follows the bind rotation. Keep translation of the whole character in the entity transform.
+
+```cpp
+orion::Skeleton arm({
+    orion::Joint {},
+    orion::Joint { .parent = 0, .offset = { 0, -.31F, 0 },
+        .limit = { .axis = glm::vec3(1, 0, 0), .minimum = 0, .maximum = 2.6F } },
+    orion::Joint { .parent = 1, .offset = { 0, -.29F, 0 } }
+});
+arm.rotate(0, glm::angleAxis(.2F, glm::vec3(0, 0, 1)));
+const float error = arm.reach(2, { .2F, -.4F, .1F }, { 0, 0, 1 });
+const glm::mat4 hand = arm.matrix(2);
+```
+
+Use `rotate` for a local rotation and `orient` for a model orientation. A joint without an axis limits the magnitude of the rotation. A hinge keeps only rotation about its local axis. The interval must include zero.
+
+The solver uses the last two links to reach the target. Give it a point on the preferred side of the bend. Check the returned error for unreachable or constrained targets. Use straight links with a perpendicular hinge for an elbow or knee.
+
+Bind clothing once with `orion::Skin skin(arm, mesh, weights)`. Supply one `orion::Weights` array per vertex. Each array holds up to four joint indices with non-negative weights. The sum must be positive. The constructor normalises each array.
+
+Assign `skin.deform(arm)` to the runtime surface mesh after each pose change. This preserves previous frames. Copies of the original skeleton can share a skin. Independently constructed hierarchies cannot share it.
+
+See the [garment panels](../projects/PuttingChallenge/Golfer.cpp), [joint hierarchy and poses](../projects/PuttingChallenge/Action.cpp) and [live mesh publication](../projects/PuttingChallenge/Live.cpp).
+
 ## Compose a walkable structure
 
 [Navigation.h](../include/orion/Navigation.h) uses metres, Y up and eye positions in world coordinates. Define a `WalkerShape` for eye height, horizontal radius, maximum step and required headroom. The collision queries assume short steps. Subdivide long moves to avoid skipping obstacles.
@@ -114,6 +140,19 @@ Normal strides resume at the exit landing even while the trailing shoe still nee
 - For multiple landings, give `LiftRoute` a persistent array of connected `Lift` legs from highest to lowest, all sharing the same footprint storage. Only the last leg can have a bottom offset. The starting landing defaults to zero at the top. At an intermediate stop, `request(true)` goes down one floor and `request(false)` goes up one. Either request reverses motion in transit.
 
    At an endpoint either request heads back towards the other stops. Call `advance` once per tick, then use `height()` to place the platform and `fraction(i)` to animate each opening.
+
+## Cel shading and outlines
+
+Set the two [surface properties](../include/orion/World.h) independently on a runtime mesh instance. Both accept values from zero to one. Both default to zero. The project must set them again when it loads a world.
+
+```cpp
+surface.celShade = .26F;
+surface.outline = .96F;
+```
+
+A positive `celShade` sets the strength of the shadows in three bands of sunlight. The bands follow the surface as it rotates. Set `Vertex::unlit` to one to keep a fixed colour. Set `celShade` to zero to use ordinary lighting.
+
+Use `outline` to set ink opacity on silhouettes, depth steps and sharp folds of opaque surfaces. A change in paint alone leaves the surface clear. Picking uses the same covered samples with or without ink. The [Putting Challenge stage](../projects/PuttingChallenge/Stage.cpp) shares meshes across instances and sets both properties before the draw.
 
 ## Material detail
 

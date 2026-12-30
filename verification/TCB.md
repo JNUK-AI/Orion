@@ -19,9 +19,15 @@ Unless explicit, integers have no overflow and real arithmetic has no floating-p
 
 `R08` covers distinct depths and abstract visibility. Its stream model assumes 64 bytes per packed vertex and 12 bytes for the largest separate attribute. The implementation uses the actual type sizes and divides before it multiplies. This bound does not guarantee device allocation or driver correctness. `R10` assumes two real inputs in the signed unit interval and checks saturation of their sum.
 
+`R556` checks the order and bounds of the green channel multiplier at fixed strength outside the filtered band transitions. `R557` checks the nearest identifier for two covered samples with distinct positive reversed depths and independent ink opacities. Neither proof models the graphics driver, fragment derivatives or the contour filter. [Render tests](../tests/GraphicsLightingTests.cpp) check the shader output and picking.
+
 [Device tests](../tests/GraphicsTests.cpp) check byte alignment, block boundaries and recovery after an incomplete sample. `R19` models documentation sets with 32 bits. `R40` checks continuity at eight symbolic sample stations. `R65` assumes a valid interior span sample. Other geometry proofs use local intervals, sections or samples.
 
 They do not certify a complete survey. Runtime tests check actual parsing, mesh construction, callbacks, host behaviour and rendering.
+
+`R558` proves length preservation for one planar rotation with a unit sine and cosine pair. `R559` checks a scalar hinge interval. `R560` checks the attainable radius for two positive lengths before angular constraints. `R561` checks a common coordinate under four non-negative influences with positive total weight.
+
+The proofs use real arithmetic. They do not model floating-point error, quaternion composition, mesh intersections or the appearance of a pose. [Core tests](../tests/CoreSkeletonTests.cpp) exercise the implementation. [Player tests](../projects/PuttingChallenge/PlaybackTests.cpp) measure real attachments and stance.
 
 ## Additional transition checks
 

@@ -258,6 +258,9 @@ struct Surface {
     /// Runtime world XZ centre and inner/outer foliage radii in metres. Equal radii disable fading.
     glm::vec4 foliageFade { 0 };
 
+    float celShade { 0 }; ///< Runtime shadow strength for three light bands. Zero selects ordinary lighting.
+    float outline { 0 }; ///< Runtime ink opacity for opaque contours. Zero disables the effect.
+
     /// @brief Compare surface snapshots.
     /// @details Mesh identity avoids a scan of the shared vertex data.
     /// @param other Surface to compare.

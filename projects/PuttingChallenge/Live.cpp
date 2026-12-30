@@ -121,11 +121,11 @@ private:
             const std::size_t index           = used[key]++;
             std::vector<orion::Id>& instances = m_parts[key];
             if (index == instances.size()) {
-                const orion::Id partId   = world.create(key);
-                world.at(partId).surface = draw.surface;
+                const orion::Id partId = world.create(key);
                 instances.push_back(partId);
             }
             orion::Entity& part = world.at(instances.at(index));
+            part.surface        = draw.surface;
             part.enabled        = true;
             part.transform      = placement(draw.model);
         }

@@ -4,74 +4,7 @@
 /// @brief Lit physically based rendering (`PBR`), shadow, sky, cloud and rainfall fragment shader.
 
 namespace orion::graphics {
-const char meshFragment[] = R"glsl(#version 330 core
-#ifdef GL_ARB_gpu_shader5
-#extension GL_ARB_gpu_shader5 : enable
-#endif
-centroid in vec4 paint;
-centroid in float returnStrength;
-centroid in float coverage;
-centroid in vec2 coordinates;
-flat in uint layerIndex;
-flat in int leaf;
-uniform sampler2DArray detailMaps;
-uniform uint reflectiveLayers;
-uniform uint skyLayer;
-uniform uint waterLayer;
-uniform vec3 swell, chop;
-uniform float diffuseFill;
-uniform float shoreDepth;
-uniform vec3 current, breakers[8];
-uniform bool hasSolids;
-uniform float panoramaSlice;
-uniform bool hasDetails;
-centroid in vec3 world;
-centroid in vec3 direction;
-layout(location=0) out vec4 color;
-layout(location=1) out uint identity;
-uniform vec3 eye;
-uniform vec3 albedo;
-uniform float roughness;
-uniform float metallic;
-uniform uint id;
-uniform uint selected;
-uniform int lightCount;
-uniform vec3 positions[8];
-uniform vec3 energies[8];
-uniform vec3 beamDirection[8];
-uniform float beamLimit[8];
-uniform float night, lampPower;
-uniform samplerBuffer fixedLights;
-uniform bool hasFixedLights;
-uniform vec3 fixedEnergy;
-uniform float fixedRange, fixedLimit;
-uniform int shadowCount;
-uniform samplerCubeShadow lampMaps[8];
-uniform vec3 lampDepth;
-uniform bool translucent;
-uniform vec3 sun;
-uniform float cloudCover;
-uniform float hazeDistance;
-uniform uint wetLayers, puddleLayers;
-uniform sampler2D rainGrid;
-uniform bool hasRainGrid;
-uniform vec3 rainOrigin;
-uniform vec3 precipitation; // Rain, retained water and repeating phase.
-uniform vec2 drift;
-const vec3 horizon = vec3(.78,.81,.84);
-uniform sampler2DArrayShadow shadows;
-uniform mat4 lightVP[4];
-uniform vec4 splitDepths;
-uniform vec4 texels;
-uniform sampler2D occlusion;
-uniform sampler2DArray rooms;
-uniform sampler2D hitDepth;
-uniform sampler2D hitColour;
-uniform mat4 vp;
-uniform int roomCount;
-uniform int transferBase[8], blendBelow[8];
-uniform vec3 apertures;
-
+const char* const meshFragment = R"glsl(
 /// @brief Reconstruct local radiance from independent daylight contributions.
 /// @details Use identical filtering for bounced light, reflections and volume samples.
 /// @param i Lighting box index.
@@ -468,6 +401,21 @@ vec3 rainfall(vec3 background)
     float amount = rainPlanes(eye,ray,limit,false) + rainPlanes(eye.zyx,ray.zyx,limit,true);
     return mix(background,vec3(.79,.86,.93),min(.65,amount*.54*precipitation.x));
 }
+/// @brief Quantise the world normal into three bands of direct light.
+/// @details Filter only the transitions over the footprint of a fragment.
+/// @param pigment Display colour after texture lookup.
+/// @param facing Two-sided unit normal towards the viewer.
+/// @return Display colour with the selected shadow strength.
+vec3 cel(vec3 pigment, vec3 facing)
+{
+    float light = dot(facing, sun);
+    float edge = clamp(.5 * fwidth(light), .001, .08);
+    float shadow = .65 * (1.0 - smoothstep(.1 - edge, .1 + edge, light))
+                 + .35 * (1.0 - smoothstep(-.45 - edge, -.45 + edge, light));
+    float amount = clamp(style.x, 0.0, 1.0) * (1.0 - paint.a);
+    return pigment * (1.0 - vec3(.82, 1.0, .93) * shadow * amount);
+}
+
 /// @brief Shade a visible fragment and write its picking identity.
 /// @details Discard empty coverage and mix the lit, reflective and unlit contributions before blending.
 void main()
@@ -535,13 +483,17 @@ void main()
         pigment = mix(pigment,vec3(.89,.93,.90),churn.z);
         matte = mix(matte,.78,churn.z);
     }
-    if (paint.a >= 1.0 && id != selected) {
-        color = vec4(rainfall(pigment), alpha);
-        return;
-    }
     vec3 n = normalize(direction);
     vec3 v = normalize(eye - world);
     if (dot(n,v) < 0.0) n = -n;
+    shape = vec4(.5 * n + .5, translucent ? 0.0 : style.y);
+    if (style.x > 0.0 || paint.a >= 1.0) {
+        vec3 flatColour = style.x > 0.0 ? cel(pigment, n) : pigment;
+        if (id == selected)
+            flatColour = mix(flatColour, vec3(.26,.96,.79), .10 + .55 * pow(1.0 - clamp(dot(n,v), 0.0, 1.0), 3.0));
+        color = vec4(rainfall(flatColour), alpha);
+        return;
+    }
     n = normalize(n + vec3(churn.x,0,churn.y));
     vec3 geometric = n;
     vec3 base = pow(pigment, vec3(2.2));

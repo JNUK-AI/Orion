@@ -12,7 +12,7 @@ struct Renderer::Impl {
     /// Fullscreen fill and optional analytic grid.
     Program background { backgroundVertex, backgroundFragment };
     /// Shared lighting and object identity for both geometry passes.
-    Program material { meshVertex, geometryFragment(meshFragment, nativeDepth).c_str() };
+    Program material { meshVertex, geometryFragment(std::string(materialInputs) + meshFragment, nativeDepth).c_str() };
     /// Camera-space normals and depth for visible solids.
     Program surfaces { meshVertex, geometryFragment(surfaceFragment, nativeDepth).c_str() };
     /// Estimate ambient visibility from the camera-space surface texture.
@@ -162,13 +162,16 @@ struct Renderer::Impl {
     /// dimensions and throws on incomplete framebuffer allocation. Each pass binds its own target.
     /// @param w Requested width in device pixels.
     /// @param h Requested height in device pixels.
-    void bind(int w, int h)
+    /// @param ink Resolve geometry contours even on a single-sample device.
+    void bind(int w, int h, bool ink)
     {
         if ((w <= 0) || (h <= 0))
             throw std::invalid_argument("Empty viewport");
         glActiveTexture(GL_TEXTURE0);
-        if ((msaa.samples > 1) && ((w != width) || (h != height) || (msaa.samples != msaa.allocated)))
-            msaa.allocate(w, h);
+        const bool resized = (w != width) || (h != height);
+        if (((msaa.samples > 1) || ink) && (resized || (msaa.samples != msaa.allocated) || (ink != msaa.contours)))
+            msaa.allocate(w, h, ink);
+        msaa.contours = ink;
         if ((w == width) && (h == height))
             return;
         resizeViewport(w, h);
@@ -186,11 +189,14 @@ struct Renderer::Impl {
     {
         Casters current;
         current.reserve(frame.draws.size());
+        bool needsLighting = static_cast<bool>(frame.inspection);
         for (const Draw& item : frame.draws) {
             const Mesh& mesh = item.surface.mesh;
             if (!mesh)
                 continue;
             const Geometry& geometry = cache.try_emplace(mesh, mesh, separateBinding).first->second;
+            if ((item.surface.celShade <= 0) && (geometry.casts() || !geometry.translucent().empty()))
+                needsLighting = true;
             if (geometry.casts()) {
                 const std::shared_ptr<const DetailMaps>& maps = item.surface.details;
                 GLuint leaves                                 = maps ? maps->foliageLayers : 0;
@@ -201,6 +207,10 @@ struct Renderer::Impl {
                     item.coverageBand });
             }
         }
+        // Cel materials can cast shadows on ordinary receivers. A wholly
+        // illustrated frame does not sample light maps or ambient visibility.
+        if (!needsLighting)
+            return { };
         if (!std::ranges::is_sorted(current, { }, &Caster::id))
             std::ranges::stable_sort(current, { }, &Caster::id);
         return current;
@@ -319,6 +329,7 @@ struct Renderer::Impl {
         glUniform1f(material.location("metallic"), item.surface.metallic);
         glUniform1f(material.location("roughness"), item.surface.roughness);
         glUniform1ui(material.location("id"), item.id);
+        glUniform2f(material.location("style"), item.surface.celShade, item.surface.outline);
         bindDetailLayers(item);
 
         geometry.bind();
@@ -670,7 +681,7 @@ struct Renderer::Impl {
         }
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
-        if (msaa.samples > 1)
+        if ((msaa.samples > 1) || msaa.contours)
             msaa.finish(target, emptyArray);
         glBindVertexArray(0);
         glUseProgram(0);

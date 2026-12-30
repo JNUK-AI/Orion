@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "escape_id": "ESC-2026-002",
+  "project": "Orion",
+  "observed_revision": "a4c859ebb73826f37e18b43c9024f3a1d1457ff6",
+  "vanguard_revision": "dbea860d5e736a915b6775ed34620dceb7f7e1dc",
+  "environment": "Linux x86_64, Mesa llvmpipe 26.3.2. The working tree on this revision contained the uncommitted cel shading and greeting changes.",
+  "expected_behaviour": "Each upper arm and forearm retains its 0.312 m length through the greeting, grip and swing. The shoes stay planted during the greeting.",
+  "actual_behaviour": "The first upper arm was 0.266153 m long. The waving forearm changed from 0.2449 m to 0.3543 m in 0.3 s. The opening breathing motion displaced the shoes.",
+  "reproduction": "Measure the transformed unit Y axis of the sleeve and forearm on each visible player tick. Compare the shoe origins during the opening. Standalone.PuttingChallengeLimbLengths and Standalone.PuttingChallengeStance retain both checks.",
+  "severity": "medium",
+  "violated_obligation": "R10",
+  "primary_cause": "ESC-SPEC",
+  "secondary_causes": ["ESC-TEST"],
+  "exposure_class": "pre_release",
+  "state": "closed",
+  "disposition": "fixed",
+  "verification_link": "projects/PuttingChallenge/PlaybackTests.cpp",
+  "evidence_refs": [
+    "projects/PuttingChallenge/README.md",
+    "projects/PuttingChallenge/Action.cpp",
+    "tests/CoreSkeletonTests.cpp",
+    "src/orion/Skeleton.cpp"
+  ],
+  "prevention": "The R10 playback objective omitted constant lengths and foot contact. R558 to R561 now cover the reusable pose and skin. Keep independent tests for both bend directions, unreachable targets and joint limits. Check player attachments on every visible tick."
+}
