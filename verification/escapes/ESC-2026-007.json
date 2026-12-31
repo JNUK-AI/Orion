@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "escape_id": "ESC-2026-007",
+  "project": "Orion",
+  "observed_revision": "dc1ebebab5b1b35f032c1727d0bd307f14cc515e",
+  "vanguard_revision": "dbea860d5e736a915b6775ed34620dceb7f7e1dc",
+  "environment": "Linux x86_64. The working tree contained the uncommitted seven-path Arm Study. All 784 registered checks passed before the report.",
+  "expected_behaviour": "The skin contour must follow the visible muscle when its path moves relative to the bones. The overlay must retain the same skin positions.",
+  "actual_behaviour": "The skin used fixed directions and distances in the bind pose. Moving a muscle by 50 mm across the forearm at constant length moved both skin samples by 0 mm.",
+  "reproduction": "Run Standalone.ArmStudyBellyTransfer with a straight arm. Move a constant-length path between opposite sides of the shaft. The original skin failed the 4 mm minimum on both sides.",
+  "severity": "medium",
+  "violated_obligation": "R10",
+  "primary_cause": "ESC-SPEC",
+  "secondary_causes": [
+    "ESC-TEST"
+  ],
+  "exposure_class": "pre_release",
+  "state": "closed",
+  "disposition": "fixed",
+  "verification_link": "projects/ArmStudy/StudyTests.cpp",
+  "evidence_refs": [
+    "model/Orion.sysml",
+    "projects/ArmStudy/Forearm.cpp",
+    "projects/ArmStudy/Anatomy.cpp",
+    "src/orion/Muscle.cpp",
+    "tests/CoreSkeletonTests.cpp",
+    "projects/ArmStudy/Dissection.cpp"
+  ],
+  "prevention": "R10 omitted the spatial link between visible tissue and skin. Tests checked clearance and length but did not move a path independently. R568 derives lift from the posed sections. Compare the finished skin with rendered muscles. Keep controls for the distant shoulder, the rigid fingers and the unchanged overlay positions."
+}

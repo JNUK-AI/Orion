@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "escape_id": "ESC-2026-006",
+  "project": "Orion",
+  "observed_revision": "dc1ebebab5b1b35f032c1727d0bd307f14cc515e",
+  "vanguard_revision": "dbea860d5e736a915b6775ed34620dceb7f7e1dc",
+  "environment": "Linux x86_64. The working tree included the first uncommitted Arm Study.",
+  "expected_behaviour": "The radius and hand must turn about the two radioulnar joints. Forearm deformation must extend to the proximal region. Muscles must follow their attachments.",
+  "actual_behaviour": "Only the wrist frame turned. Skin in the proximal third moved 0 mm in the measured transverse direction between the two rotation limits. The elbow had one forearm link and a fixed bulge profile.",
+  "reproduction": "Extend the elbow. Compare the proximal forearm at 85 degrees of pronation and 85 degrees of supination. Standalone.ArmStudyProximalMotion failed the 5 mm lower bound with the original rig.",
+  "severity": "medium",
+  "violated_obligation": "R10",
+  "primary_cause": "ESC-SPEC",
+  "secondary_causes": ["ESC-TEST"],
+  "exposure_class": "pre_release",
+  "state": "closed",
+  "disposition": "fixed",
+  "verification_link": "projects/ArmStudy/StudyTests.cpp",
+  "evidence_refs": [
+    "model/Orion.sysml",
+    "projects/ArmStudy/Forearm.cpp",
+    "projects/ArmStudy/Anatomy.cpp",
+    "src/orion/Muscle.cpp",
+    "tests/CoreSkeletonTests.cpp"
+  ],
+  "prevention": "R10 omitted the relative motion of the forearm bones. Tests checked surface closure and motion of a distal point. Specify both pivots. Test the proximal skin, rigid hand transfer, bone clearance and moving muscle sites. Keep a control for constant triceps length during pure forearm rotation."
+}

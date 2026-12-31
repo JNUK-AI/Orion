@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "escape_id": "ESC-2026-008",
+  "project": "Orion",
+  "observed_revision": "dc1ebebab5b1b35f032c1727d0bd307f14cc515e",
+  "vanguard_revision": "dbea860d5e736a915b6775ed34620dceb7f7e1dc",
+  "environment": "Linux x86_64. The prior documentation check reported 2832 declarations at full coverage. The working tree included the new Muscle and Tissue interfaces.",
+  "expected_behaviour": "The documentation compiler must see every public header when it checks the declarations.",
+  "actual_behaviour": "The original translation unit missed Muscle.h and 12 other public headers before the addition of Tissue.h. Adding only Tissue.h still left those 12 headers outside the compiler input.",
+  "reproduction": "Run SourceChecks.PublicHeaderInventory on the previous umbrella translation unit. Compare the compiler dependencies from the configured profiles with the public header inventory.",
+  "severity": "medium",
+  "violated_obligation": "R19",
+  "primary_cause": "ESC-CONFIG",
+  "secondary_causes": ["ESC-TEST"],
+  "exposure_class": "pre_release",
+  "state": "closed",
+  "disposition": "fixed",
+  "verification_link": "tests/test_header_inventory.py",
+  "evidence_refs": ["tests/doxygen/IncludeUmbrella.cpp", "tests/HostTests.cpp", "model/Orion.sysml", "vanguard.toml"],
+  "prevention": "Check the actual compiler dependency closure against all public headers. Reject a disabled include and accept a transitive include in a separate fixture. Keep the source and documentation checks independent."
+}

@@ -1,3 +1,4 @@
+#include <array>
 #include <cstddef>
 #include <glm/exponential.hpp>
 #include <glm/ext/quaternion_trigonometric.hpp>
@@ -8,6 +9,7 @@
 #include <gtest/gtest.h>
 #include <limits>
 #include <memory>
+#include <orion/Muscle.h>
 #include <orion/Skeleton.h>
 #include <orion/World.h>
 #include <stdexcept>
@@ -144,6 +146,107 @@ TEST(WeightedSkinning, BlendedPose)
     EXPECT_LT(glm::distance(mesh->back().position, along + axis + upward), tolerance);
 }
 
+/// @brief Join two triangles along the axis of a bend.
+/// @details Adjacent faces store independent copies of the shared edge.
+/// @param edge Start of the shared edge in model metres.
+/// @return Rest geometry.
+Mesh hingedStrip(glm::vec3 edge)
+{
+    auto vertices = std::make_shared<std::vector<Vertex>>();
+    for (const glm::vec3 point : { along, edge, edge + axis, edge + axis, edge, edge + along }) {
+        vertices->push_back({ .position = point, .normal = upward });
+    }
+    return vertices;
+}
+
+/// @brief Keep the shared edge of two triangles closed during a bend.
+/// @details Both copies of each corner use the same influences. The fixed
+/// corner must stay in place and the blended edge must move.
+TEST(WeightedSkinning, SharedEdge)
+{
+    Skeleton pose        = limb();
+    const glm::vec3 edge = testOffset * along;
+
+    const Weights base { Influence { .joint = 0, .weight = 1 } };
+    const Weights seam { Influence { .joint = 0, .weight = 1 }, Influence { .joint = 1, .weight = 1 } };
+    const Weights last { Influence { .joint = 1, .weight = 1 } };
+    const Skin skin(pose, hingedStrip(edge), { base, seam, seam, seam, seam, last });
+    pose.rotate(1, glm::angleAxis(quarter, axis));
+    const Mesh mesh                  = skin.deform(pose);
+    constexpr std::size_t otherStart = 3;
+    EXPECT_EQ(mesh->front().position, along);
+    EXPECT_GT(glm::distance(mesh->at(1).position, edge), tolerance);
+    const std::array first { mesh->at(1).position, mesh->at(2).position };
+    const std::array second { mesh->at(otherStart + 1).position, mesh->at(otherStart).position };
+    EXPECT_EQ(first, second);
+}
+
+/// @brief Build an offset tetrahedron for the volume test.
+/// @details The common test normal checks the inverse scale independently of the faces.
+/// @return Closed outward triangles in metres.
+Mesh tetrahedron()
+{
+    const glm::vec3 origin = upward + axis;
+    const glm::vec3 first  = origin + along;
+    const glm::vec3 second = origin + upward;
+    const glm::vec3 third  = origin + axis;
+    auto vertices          = std::make_shared<std::vector<Vertex>>();
+    for (glm::vec3 point :
+        { origin, second, first, origin, first, third, origin, third, second, first, second, third }) {
+        vertices->push_back({ .position = point, .normal = glm::normalize(along + axis) });
+    }
+    return vertices;
+}
+
+/// @brief Check the target and the fixed plane on a translated mesh.
+/// @details The two tangent directions keep their original scale.
+TEST(VolumeCorrection, AxialScale)
+{
+    const Mesh source         = tetrahedron();
+    constexpr double original = 1.0 / 6.0;
+    const Mesh result         = restoreVolume(source, 2 * original, axis, source->front().position);
+    EXPECT_NEAR(enclosedVolume(source), original, tolerance);
+    EXPECT_NEAR(enclosedVolume(result), 2 * original, tolerance);
+    EXPECT_EQ(result->front().position, source->front().position);
+}
+
+/// @brief Check normal transformation and a unit correction.
+/// @details The original mesh stays immutable and a unit correction keeps all positions.
+TEST(VolumeCorrection, Normals)
+{
+    const Mesh source = tetrahedron();
+    const Mesh result = restoreVolume(source, 2 * enclosedVolume(source), axis);
+    EXPECT_LT(glm::distance(result->front().normal, glm::normalize(2.F * along + axis)), tolerance);
+    const Mesh same = restoreVolume(source, enclosedVolume(source), upward);
+    EXPECT_EQ(same->back().position, source->back().position);
+}
+
+/// @brief Reject zero axes, empty triangles and flat geometry.
+/// @details No correction exists for a surface without volume.
+TEST(VolumeCorrection, InvalidRequest)
+{
+    EXPECT_THROW(restoreVolume(tetrahedron(), 1, { }), std::invalid_argument);
+    EXPECT_THROW(enclosedVolume({ }), std::invalid_argument);
+    EXPECT_THROW(restoreVolume(triangleSkin(), 1, along), std::invalid_argument);
+}
+
+/// @brief Retain the radius of a ring between two twisting bones.
+/// @details The middle of a linear blend contracts. The rigid blend must keep the radius.
+TEST(WeightedSkinning, TwistRadius)
+{
+    Skeleton pose = limb();
+
+    const Weights mix { Influence { .joint = 0, .weight = 1 }, Influence { .joint = 1, .weight = 1 } };
+
+    const Mesh mesh = triangleSkin();
+    const Skin skin(pose, mesh, std::vector<Weights>(mesh->size(), mix));
+    pose.rotate(1, glm::angleAxis(quarter, along));
+    const Mesh linear = skin.deform(pose);
+    EXPECT_LT(glm::distance(linear->front().position, linear->back().position), 1.F);
+    const Mesh result = skin.deformDualQuaternion(pose);
+    EXPECT_NEAR(glm::distance(result->front().position, result->back().position), 1.F, tolerance);
+}
+
 /// @brief Reject invalid bindings and incompatible skeletons.
 /// @details An unrelated skeleton can have the same number of joints.
 TEST(WeightedSkinning, InvalidBinding)
@@ -186,6 +289,105 @@ TEST(WeightedSkinning, FourWayBlend)
     EXPECT_LT(glm::length(result->front().position), tolerance);
     EXPECT_EQ(result->front().normal, along);
     EXPECT_EQ(result->back().tint, upward);
+}
+
+/// @brief Move the insertion independently of the origin.
+/// @details A shorter path must have a larger transverse section at constant volume.
+TEST(MusclePaths, Attachments)
+{
+    Skeleton pose = limb();
+    const MusclePath muscle(pose, { { .joint = 0, .offset = upward }, { .joint = 2 } });
+    const MusclePose rest = muscle.sample(pose);
+    EXPECT_FLOAT_EQ(rest.radialScale, 1);
+    pose.rotate(1, glm::angleAxis(quarter, axis));
+    const MusclePose flex = muscle.sample(pose);
+    EXPECT_EQ(flex.points.front(), upward);
+    EXPECT_LT(glm::distance(flex.points.back(), along + upward), tolerance);
+    EXPECT_GT(flex.radialScale, 1);
+    EXPECT_NEAR(flex.length * flex.radialScale * flex.radialScale, rest.length, tolerance);
+}
+
+/// @brief Preserve a routed muscle under a rigid transform.
+/// @details The intermediate site lengthens the path beyond the direct chord.
+TEST(MusclePaths, Guide)
+{
+    Skeleton pose = limb();
+    const MusclePath muscle(pose, { { .joint = 0 }, { .joint = 1, .offset = upward }, { .joint = 2 } });
+    pose.rotate(0, glm::angleAxis(quarter, axis));
+    const MusclePose result = muscle.sample(pose);
+    EXPECT_GT(result.length, 2);
+    EXPECT_NEAR(result.radialScale, 1, tolerance);
+    EXPECT_LT(glm::distance(result.points.at(1), upward - along), tolerance);
+}
+
+/// @brief Reject malformed paths and unrelated rigs.
+/// @details The same joint count does not establish a shared skeleton.
+TEST(MusclePaths, Invalid)
+{
+    const Skeleton pose = limb();
+    EXPECT_THROW(MusclePath(pose, { { .joint = 0 } }), std::invalid_argument);
+    EXPECT_THROW(MusclePath(pose, { { .joint = 1 }, { .joint = 1 } }), std::invalid_argument);
+    const MusclePath muscle(pose, { { .joint = 0 }, { .joint = 1 } });
+    EXPECT_THROW(muscle.sample(limb()), std::invalid_argument);
+}
+
+/// @brief Reject a path that collapses after binding.
+/// @details A failed sample leaves the reference pose intact.
+TEST(MusclePaths, Collapse)
+{
+    Skeleton pose = limb();
+    const MusclePath muscle(pose, { { .joint = 0 }, { .joint = 2 } });
+    pose.rotate(1, glm::angleAxis(2 * quarter, axis));
+    EXPECT_THROW(muscle.sample(pose), std::invalid_argument);
+    pose.reset();
+    EXPECT_FLOAT_EQ(muscle.sample(pose).length, 2);
+}
+
+/// @brief Check the support of a moving ellipse away from the arm fixture.
+/// @details Exchange the radii and translate both the section and the surface together.
+TEST(MuscleEnvelopes, DirectionalSupport)
+{
+    constexpr glm::vec3 origin(-2, 3, 1);
+    constexpr std::array sections { MuscleSection { .centre = origin, .first = along, .second = 2.F * upward } };
+
+    constexpr float reach    = 2;
+    constexpr float distance = 2.5F;
+    const MuscleEnvelope envelope(sections, reach);
+    constexpr float narrow = .0625F;
+    constexpr float broad  = .5625F;
+    EXPECT_NEAR(envelope.lift(origin + distance * along, along), narrow, tolerance);
+    EXPECT_NEAR(envelope.lift(origin + distance * upward, upward), broad, tolerance);
+    constexpr std::array turned { MuscleSection { .centre = upward, .first = upward, .second = -2.F * along } };
+    const MuscleEnvelope rotated(turned, reach);
+    EXPECT_NEAR(rotated.lift(upward - distance * along, -along), broad, tolerance);
+}
+
+/// @brief Reject influence on the far side or outside the range.
+/// @details Repeating a section must leave the surface unchanged.
+TEST(MuscleEnvelopes, Locality)
+{
+    constexpr MuscleSection section { .centre = along, .first = upward, .second = along };
+    constexpr std::array sections { section, section };
+    constexpr float reach = 1;
+    const MuscleEnvelope envelope(sections, reach);
+    constexpr float boundary = 3;
+    constexpr float lift     = .5F;
+    EXPECT_NEAR(envelope.lift(2.F * along, along), lift, tolerance);
+    EXPECT_FLOAT_EQ(envelope.lift(2.F * along, -along), 0);
+    EXPECT_FLOAT_EQ(envelope.lift(boundary * along, along), 0);
+    EXPECT_FLOAT_EQ(envelope.lift((boundary + reach) * along, along), 0);
+}
+
+/// @brief Reject non-physical inputs before surface sampling.
+/// @details An empty set of muscles still permits valid queries.
+TEST(MuscleEnvelopes, Invalid)
+{
+    constexpr std::array skew { MuscleSection { .centre = along, .first = along, .second = along + upward } };
+    EXPECT_THROW(MuscleEnvelope(skew, 1), std::invalid_argument);
+    EXPECT_THROW(MuscleEnvelope({ }, 0), std::invalid_argument);
+    const MuscleEnvelope empty({ }, 1);
+    EXPECT_THROW(empty.lift(along, glm::vec3(0)), std::invalid_argument);
+    EXPECT_FLOAT_EQ(empty.lift(along, upward), 0);
 }
 }
 }

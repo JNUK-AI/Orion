@@ -1,14 +1,18 @@
+// Include the POSIX wait macros before the C++ library can define them through stdlib.h.
+#include <sys/wait.h>
+
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
+#include <glm/geometric.hpp>
 #include <gtest/gtest.h>
 #include <iterator>
 #include <orion/Project.h>
 #include <orion/World.h>
 #include <spawn.h>
 #include <string>
-#include <sys/wait.h>
 #include <unistd.h>
+#include <vector>
 
 /// @file
 /// @brief Run both executables against a disposable project.
@@ -16,6 +20,8 @@
 namespace orion::Tests {
 
 namespace {
+constexpr int missingDependencies = 77; ///< Exit code for a fixture that needs optional packages.
+
 /// @brief Launch a program for integration checks.
 /// @details Passes literal arguments to the executable and waits for the child without shell expansion.
 /// @param binary Executable path.
@@ -28,18 +34,22 @@ int run(std::string binary, std::string flag, std::string path, std::string samp
 {
     std::string option = "--msaa";
     std::vector<char*> args { binary.data() };
-    if (!samples.empty())
+    if (!samples.empty()) {
         args.insert(args.end(), { option.data(), samples.data() });
+    }
     args.insert(args.end(), { flag.data(), path.data() });
-    if (!suite.empty())
+    if (!suite.empty()) {
         args.push_back(suite.data());
+    }
     args.push_back(nullptr);
-    pid_t pid;
-    if (static_cast<bool>(posix_spawn(&pid, binary.c_str(), nullptr, nullptr, args.data(), environ)))
+    pid_t pid = 0;
+    if (posix_spawn(&pid, binary.c_str(), nullptr, nullptr, args.data(), environ) != 0) {
         return -1;
+    }
     int status = 0;
-    if ((waitpid(pid, &status, 0) == pid) && WIFEXITED(status))
+    if ((waitpid(pid, &status, 0) == pid) && WIFEXITED(status)) {
         return WEXITSTATUS(status);
+    }
     return -1;
 }
 }
@@ -77,10 +87,11 @@ TEST(Interaction, CreatePlayPickDragUndoRedoSaveAndRun)
     World world = loadProject(path, Registry());
     EXPECT_EQ(run(PLAYER_PATH, "--smoke", path), 0);
     std::filesystem::remove(path);
-    ASSERT_EQ(world.entities().size(), 1u);
-    EXPECT_GT(glm::length(world.entities().begin()->second.transform.position), .01f);
-    ASSERT_TRUE(world.entities().begin()->second.surface);
-    EXPECT_EQ(world.entities().begin()->second.surface->key, "Cube");
+    ASSERT_EQ(world.entities().size(), 1U);
+    const Entity& entity = world.entities().begin()->second;
+    EXPECT_GT(glm::length(entity.transform.position), .01f);
+    ASSERT_TRUE(entity.surface.has_value());
+    EXPECT_EQ(entity.surface.value_or(Surface { }).key, "Cube");
 }
 
 /// @brief Exercise explicit sample selection in the editor.
@@ -102,9 +113,10 @@ TEST(Standalone, OpenProjectAndRejectMissingFile)
     std::filesystem::path path
         = std::filesystem::temp_directory_path() / ("orion-player-" + std::to_string(getpid()) + ".world");
     World world;
-    Id id                = world.create("Mesh");
-    world.at(id).surface = Registry().surface("Cube");
-    world.at(id).scripts.push_back({ "Spin", { { "Degrees per second", 60 } } });
+    constexpr int degreesPerSecond = 60;
+    const Id mesh                  = world.create("Mesh");
+    world.at(mesh).surface         = Registry().surface("Cube");
+    world.at(mesh).scripts.push_back({ .key = "Spin", .parameters = { { "Degrees per second", degreesPerSecond } } });
     saveProject(path, world);
     EXPECT_EQ(run(PLAYER_PATH, "--smoke", path), 0);
     EXPECT_EQ(run(PLAYER_PATH, "--smoke", path, "8"), 0);
@@ -136,6 +148,13 @@ TEST(SourceChecks, RejectsIncompleteDocumentation)
     EXPECT_EQ(run(CMAKE_PATH, "-DCASE=docs", "-P" SOURCE_FIXTURE), 0);
 }
 
+/// @brief Check the public header inventory for the documentation compiler.
+/// @details Compare the real compiler inputs and exercise an omitted header in a disposable tree.
+TEST(SourceChecks, PublicHeaderInventory)
+{
+    EXPECT_EQ(run(PYTHON_PATH, "-B", ORION_ROOT "/tests/test_header_inventory.py"), 0);
+}
+
 /// @brief Compare the source inventory with the two style checks.
 /// @details Require proof files and reject a separate dependency in the same build tree.
 TEST(SourceChecks, ChecksProjectInventory)
@@ -156,8 +175,9 @@ TEST(SourceChecks, RejectsAmbiguousAutoAndAcceptsRepairs)
 TEST(TerrainImport, MosaicAndRoadGrades)
 {
     int status = run(PYTHON_PATH, "-B", TERRAIN_FIXTURE);
-    if (status == 77)
+    if (status == missingDependencies) {
         GTEST_SKIP() << "Install the optional terrain dependencies";
+    }
     EXPECT_EQ(status, 0);
 }
 
@@ -167,8 +187,9 @@ TEST(TerrainImport, MosaicAndRoadGrades)
 TEST(FeatureImport, BuildingsAndVegetation)
 {
     int status = run(PYTHON_PATH, "-B", FEATURE_FIXTURE);
-    if (status == 77)
+    if (status == missingDependencies) {
         GTEST_SKIP() << "Install the optional feature import dependencies";
+    }
     EXPECT_EQ(status, 0);
 }
 
@@ -180,8 +201,9 @@ void checkGeometry()
 {
     const testing::TestInfo* test = testing::UnitTest::GetInstance()->current_test_info();
     int status                    = run(PYTHON_PATH, "-B", VALIDATION_FIXTURE, { }, test->test_suite_name());
-    if (status == 77)
+    if (status == missingDependencies) {
         GTEST_SKIP() << "Install the optional geometry dependencies";
+    }
     EXPECT_EQ(status, 0);
 }
 }

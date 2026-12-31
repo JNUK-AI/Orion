@@ -2373,6 +2373,7 @@ package OrionDesign {
         attribute textureDeps : String = "";
         attribute wastewaterDeps : String = "";
         attribute courageousDeps : String = "";
+        attribute armstudyDeps : String = "";
         attribute puttingchallengeDeps : String = "";
         attribute workbenchDeps : String = "";
         attribute bmcDeps : String = "";
@@ -2620,7 +2621,19 @@ package OrionDesign {
                partial-sample buffer without advancing playback.
                Accept the same sample selection at launch as the editor.
                Keep text input disabled so held WASD movement keys do not
-               invoke character selection. */
+               invoke character selection.
+               The player shall present an interactive arm study with a separate sleeve and a continuous skin.
+               The forearm shall turn the radius and hand about the line from the radial head to the ulnar head.
+               The study shall show separate bones and muscles with attachments that follow the bones.
+               The study shall separate muscle surfaces under pressure without moving their attachments.
+               The overlay shall show the distribution and peak value of tissue pressure.
+               The skin and sleeve shall follow the position and thickness of the displayed muscle sections.
+               The study shall show the wrist flexors and extensors under a translucent copy of the deformed skin.
+               Volume correction shall preserve the rigid motion of the hand.
+               The study shall prevent self-collision and show the effect of volume correction during flexion and twist.
+               At maximum flexion the forearm skin shall meet the upper arm along the inner fold without penetration throughout forearm rotation.
+               The arm study shall show contact pressure and friction between the forearm and the biceps during motion.
+               Skin friction shall resist manual forearm rotation under load. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Verification map";
@@ -3325,6 +3338,7 @@ package OrionDesign {
                parameter, argument and returned value where applicable.
                Require explicit types except for obvious typed initializers,
                iterators, structured bindings and lambda closures.
+               The source checks shall detect public headers outside the documentation compiler input.
                Embedded consumers shall have no build-time checking dependency. */
         @NormativeRef {
             'standard' = "Orion Architecture";
@@ -3787,7 +3801,8 @@ package OrionDesign {
                initializers and repair on a subsequent build. Ignore examples
                inside comments and string literals.
                Compare the build and style inventories. Include proof sources
-               and reject files from the separate Vanguard repository. */
+               and reject files from the separate Vanguard repository.
+               Compare all public headers with the compiler dependencies of the documentation profile. */
         objective { verify sourceChecks; }
         @VerificationTrace {
             requirementId = "R19";
@@ -3796,7 +3811,7 @@ package OrionDesign {
             targetPhase = "Model invariant";
             proofScope = "Missing parameter documentation prevents a declaration from passing the source gate.";
             smtProof = "verification/smt/R19.py";
-            component = "cmake/CheckSource.py, cmake/SourceChecks.cmake";
+            component = "cmake/CheckSource.py, cmake/SourceChecks.cmake, tests/doxygen/IncludeUmbrella.cpp, tests/test_header_inventory.py";
             runtimeTest = "tests/HostTests.cpp";
         }
     }
@@ -4333,6 +4348,17 @@ package OrionDesign {
                Compare low and high frequency output and check continuous gain transitions.
                Check that the player desktop starts with text input disabled.
                Check that a project can supply moving surfaces with independent ink and shade settings.
+               Move a muscle without changing its length. Check that the bulge follows it and that distant skin stays fixed.
+               Check each muscle surface against every other muscle at extension, flexion and both limits of rotation.
+               Check the pressure display, attachment positions and agreement between the muscle and skin views.
+               Check the wrist attachments and compare the translucent skin with the opaque skin at the same pose.
+               Check the fingertip positions relative to the hand after volume correction.
+               Check rotation at both ends of the forearm. Check elbow independence, muscle paths, hand motion and the skin near the elbow.
+               Check the arm study controls, closed skin, sleeve clearance, volume and collision response.
+               Measure the gap between opposing skin triangles across the inner fold at both rotation limits and neutral.
+               Check that the fold opens again when the arm extends.
+               Check skin pressure and friction during flexion, rotation, reversal and release in both skinning modes.
+               Compare manual rotation under friction with the same input before contact.
                Check that the golfer retains arm lengths on each tick from the greeting through the swing.
                Check foot contact during the greeting and hand contact with the club during the swing.
                Check sample selection and invalid values. Remove the file
@@ -4345,7 +4371,7 @@ package OrionDesign {
             targetPhase = "Model invariant";
             proofScope = "Saturating mixed audio preserves in-range samples and bounds output to the signed unit interval.";
             smtProof = "verification/smt/R10.py";
-            component = "player/Main.cpp, include/orion/Desktop.h, include/orion/desktop/Desktop.h, src/orion/desktop/Desktop.cpp";
+            component = "player/Main.cpp, include/orion/Desktop.h, include/orion/desktop/Desktop.h, src/orion/desktop/Desktop.cpp, projects/ArmStudy/Study.cpp, projects/ArmStudy/Geometry.cpp, projects/ArmStudy/Anatomy.cpp, projects/ArmStudy/Panel.cpp, projects/ArmStudy/Forearm.cpp, projects/ArmStudy/Dissection.cpp";
             runtimeTest = "tests/GraphicsTests.cpp";
         }
     }
@@ -14011,7 +14037,8 @@ package OrionDesign {
 
     requirement <R561> weightedSkinning {
         subject system : Orion;
-        doc /* Orion shall deform mesh positions and normals from up to four weighted joint transforms relative to the bind pose. */
+        doc /* Orion shall deform mesh positions and normals from up to four weighted joint transforms relative to the bind pose.
+               Orion shall support linear and dual quaternion blends. */
         @NormativeRef {
             'standard' = "Orion Architecture";
             volume = "Character motion";
@@ -14023,7 +14050,7 @@ package OrionDesign {
     assert satisfy weightedSkinning by player;
     verification def WeightedSkinning {
         subject sut : Orion;
-        doc /* Check rigid and blended vertices, normal length, unchanged paint, bind recovery and invalid weights. */
+        doc /* Check twist radius, rigid and blended vertices, shared edges, normal length, unchanged paint, bind recovery and invalid weights. */
         objective { verify weightedSkinning; }
         @VerificationTrace {
             requirementId = "R561";
@@ -14142,6 +14169,229 @@ package OrionDesign {
             smtProof = "verification/smt/R565.py";
             component = "include/orion/Collision.h, src/orion/CollisionReach.cpp";
             runtimeTest = "tests/CoreCollisionTests.cpp";
+        }
+    }
+
+    requirement <R566> volumeCorrection {
+        subject system : Orion;
+        doc /* Orion shall restore the target volume of a closed triangular surface by scaling along a selected direction. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R566";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy volumeCorrection by player;
+    verification def VolumeCorrection {
+        subject sut : Orion;
+        doc /* Check the enclosed volume, fixed plane, normal direction, unchanged input and invalid requests. */
+        objective { verify volumeCorrection; }
+        @VerificationTrace {
+            requirementId = "R566";
+            subsystem = "volumeCorrection";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A positive axial scale equal to the target divided by the current volume restores the target volume.";
+            smtProof = "verification/smt/R566.py";
+            component = "include/orion/Skeleton.h, src/orion/Volume.cpp";
+            runtimeTest = "tests/CoreSkeletonTests.cpp";
+        }
+    }
+    requirement <R567> musclePaths {
+        subject system : Orion;
+        doc /* Orion shall transform muscle attachment paths with their joints and compute transverse scale from the change in path length. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R567";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy musclePaths by player;
+    verification def MusclePaths {
+        subject sut : Orion;
+        doc /* Check moving attachments, intermediate sites, rest length, transverse scale and invalid paths. */
+        objective { verify musclePaths; }
+        @VerificationTrace {
+            requirementId = "R567";
+            subsystem = "musclePaths";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A positive radial scale whose square equals rest length divided by current length preserves cylindrical volume.";
+            smtProof = "verification/smt/R567.py";
+            component = "include/orion/Muscle.h, src/orion/Muscle.cpp";
+            runtimeTest = "tests/CoreSkeletonTests.cpp";
+        }
+    }
+
+    requirement <R568> muscleEnvelopes {
+        subject system : Orion;
+        doc /* Orion shall derive local skin displacement from nearby posed muscle sections and leave points beyond their influence unchanged. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R568";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy muscleEnvelopes by player;
+    verification def MuscleEnvelopes {
+        subject sut : Orion;
+        doc /* Check the displacement for moving sections, unequal radii, rigid motion, distant points and invalid geometry. */
+        objective { verify muscleEnvelopes; }
+        @VerificationTrace {
+            requirementId = "R568";
+            subsystem = "muscleEnvelopes";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Quadratic lift for a fixed positive reach decreases with increasing gap inside the influence region and vanishes outside it.";
+            smtProof = "verification/smt/R568.py";
+            component = "include/orion/Muscle.h, src/orion/Muscle.cpp";
+            runtimeTest = "tests/CoreSkeletonTests.cpp";
+        }
+    }
+
+    requirement <R569> tissueContacts {
+        subject system : Orion;
+        doc /* Orion shall detect contact between distinct muscle spans from the directional support of their end sections. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R569";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy tissueContacts by player;
+    verification def TissueContacts {
+        subject sut : Orion;
+        doc /* Check parallel, crossing and separated spans, including contact between stations and invalid geometry. */
+        objective { verify tissueContacts; }
+        @VerificationTrace {
+            requirementId = "R569";
+            subsystem = "tissueContacts";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A separating projection of the four end sections separates every convex combination within the two spans.";
+            smtProof = "verification/smt/R569.py";
+            component = "include/orion/Tissue.h, src/orion/Tissue.cpp";
+            runtimeTest = "tests/CoreTissueTests.cpp";
+        }
+    }
+
+    requirement <R570> softTissue {
+        subject system : Orion;
+        doc /* Orion shall separate compliant muscle spans and report pressure from elastic compression while preserving fixed attachments. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R570";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy softTissue by player;
+    verification def SoftTissue {
+        subject sut : Orion;
+        doc /* Check pressure, material response, fixed ends, recovery, distal controls and infeasible contact. */
+        objective { verify softTissue; }
+        @VerificationTrace {
+            requirementId = "R570";
+            subsystem = "softTissue";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Linear pressure increases with compressive strain at a positive modulus and is zero without compression.";
+            smtProof = "verification/smt/R570.py";
+            component = "include/orion/Tissue.h, src/orion/Tissue.cpp";
+            runtimeTest = "tests/CoreTissueTests.cpp";
+        }
+    }
+
+    requirement <R571> tissueFold {
+        subject system : Orion;
+        doc /* Orion shall bring opposing skin points towards the joint bisector under compression without crossing the contact plane. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R571";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy tissueFold by player;
+    verification def TissueFolds {
+        subject sut : Orion;
+        doc /* Check the gap, partial compression, changes of frame, distant points, an open joint and invalid inputs. */
+        objective { verify tissueFold; }
+        @VerificationTrace {
+            requirementId = "R571";
+            subsystem = "tissueFold";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A bounded blend towards a smaller non-negative distance preserves the side of the contact plane and cannot increase the gap.";
+            smtProof = "verification/smt/R571.py";
+            component = "include/orion/Tissue.h, src/orion/Tissue.cpp";
+            runtimeTest = "tests/CoreTissueTests.cpp";
+        }
+    }
+
+    requirement <R572> skinPressure {
+        subject system : Orion;
+        doc /* Orion shall calculate pressure from the separation of opposing skin triangles within a compliant layer. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R572";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy skinPressure by player;
+    verification def SkinPressure {
+        subject sut : Orion;
+        doc /* Check the pressure, loaded area, reaction, rigid motion, missing surfaces, release and invalid input. */
+        objective { verify skinPressure; }
+        @VerificationTrace {
+            requirementId = "R572";
+            subsystem = "skinPressure";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "For a positive stiffness and layer thickness, pressure is non-negative, vanishes outside the layer and cannot increase with separation.";
+            smtProof = "verification/smt/R572.py";
+            component = "include/orion/Tissue.h, src/orion/SkinContact.cpp";
+            runtimeTest = "tests/CoreTissueTests.cpp";
+        }
+    }
+
+    requirement <R573> skinFriction {
+        subject system : Orion;
+        doc /* Orion shall limit elastic shear traction by the product of contact pressure and friction coefficient. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R573";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy skinFriction by player;
+    verification def SkinFriction {
+        subject sut : Orion;
+        doc /* Check static friction, sliding, reversal, reduced load, rigid motion, torque and loss of contact. */
+        objective { verify skinFriction; }
+        @VerificationTrace {
+            requirementId = "R573";
+            subsystem = "skinFriction";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Projection of the trial shear magnitude onto the Coulomb interval limits traction and preserves all admissible magnitudes.";
+            smtProof = "verification/smt/R573.py";
+            component = "include/orion/Tissue.h, src/orion/SkinContact.cpp";
+            runtimeTest = "tests/CoreTissueTests.cpp";
         }
     }
 }

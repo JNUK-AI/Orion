@@ -102,9 +102,41 @@ Use `rotate` for a local rotation and `orient` for a model orientation. A joint 
 
 The solver uses the last two links to reach the target. Give it a point on the preferred side of the bend. Check the returned error for unreachable or constrained targets. Use straight links with a perpendicular hinge for an elbow or knee.
 
-Bind clothing once with `orion::Skin skin(arm, mesh, weights)`. Supply one `orion::Weights` array per vertex. Each array holds up to four joint indices with non-negative weights. The sum must be positive. The constructor normalises each array.
+Bind each mesh once with `orion::Skin skin(arm, mesh, weights)`. Supply one `orion::Weights` array per vertex. Each array holds up to four joint indices with non-negative weights. The sum must be positive. The constructor normalises each array.
 
 Assign `skin.deform(arm)` to the runtime surface mesh after each pose change. This preserves previous frames. Copies of the original skeleton can share a skin. Independently constructed hierarchies cannot share it.
+
+Use `skin.deformDualQuaternion(arm)` to retain the radius at a twist. This method blends the rigid displacements from the bind pose. A blend of rigid displacements can still change the enclosed volume.
+
+Use `orion::enclosedVolume(mesh)` for a closed triangle mesh with consistent winding. The result is in cubic metres for positions in metres. Record the rest volume before the first update.
+
+Create an [orion::MusclePath](../include/orion/Muscle.h) from the bind skeleton and two or more sites. Supply the origin, any guide points and the insertion in this order. Each site has a joint index and a local offset in metres. Copy the bind skeleton and apply the joint constraints before you call `path.sample(pose)`.
+
+The result gives the sites in model space, the path length and a transverse scale. Multiply each radius by this scale to preserve the volume of a cylinder. The path rejects unrelated hierarchies, invalid indices and collapsed segments.
+
+For elastic contact, supply one [orion::Tissue](../include/orion/Tissue.h) per body. Give it at least two sections and a positive transverse modulus in pascals. Put all bodies in one model frame. Each pair of adjacent sections bounds a span. Call `orion::tissueContacts(bodies)` for the indices, normal and projected depth of possible contacts between different bodies.
+
+Call `orion::settleTissues(bodies)` with the unloaded sections for the current pose. The result owns the deformed bodies and a pressure value in pascals for each section. The two attachment centres stay fixed. Use the result for the visible geometry and the skin envelope. Keep the unloaded input for the next pose.
+
+Invalid geometry or material values cause `std::invalid_argument`. A remaining contact causes `std::domain_error`. For example, two spans with fixed axes that cross cannot separate by compression alone. Supply movable intermediate sections or change the route. The input stays unchanged on failure.
+
+To transfer the shape to a mesh, build an [orion::MuscleEnvelope](../include/orion/Muscle.h) from the sections that you render. Each `orion::MuscleSection` contains a centre and two perpendicular radius vectors in metres. Use the current pose for all three values. Pass the maximum influence distance in metres to the constructor.
+
+Call `envelope.lift(point, outward)` at each shared surface point after skinning. Add the returned distance along the unit outward direction. Recalculate the surface normals after displacement. For fitted fabric, sample at the underlying skin point and retain the garment clearance.
+
+Call `orion::restoreVolume(mesh, target, direction, origin)` to scale the mesh along one axis. The plane through the origin perpendicular to that axis remains fixed. The caller must supply a closed surface. See the [arm study](../projects/ArmStudy/README.md) for an example with separate clothing.
+
+### Measure skin contact
+
+Keep one [orion::SkinContact](../include/orion/Tissue.h) per interface in each simulation. Supply the combined layer thickness in metres, the normal and tangential stiffnesses in pascals per metre and a non-negative friction coefficient. Set the number of cells along each side and the pitch in metres.
+
+Call `contact.step(mesh, plane)` with the final triangle positions. Set the centre and two perpendicular unit tangents of the plane. Their cross product points towards the positive sheet. Keep the same orientation relative to the interface as the pose changes.
+
+Supply outward winding on both sides. Use the same corner order on every step. The solver retains a shared reference to the previous mesh. Start a new contact after a change of topology or a discontinuous change of pose.
+
+Read `contact.cells()` in row order for the pressure and the two components of traction in pascals. Use `contact.reaction()` for the resultant force in newtons on the positive sheet. The other sheet receives the opposite force. Use `contact.frictionMoment(pivot)` for the torque in newton metres about a point in model space. Call `contact.hold()` for a stationary step. This clears the slip flags and retains static traction.
+
+Keep the grid between the two sheets. The solver samples the nearest entry on each side of the plane. It rejects faces that share a corner position. It does not separate intersecting meshes or detect a collision between steps.
 
 See the [garment panels](../projects/PuttingChallenge/Golfer.cpp), [joint hierarchy and poses](../projects/PuttingChallenge/Action.cpp) and [live mesh publication](../projects/PuttingChallenge/Live.cpp).
 

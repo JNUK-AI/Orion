@@ -88,6 +88,26 @@ The [surface test](src/orion/SurfaceCrossing.cpp) stores transformed triangles. 
 
 [Skin](src/orion/Skeleton.cpp) combines the posed joint matrices with inverse bind matrices on the CPU. Each output mesh is an immutable snapshot. The renderer, shadows and picking all use the same vertices. No graphics context or change to the world file format is necessary. [Putting Challenge](projects/PuttingChallenge/Action.cpp) uses this path for the shirt and trousers. It uses joint transforms for rigid attachments.
 
+For `R561`, the skin can also blend rigid transforms as dual quaternions. For `R566`, [volume correction](src/orion/Volume.cpp) measures a closed mesh and scales it along one axis. The caller selects the target volume, direction and fixed plane. Normals use the inverse transpose.
+
+For `R567`, a [muscle path](include/orion/Muscle.h) binds an ordered set of points to a skeleton. Each pose gives the new points, total length and transverse scale. Projects select the attachment sites, generate the muscle surfaces and transfer the change in thickness to the skin.
+
+For `R568`, the [muscle envelope](src/orion/Muscle.cpp) accepts sections in model space. Each section has a centre and two perpendicular radius vectors. The envelope measures the support of the projected ellipse towards each surface point. The strongest local contribution sets the outward displacement. The response decreases to zero at the limit of the influence region.
+
+For `R569`, [tissue contact](include/orion/Tissue.h) tests the spans between consecutive muscle sections. Two end discs bound each span. A box excludes distant spans. The support of the four end sections on a common axis gives a conservative contact test.
+
+For `R570`, the [elastic solver](src/orion/Tissue.cpp) moves internal sections under contact and holds both attachment centres fixed. Neighbour springs resist bending. A second pass compresses each section across its two axes. The solution contains the geometry and the maximum compressive stress at each section. The solver rejects unresolved contact.
+
+For `R571`, a [tissue fold](include/orion/Tissue.h) uses the directions of two links from a shared pivot. A circular section gives the available space between each link and the joint bisector. The fold reduces the separation of facing points under load and keeps each point on its original side. Opposite links, released loads and remote points retain the input positions.
+
+For `R572`, the [skin contact solver](src/orion/SkinContact.cpp) samples the two facing surfaces of a mesh on a square grid. The caller places the plane between the surfaces. Each ray pair gives a separation in metres. Compression of a compliant layer gives a pressure in pascals. A missing partner or a shared mesh corner gives no load.
+
+For `R573`, each loaded cell stores the tangential reaction on the positive side. The solver tracks material motion in the moving plane. It limits shear stress to the friction coefficient times the local pressure. Separation clears that cell. The solver integrates the force and friction moment over the projected area. Each project owns the material, the grid and its history.
+
+The arm study samples the final skin after the volume correction. The friction moment about the forearm axis resists manual rotation. The surface view shows the pressure map, peak pressure, shear force and fraction of the area that slides. The automatic cycle uses prescribed angles.
+
+For `R10`, the [arm study](projects/ArmStudy/README.md) owns the [bind geometry](projects/ArmStudy/Geometry.cpp), [pose and contact regions](projects/ArmStudy/Anatomy.cpp), [measurements](projects/ArmStudy/Panel.cpp) and [player controls](projects/ArmStudy/Study.cpp). Its camera selects the study in the Play copy. A separate sleeve follows the complete upper arm. The [forearm](projects/ArmStudy/Forearm.cpp) defines the elbow hinge, the two radioulnar pivots and eleven muscle paths. The [anatomy views](projects/ArmStudy/Dissection.cpp), skin and sleeve share one pressure solution per pose. The overlay shows the local pressure and its peak value.
+
 [Navigation](include/orion/Navigation.h) provides rectangular and convex footprint collision queries, stair flights with optional handrail clearance, sliding and hinged doors and passenger lifts. The world system owns each mechanism for one simulation session. A hinged door manages its own proximity thresholds and drive. A lift route coordinates a drive across successive landings. [Courageous](projects/Courageous/Portals.cpp) binds the drives to ship entities and controls, checks aircraft interlocks and publishes the resulting travel fractions for lighting and walking. Its [layout](projects/Courageous/Layout.h) defines the deck outlines, labelled stair routes and stepped lift wells.
 
 [Simulation.cpp](src/orion/Simulation.cpp) copies the authored world on the first Play. Play resumes a paused session with its clock and callbacks intact. A second Play while running fails. Stop releases the copy before a new session starts. Real-time advancement runs at 60 Hz with at most eight ticks per call.
@@ -570,6 +590,11 @@ Each requirement below has a scoped [symbolic proof](verification/smt/) and a ru
 | `R556` and `R557` | [Light bands, contours and picking](tests/GraphicsLightingTests.cpp) |
 | `R558` to `R561` | [Rigid chains, limits, reach and weighted vertices](tests/CoreSkeletonTests.cpp) |
 | `R562` to `R565` | [Capsule gaps, surface crossings, pose clearance and constrained reach](tests/CoreCollisionTests.cpp) |
+| `R569` to `R571` | [Muscle spans, compression and joint folds](tests/CoreTissueTests.cpp) and [pressure and skin contact](projects/ArmStudy/PressureTests.cpp) |
+| `R572` and `R573` | [Skin pressure, friction and torque](tests/CoreTissueTests.cpp) and [elbow load, reversal and manual control](projects/ArmStudy/PressureTests.cpp) |
+| `R568` | [Spatial muscle support, direction and locality](tests/CoreSkeletonTests.cpp) and [skin transfer and overlay](projects/ArmStudy/StudyTests.cpp) |
+| `R567` | [Muscle path length, transverse scale and attachment validation](tests/CoreSkeletonTests.cpp) |
+| `R566` and `R10` | [Volume correction](tests/CoreSkeletonTests.cpp) and [interactive arm, garment and contact checks](projects/ArmStudy/StudyTests.cpp) |
 | `R09`–`R10` and `R16` | [Editor interaction, independent player processes and launcher arguments](tests/HostTests.cpp) plus [device playback and recovery](tests/GraphicsTests.cpp) |
 | `R12`–`R16` | [Protocol, edits, preview, save scope and launcher](tests/ControlTests.cpp) and [end-to-end stdio](tests/Mcp.cmake) |
 | `R18` | [Desktop mouse capture](src/orion/desktop/Desktop.cpp) and [focus, camera and motion tests](tests/GraphicsTests.cpp) |
@@ -814,7 +839,7 @@ Each requirement below has a scoped [symbolic proof](verification/smt/) and a ru
 | `R316` | `U115` [WaterWorkers](tests/ContinuityTests.cpp) |
 | `R317` | `U116` [WaterRollback](tests/ContinuityTests.cpp) |
 | `R318` | `U116` [DryRecession](tests/ContinuityTests.cpp) |
-| `R19` | [Top-level build checks](cmake/SourceChecks.cmake), [Doxygen and type deduction rules](cmake/CheckSource.py) and [disposable build fixtures](tests/SourceChecks.cmake) |
+| `R19` | [Top-level build checks](cmake/SourceChecks.cmake), [Doxygen and type deduction rules](cmake/CheckSource.py) and [disposable build fixtures](tests/SourceChecks.cmake). The [inventory test](tests/test_header_inventory.py) checks every public header against the compiler inputs for the documentation profiles. |
 
 Vanguard’s [GoogleTest profile](vanguard.toml) checks the links between Orion requirements, allocations, verification objectives and active Orion test suites. It also checks the units and limits assumed by the tests. The [verification record](docs/Verification.md) documents tested configurations, results and limits of the evidence.
 

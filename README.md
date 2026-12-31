@@ -50,6 +50,12 @@ The launcher starts an LLM session connected to Orion's local MCP server with a 
 
 See [Model control](docs/ModelControl.md) for the MCP protocol, client setup and tool schemas. For optional desktop inspection, see the [editor guide](docs/Editor.md).
 
+## Inspect the articulated arm
+
+Run the [interactive arm study](projects/ArmStudy/README.md) in the player. Flex the elbow and turn the forearm. Press **3** to inspect the radius, ulna and muscle attachments. Press **3** three times from reset to see tissue pressure through the skin. The scale and peak reading use kilopascals. Remove the sleeve and compare the skinning methods, volume and contact limit.
+
+Press **5** in the surface view and hold **Q** or **E** to inspect skin pressure, shear force and slip at the elbow.
+
 ## Explore HMS Courageous
 
 The [carrier walkthrough](projects/Courageous/README.md) combines walkable decks, working aircraft lifts, animated crew and a Fairey Swordfish practice flight. Its C++ extension has a separate build preset.

@@ -92,6 +92,7 @@ public:
 
 private:
     friend class Skin;
+    friend class MusclePath;
     /// @brief Compose the parent and bind rotations.
     /// @details Exclude the local delta.
     /// @param index Joint index.
@@ -139,10 +140,34 @@ public:
     /// @return New immutable mesh in model coordinates for all render passes.
     Mesh deform(const Skeleton& pose) const;
 
+    /// @brief Blend the rigid joint displacements as dual quaternions.
+    /// @details Use a common quaternion hemisphere to avoid cancellation. Preserve
+    /// rotation radii under twist. Throw std::invalid_argument for unrelated poses.
+    /// @param pose Current skeleton with the same bind hierarchy.
+    /// @return New immutable triangle mesh in model metres.
+    Mesh deformDualQuaternion(const Skeleton& pose) const;
+
 private:
     std::shared_ptr<const std::vector<Joint>> m_joints; ///< Identity of the bind hierarchy.
     Mesh m_mesh; ///< Shared rest geometry.
     std::vector<Weights> m_weights; ///< Normalised contributions.
     std::vector<glm::mat4> m_inverse; ///< Model-to-bind transforms.
 };
+
+/// @brief Measure the volume inside a closed oriented surface.
+/// @details The caller supplies a watertight mesh with consistent winding. Reject
+/// missing, incomplete or non-finite triangles with std::invalid_argument.
+/// @param mesh Triangle corners in metres.
+/// @return Absolute volume in cubic metres.
+double enclosedVolume(const Mesh& mesh);
+
+/// @brief Restore volume without changing distances in a reference plane.
+/// @details Scale along the plane normal and apply the inverse scale to vertex
+/// normals. Throw std::invalid_argument for invalid geometry, scale or plane.
+/// @param mesh Closed oriented triangles with positive enclosed volume.
+/// @param target Positive volume in cubic metres.
+/// @param direction Normal to the fixed plane.
+/// @param origin Point on the fixed plane in model metres.
+/// @return Corrected mesh. A unit correction can share the input.
+Mesh restoreVolume(const Mesh& mesh, double target, glm::vec3 direction, glm::vec3 origin = { });
 }

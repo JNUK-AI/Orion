@@ -358,4 +358,62 @@ Mesh Skin::deform(const Skeleton& pose) const
     }
     return corners;
 }
+namespace {
+/// @brief Express a rigid bind displacement as a dual quaternion.
+/// @details The real part is the rotation. The dual part carries half the translation.
+struct Displacement final {
+    glm::quat real; ///< Unit rotation of the bind displacement.
+    glm::quat dual; ///< Translation times the rotation divided by two.
+};
+
+/// @brief Blend a single corner without shrinking a twisting cross section.
+/// @details Align both parts to the strongest rotation before summing. Only the
+/// vector part of the translation is used, so a parallel dual component cancels.
+/// @param vertex Corner in the rest pose, updated in place.
+/// @param weights Normalised joint influences.
+/// @param palette Rigid bind displacements.
+void rigidCorner(Vertex& vertex, const Weights& weights, const std::vector<Displacement>& palette)
+{
+    const Weights::const_iterator strongest = std::ranges::max_element(weights, { }, &Influence::weight);
+    const glm::quat reference               = palette.at(strongest->joint).real;
+    glm::quat rotation(0, 0, 0, 0);
+    glm::quat offset(0, 0, 0, 0);
+    for (const Influence& entry : weights) {
+        if (entry.weight > 0) {
+            const Displacement& part = palette.at(entry.joint);
+            const float weight       = glm::dot(part.real, reference) < 0 ? -entry.weight : entry.weight;
+            rotation += weight * part.real;
+            offset += weight * part.dual;
+        }
+    }
+    const float length = glm::length(rotation);
+    rotation /= length;
+    const glm::quat shift = (2.F / length) * offset * glm::conjugate(rotation);
+    const glm::vec3 translation(glm::dot(shift, glm::quat(0, 1, 0, 0)), glm::dot(shift, glm::quat(0, 0, 1, 0)),
+        glm::dot(shift, glm::quat(0, 0, 0, 1)));
+    vertex.position = rotation * vertex.position + translation;
+    vertex.normal   = glm::normalize(rotation * vertex.normal);
+}
+}
+
+Mesh Skin::deformDualQuaternion(const Skeleton& pose) const
+{
+    if (m_joints != pose.m_joints) {
+        throw std::invalid_argument("Skin and pose must share a skeleton");
+    }
+    constexpr float half = .5F;
+    std::vector<Displacement> palette;
+    palette.reserve(m_inverse.size());
+    for (std::size_t index = 0; index < m_inverse.size(); ++index) {
+        const glm::mat4 change = pose.matrix(index) * m_inverse.at(index);
+        const glm::quat turn   = glm::normalize(glm::quat_cast(change));
+        const glm::vec3 offset(change * glm::vec4(0, 0, 0, 1));
+        palette.push_back({ .real = turn, .dual = half * glm::quat(0, offset) * turn });
+    }
+    auto corners = std::make_shared<std::vector<Vertex>>(*m_mesh);
+    for (std::size_t index = 0; index < corners->size(); ++index) {
+        rigidCorner(corners->at(index), m_weights.at(index), palette);
+    }
+    return corners;
+}
 }

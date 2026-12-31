@@ -29,6 +29,28 @@ They do not certify a complete survey. Runtime tests check actual parsing, mesh 
 
 `R562` assumes the minimum axis distance is known. It checks the sign of the surface gap for non-negative radii. `R563` checks that two disjoint closed intervals cannot share a coordinate. `R564` checks the minimum of two gaps with a common margin. `R565` checks the selection of one coordinate from the previous pose or the candidate after the position and clearance tests.
 
+`R566` assumes positive real volumes. It proves the scale and product for one axis. It assumes that the volume changes in proportion to this scale. The [arm tests](../projects/ArmStudy/StudyTests.cpp) check the mesh volume, paired edges, shared positions, garment clearance and contact at selected poses. These checks do not prove local volume conservation or continuous collision detection. The `R561` proof does not model the dual quaternion blend.
+
+`R567` assumes positive real path lengths, radius and scale. It assumes that the squared scale times the current length equals the rest length. It proves that a cylinder retains its volume under this change. The common factor of pi cancels. The proof excludes floating point error, the joint transforms, tendon routing, tapered profiles and tissue mechanics.
+
+The [path tests](../tests/CoreSkeletonTests.cpp) check the transformed points, scale and invalid inputs. The [study tests](../projects/ArmStudy/StudyTests.cpp) check the radioulnar axis, bone clearance, hand motion and muscle response at selected poses.
+
+`R568` assumes a positive influence distance and unit alignment of the surface direction with the section. It proves that the scalar lift decreases as the gap increases inside the influence region. It proves zero lift at and beyond the boundary. It excludes section placement, spatial rejection, elliptical projection and interactions between muscles.
+
+`R569` assumes a common projection axis and four ordered support bounds. It proves separation of convex combinations of the two pairs of bounds. This covers the projection of triangles between the end sections. It does not prove the numerical search for an axis. A conservative contact can include two separate surfaces.
+
+`R570` assumes a positive elastic modulus and compressive strains between zero and one. The linear law gives zero pressure at zero strain. Pressure increases with strain. This proof excludes equilibrium, convergence, the accuracy of the material parameters and continuous motion between poses.
+
+`R571` assumes a non-negative distance to the contact plane, a target between zero and that distance, and a blend in the closed unit interval. The scalar adjustment stays between the target and the original distance. The proof excludes frame construction, material response, rounding and interactions between triangles. The [fold tests](../projects/ArmStudy/PressureTests.cpp) measure actual triangle separation at selected positions and check the return to an open pose.
+
+`R572` proves bounds and monotonicity for a linear spring with positive stiffness and thickness. The proof assumes two ordered non-negative gaps. `R573` proves the scalar bound on shear magnitude with non-negative pressure, coefficient and trial magnitude. Both proofs use exact real arithmetic. They exclude ray selection, surface winding, history transfer, vector rounding, integration and the manual control law.
+
+The [contact tests](../tests/CoreTissueTests.cpp) use translated surfaces with known stress, force and moment. The [arm tests](../projects/ArmStudy/PressureTests.cpp) compare a sample with an independent ray calculation and check the effect on hand travel.
+
+The [core tests](../tests/CoreTissueTests.cpp) cover swept sections, material response, recovery and invalid geometry. The [arm tests](../projects/ArmStudy/PressureTests.cpp) check separate triangle sets, the attachment centres, motion and the pressure display. The study uses a geometric estimate of stress. It does not predict forces in human tissue.
+
+The [study tests](../projects/ArmStudy/StudyTests.cpp) translate a muscle at constant length. They also compare skin lift with distance to rendered muscle vertices in three forearm poses. The weighted volume correction assumes a closed oriented mesh with positive response to axial expansion. The tests check the final volume and finger positions. These checks do not establish an anatomical fit to an individual person.
+
 [Collision tests](../tests/CoreCollisionTests.cpp) exercise segment distance, triangle intersection, joint transforms, wrist limits and the search for a clear pose. The proofs do not establish the accuracy of the capsules, the completeness of the search or clearance between simulation ticks.
 
 The proofs use real arithmetic. They do not model floating-point error, quaternion composition, mesh intersections or the appearance of a pose. [Core tests](../tests/CoreSkeletonTests.cpp) exercise the implementation. [Player tests](../projects/PuttingChallenge/PlaybackTests.cpp) measure real attachments and stance.
