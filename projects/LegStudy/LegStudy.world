@@ -1,0 +1,11 @@
+version: 1
+entities:
+  - id: 1
+    name: Leg study camera
+    parent: 0
+    enabled: true
+    position: [0, 0, 2]
+    rotation: [0, 0, 0]
+    scale: [1, 1, 1]
+    verticalFov: 28
+    scripts: [{key: LegStudy, parameters: {}}]

@@ -78,7 +78,7 @@ Both hosts use [AmbientMixer](include/orion/Desktop.h). The device callback rend
 
 [Character helpers](include/orion/Character.h) provide heading-relative walking, a biped with optional elbow, knee and ankle joints and a follow camera. Each project owns the runtime instances, input bindings, surfaces and collision rules. [Courageous](projects/Courageous/Sailor.cpp) restores the eye pose before machinery moves, poses the sailor after walking and limits camera reach using the ship layout.
 
-For `R558` to `R561`, [Skeleton](include/orion/Skeleton.h) owns the joint hierarchy and its current pose in Orion Core. The project supplies the bind pose, motion cues, targets and mesh weights. Forward kinematics composes constrained local rotations from parent to child. Inverse kinematics solves two links in the plane of a bend guide. Each solve returns the remaining target error in metres.
+For `R558` to `R561`, [Skeleton](include/orion/Skeleton.h) owns the joint hierarchy and its current pose in Orion Core. The project supplies the bind pose, motion cues, targets and mesh weights. For a hinge with a measured reference angle, `JointLimit::calibratedHinge` subtracts the bind angle from each absolute limit. Forward kinematics composes constrained local rotations from parent to child. Inverse kinematics solves two links in the plane of a bend guide. Each solve returns the remaining target error in metres.
 
 For `R562` to `R565`, [collision queries](include/orion/Collision.h) operate in a common frame in Orion Core. The signed gap of two capsules includes their radii. A project selects pairs of joints or fixed obstacles and a clearance margin for each pair. Adjacent links can share a pivot.
 
@@ -107,6 +107,36 @@ For `R573`, each loaded cell stores the tangential reaction on the positive side
 The arm study samples the final skin after the volume correction. The friction moment about the forearm axis resists manual rotation. The surface view shows the pressure map, peak pressure, shear force and fraction of the area that slides. The automatic cycle uses prescribed angles.
 
 For `R10`, the [arm study](projects/ArmStudy/README.md) owns the [bind geometry](projects/ArmStudy/Geometry.cpp), [pose and contact regions](projects/ArmStudy/Anatomy.cpp), [measurements](projects/ArmStudy/Panel.cpp) and [player controls](projects/ArmStudy/Study.cpp). Its camera selects the study in the Play copy. A separate sleeve follows the complete upper arm. The [forearm](projects/ArmStudy/Forearm.cpp) defines the elbow hinge, the two radioulnar pivots and eleven muscle paths. The [anatomy views](projects/ArmStudy/Dissection.cpp), skin and sleeve share one pressure solution per pose. The overlay shows the local pressure and its peak value.
+
+For `R574` and `R575`, the [right leg study](projects/LegStudy/README.md) owns the six [pose controls](projects/LegStudy/Controls.cpp), the [reference rig](projects/LegStudy/Rig.cpp) and the joint limits. The hip has three axes. The patella tracks knee flexion. The [digit definitions](projects/LegStudy/Leg.h) give the resting angle of each proximal phalanx relative to its metatarsal. One control drives two hinges on the hallux and three on each smaller toe. The pelvis stays fixed.
+
+For `R576` and `R577`, the [muscle paths](projects/LegStudy/Muscles.cpp) use the current joint frames. The [mesh binding](projects/LegStudy/Geometry.cpp) combines dual quaternion skinning with a transverse displacement from the measured paths. Skin weights follow each chain of phalanges and blend across the web between adjacent toes. The [player extension](projects/LegStudy/Study.cpp) retains one pose across layers. Each Play instance owns its controls and draw slots. The study has no ground constraint.
+
+For `R578`, the [anatomical layers](include/orion/Anatomy.h) store a visibility switch and an opacity for each tissue. The [implementation](src/orion/Anatomy.cpp) multiplies the coverage of each source vertex by the layer opacity. It returns the original mesh at full opacity and an empty handle for a hidden layer or zero opacity. A change leaves the source mesh and other layers intact.
+
+For `R579`, [Leg Study](projects/LegStudy/Study.cpp) assigns separate draw slots to bones, superficial muscles, tendons, fascia, skin and deep muscles. The iliotibial tract belongs to the fascia. Each pose has a cache of the deformed meshes before changes to opacity. The study prepares all contact surfaces before it accepts a pose. It builds the other meshes on first use and applies the current opacity. A preset changes the visibility switches and retains the opacity of each layer.
+
+For `R580` to `R582`, the [attachment API](include/orion/Attachment.h) works in metres. The [site and route functions](src/orion/Attachment.cpp) apply weighted bone constraints and construct exterior tangent segments around a spherical guide. The [bone surface](src/orion/BoneSurface.cpp) indexes outward triangles once. It tests signed distances and transverse crossings. It corrects shared points and checks the incident faces again.
+
+For `R583` and `R584`, the [hip binding](projects/LegStudy/Hip.cpp) uses the reference pelvis and femur. A proposed rotation must keep the rigid surfaces clear. The [player](projects/LegStudy/Study.cpp) retains the last accepted pose on rigid penetration or unresolved muscle contact. The [atlas binding](projects/LegStudy/Geometry.cpp) classifies superficial and deep groups. The obturator internus and its tendon share material coordinates on the same route. The study does not depend on the visibility of a bone for contact.
+
+For `R585` to `R587`, [pose dependencies](include/orion/Deformation.h) include model transforms, so a change to a parent invalidates each affected descendant. Leg Study also checks the scales of active muscle channels and the bone frames for contact. Each play instance owns its [contact cache](src/orion/BoneSurface.cpp). An exact result needs the same sample in the same bone frame. A lower bound on the clearance can also exclude distant samples.
+
+A conservative neighbourhood index limits face candidates. A triangle wholly inside a known empty ball needs no intersection test. Other triangles retain the transverse test. A clear triangle retains its result while all three corners match.
+
+The [worker group](src/orion/Deformation.cpp) shares a bounded pool of threads across poses. Publication leases keep retained meshes immutable.
+
+For `R588`, [device computation](src/orion/graphics/PoseCompute.cpp) uses OpenGL 4.3 storage buffers on the renderer thread. The [shaders](src/orion/graphics/PoseShaders.cpp) blend dual quaternions, apply muscle displacements, search bone facets and gather incident normals. A complete snapshot can reuse its device vertices. The renderer still accepts ordinary CPU triangles and opacity changes. A host without a compute device uses the software solver. Orion Core has no graphics dependency.
+
+The runtime `Surface::alignOverlay` option applies to opaque meshes with no lit faces. The renderer places these vertices at the centres of intervals of 1/16 pixel before rasterisation. This limits movement to 1/32 pixel per axis. The rule keeps thin instrument strokes clear of sample boundaries during primitive rejection.
+
+The test compares immediate and retained images against a fresh upload. Ordinary surfaces retain their original projected coordinates. Leg Study enables alignment only for the instruments and captions.
+
+For `R589`, [simulation](src/orion/Simulation.cpp) marks the last tick before presentation. The [study](projects/LegStudy/Study.cpp) integrates controls on each tick. It submits at most one candidate per presentation. The next update joins the jobs and accepts a complete candidate or retains the last clear pose. Camera motion can use the published pose during the solve. Manual steps and the initial pose complete synchronously.
+
+For `R590`, the reference device is the `Radeon RX 9060 XT` with the Ryzen 7 5800X. The [timing check](projects/LegStudy/PerformanceTests.cpp) uses 1440 × 900 pixels, four samples per pixel and at least 10 s of motion per control. Each rolling group of 60 completed moving frames must take at most 1 s. The 95th percentile of frame durations must stay within 1000/60 ms.
+
+The test uses an offscreen context with vertical synchronisation off. A completed frame includes the final blit and a device completion wait. It excludes the display compositor.
 
 [Navigation](include/orion/Navigation.h) provides rectangular and convex footprint collision queries, stair flights with optional handrail clearance, sliding and hinged doors and passenger lifts. The world system owns each mechanism for one simulation session. A hinged door manages its own proximity thresholds and drive. A lift route coordinates a drive across successive landings. [Courageous](projects/Courageous/Portals.cpp) binds the drives to ship entities and controls, checks aircraft interlocks and publishes the resulting travel fractions for lighting and walking. Its [layout](projects/Courageous/Layout.h) defines the deck outlines, labelled stair routes and stepped lift wells.
 
@@ -592,6 +622,15 @@ Each requirement below has a scoped [symbolic proof](verification/smt/) and a ru
 | `R562` to `R565` | [Capsule gaps, surface crossings, pose clearance and constrained reach](tests/CoreCollisionTests.cpp) |
 | `R569` to `R571` | [Muscle spans, compression and joint folds](tests/CoreTissueTests.cpp) and [pressure and skin contact](projects/ArmStudy/PressureTests.cpp) |
 | `R572` and `R573` | [Skin pressure, friction and torque](tests/CoreTissueTests.cpp) and [elbow load, reversal and manual control](projects/ArmStudy/PressureTests.cpp) |
+| `R574` to `R577` | [Leg controls, joint motion, muscle paths and skin continuity](projects/LegStudy/StudyTests.cpp) |
+| `R578` | [Independent visibility, input limits and vertex coverage](tests/CoreAnatomyTests.cpp) |
+| `R579` | [Leg layers, pose retention, controls and rendered coverage](projects/LegStudy/LayerTests.cpp) |
+| `R580` | [Weighted attachment sites in moving frames](tests/CoreAttachmentTests.cpp) |
+| `R581` | [Signed gaps, crossing edges and invalid geometry](tests/CoreAttachmentTests.cpp) |
+| `R582` | [Tangent paths, straight paths and invalid guides](tests/CoreAttachmentTests.cpp) |
+| `R583` | [Hip attachments, bone clearance and combined rotation limits](projects/LegStudy/HipTests.cpp) |
+| `R584` | [Six rotators, independent visibility and tendon continuity](projects/LegStudy/HipTests.cpp) |
+| `R585` to `R590` | [Pose dependencies, distance reuse, workers, device equivalence, publication and timing](projects/LegStudy/PerformanceTests.cpp) |
 | `R568` | [Spatial muscle support, direction and locality](tests/CoreSkeletonTests.cpp) and [skin transfer and overlay](projects/ArmStudy/StudyTests.cpp) |
 | `R567` | [Muscle path length, transverse scale and attachment validation](tests/CoreSkeletonTests.cpp) |
 | `R566` and `R10` | [Volume correction](tests/CoreSkeletonTests.cpp) and [interactive arm, garment and contact checks](projects/ArmStudy/StudyTests.cpp) |

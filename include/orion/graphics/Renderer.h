@@ -1,6 +1,10 @@
 #pragma once
 #include <orion/Frame.h>
 
+namespace orion {
+class PoseDevice;
+}
+
 namespace orion::graphics {
 /// @brief Render frames to an offscreen OpenGL 3.3 target.
 /// @details The owning context must be current for construction, all operations and destruction.
@@ -35,6 +39,11 @@ public:
     /// @param other Source object.
     /// @return No result because assignment is deleted.
     Renderer& operator=(Renderer&& other) = delete;
+
+    /// @brief Get the optional compute backend for a simulation update.
+    /// @details The renderer retains ownership. Use this device only on the current graphics context.
+    /// @return A borrowed device, or null on contexts before OpenGL 4.3.
+    PoseDevice* poseDevice();
 
     /// @brief Select multisample anti-aliasing for subsequent frames.
     /// @details Applies at the next render, preserving the last resolved image and its IDs.

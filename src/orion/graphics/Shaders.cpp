@@ -221,6 +221,7 @@ centroid out vec4 paint;
 centroid out float coverage;
 uniform mat4 model;
 uniform mat4 vp;
+uniform vec2 subpixelGrid;
 centroid out vec3 world;
 centroid out vec3 direction;
 /// @brief Project a mesh corner and prepare its lighting inputs.
@@ -260,6 +261,12 @@ void main()
     world = p.xyz;
     direction = transpose(inverse(mat3(model))) * facing;
     gl_Position = vp * p;
+    // Keep thin overlay edges midway between the subpixel sample rows.
+    // A sample on a boundary can change ownership during primitive rejection.
+    if (subpixelGrid.x > 0.0 && gl_Position.w > 0.0) {
+        vec2 grid = subpixelGrid / gl_Position.w;
+        gl_Position.xy = (floor(gl_Position.xy * grid) + 0.5) / grid;
+    }
 }
 )glsl";
 

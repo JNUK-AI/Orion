@@ -72,12 +72,9 @@ Interval slice(const Triangle& triangle, glm::dvec3 origin, glm::dvec3 plane, gl
     return result;
 }
 
-/// @brief Check for an interior intersection of two triangle planes.
-/// @details Parallel and degenerate faces cannot cross transversely.
-/// @param first First triangle.
-/// @param second Second triangle.
-/// @return True for a common interior segment.
-bool transverse(const Triangle& first, const Triangle& second)
+}
+
+bool trianglesCross(const CollisionTriangle& first, const CollisionTriangle& second)
 {
     const glm::dvec3 left  = normal(first);
     const glm::dvec3 right = normal(second);
@@ -92,7 +89,6 @@ bool transverse(const Triangle& first, const Triangle& second)
     }
     const Interval two = slice(second, first.front(), glm::normalize(left), line);
     return std::max(one.low, two.low) < std::min(one.high, two.high);
-}
 }
 
 bool CollisionSurface::Bounds::overlaps(const Bounds& other) const
@@ -122,6 +118,15 @@ CollisionSurface::CollisionSurface(const Mesh& mesh, const glm::mat4& model)
         face.bounds   = { .low = glm::min(one, glm::min(two, three)), .high = glm::max(one, glm::max(two, three)) };
         m_bounds.low  = glm::min(m_bounds.low, face.bounds.low);
         m_bounds.high = glm::max(m_bounds.high, face.bounds.high);
+
+        constexpr std::size_t batch = 16;
+        if ((m_faces.size() % batch) == 0) {
+            m_groups.push_back({ .bounds = face.bounds, .first = m_faces.size(), .end = m_faces.size() });
+        }
+        Group& group      = m_groups.back();
+        group.bounds.low  = glm::min(group.bounds.low, face.bounds.low);
+        group.bounds.high = glm::max(group.bounds.high, face.bounds.high);
+        ++group.end;
         m_faces.push_back(face);
     }
 }
@@ -131,12 +136,29 @@ bool CollisionSurface::crosses(const CollisionSurface& other) const
     if (!m_bounds.overlaps(other.m_bounds)) {
         return false;
     }
-    for (const Face& face : m_faces) {
-        if (!face.bounds.overlaps(other.m_bounds)) {
+    for (const Group& group : m_groups) {
+        if (!group.bounds.overlaps(other.m_bounds)) {
             continue;
         }
-        for (const Face& candidate : other.m_faces) {
-            if (face.bounds.overlaps(candidate.bounds) && transverse(face.points, candidate.points)) {
+        for (const Group& range : other.m_groups) {
+            if (group.bounds.overlaps(range.bounds) && intersects(group, other, range)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool CollisionSurface::intersects(const Group& group, const CollisionSurface& other, const Group& range) const
+{
+    for (std::size_t i = group.first; i < group.end; ++i) {
+        const Face& face = m_faces.at(i);
+        if (!face.bounds.overlaps(range.bounds)) {
+            continue;
+        }
+        for (std::size_t j = range.first; j < range.end; ++j) {
+            const Face& candidate = other.m_faces.at(j);
+            if (face.bounds.overlaps(candidate.bounds) && trianglesCross(face.points, candidate.points)) {
                 return true;
             }
         }

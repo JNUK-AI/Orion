@@ -335,6 +335,9 @@ sources = [
     "src/orion/Frame.cpp",
     "src/orion/Character.cpp",
     "src/orion/Skeleton.cpp",
+    "src/orion/Anatomy.cpp",
+    "src/orion/Attachment.cpp",
+    "src/orion/BoneSurface.cpp",
     "src/orion/Muscle.cpp",
     "src/orion/Tissue.cpp",
     "src/orion/SkinContact.cpp",
@@ -355,6 +358,8 @@ sources = [
     "src/orion/texture/Sample.cpp",
     "tests/CoreTests.cpp",
     "tests/CoreSkeletonTests.cpp",
+    "tests/CoreAnatomyTests.cpp",
+    "tests/CoreAttachmentTests.cpp",
     "tests/CoreTissueTests.cpp",
     "tests/CoreCollisionTests.cpp",
     "tests/CorePhysics001Tests.cpp",
@@ -389,7 +394,7 @@ id = "unit_core"
 category = "unit"
 driver = "ctest"
 label = "unit"
-min_tests = 560
+min_tests = 577
 
 [[testing.gates]]
 id = "unit_python_features"
@@ -440,9 +445,9 @@ id = "performance_core"
 category = "performance"
 driver = "command"
 cmd = ["{build_dir}/core_tests", "--gtest_brief=1"]
-stdout_regex = "\\[  PASSED  \\] 560 tests\\."
-min_tests = 560
-tests_run = 560
+stdout_regex = "\\[  PASSED  \\] 577 tests\\."
+min_tests = 577
+tests_run = 577
 max_wall_s = 15.0
 max_rss_kb = 512000
 

@@ -3,15 +3,19 @@
 /// @details Includes all public headers under include/ so Clang dumps declarations with full doc comments.
 #include <istream>
 #include <orion/Acceptance.h>
+#include <orion/Anatomy.h>
 #include <orion/Assembly.h>
 #include <orion/Assurance.h>
+#include <orion/Attachment.h>
 #include <orion/Boundary.h>
+#include <orion/Cadence.h>
 #include <orion/Character.h>
 #include <orion/Collection.h>
 #include <orion/Collision.h>
 #include <orion/Commissioning.h>
 #include <orion/Continuity.h>
 #include <orion/Control.h>
+#include <orion/Deformation.h>
 #include <orion/Demand.h>
 #include <orion/Desktop.h>
 #include <orion/Distribution.h>
@@ -88,6 +92,8 @@ static_assert(std::is_same_v<decltype(&orion::readObj), orion::Mesh (*)(std::ist
 static_assert(
     std::is_same_v<decltype(&orion::agreesAcross), bool (*)(const orion::ObjectLink&, const orion::ObjectLink&)>);
 
+static_assert(complete<orion::BoneSurface, orion::BoneContact, orion::TendonGuide>);
+static_assert(complete<orion::AnatomicalLayers, orion::AnatomicalLayer, orion::LayerAppearance>);
 static_assert(complete<orion::ReplayEvent, orion::StudyRule, orion::Account, orion::StairFlight, orion::CollectorArc,
     orion::Capsule, orion::IncidentKind, orion::RebuildPin, orion::DemandBand, orion::MainShare>);
 static_assert(

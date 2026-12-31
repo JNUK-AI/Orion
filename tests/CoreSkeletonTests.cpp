@@ -65,6 +65,32 @@ TEST(ForwardKinematics, InvalidInput)
     EXPECT_EQ(pose.position(2), 2.F * along);
 }
 
+/// @brief Set the hinge interval from a non-zero reference angle.
+/// @details The segment has a positive slope at rest. Check both absolute limits and a zero reference.
+TEST(JointConstraints, CalibratedHinge)
+{
+    constexpr float rest   = .5F;
+    const JointLimit limit = JointLimit::calibratedHinge(axis, rest, -quarter, quarter);
+    Skeleton pose({ Joint { }, Joint { .parent = 0, .rest = glm::angleAxis(rest, axis), .limit = limit },
+        Joint { .parent = 1, .offset = along } });
+    pose.rotate(1, glm::angleAxis(quarter, axis));
+    EXPECT_LT(glm::distance(pose.position(2), upward), tolerance);
+    pose.rotate(1, glm::angleAxis(-testTurn - rest, axis));
+    EXPECT_LT(glm::distance(pose.position(2), -upward), tolerance);
+    const JointLimit neutral = JointLimit::calibratedHinge(axis, 0, -quarter, quarter);
+    EXPECT_FLOAT_EQ(neutral.minimum, -quarter);
+    EXPECT_FLOAT_EQ(neutral.maximum, quarter);
+}
+
+/// @brief Reject invalid reference angles.
+/// @details A bind angle must be finite and lie inside the interval.
+TEST(JointConstraints, InvalidCalibration)
+{
+    EXPECT_THROW(JointLimit::calibratedHinge(axis, testTurn, -quarter, quarter), std::invalid_argument);
+    EXPECT_THROW(JointLimit::calibratedHinge(axis, std::numeric_limits<float>::quiet_NaN(), -quarter, quarter),
+        std::invalid_argument);
+}
+
 /// @brief Test hinge projection and spherical joint limits.
 /// @details Reject an interval that excludes the rest pose.
 TEST(JointConstraints, LocalBounds)

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "escape_id": "ESC-2026-010",
+  "project": "Orion",
+  "observed_revision": "82bc234407863064dfe9318aa2805c51e5a09344",
+  "vanguard_revision": "929e0ef70f1894a70804e8ea76fa8ba9b658ed3d",
+  "environment": "Linux x86_64. The working tree included the initial Leg Study. The previous 834 checks passed.",
+  "expected_behaviour": "The base of the big toe must move from 45 degrees of flexion to 70 degrees of extension relative to the first metatarsal. The small toes must curl and lift about their own joints.",
+  "actual_behaviour": "The control applied 25 degrees of flexion and 50 degrees of extension from the atlas pose. The first proximal phalanx already had 21.2 degrees of extension. The resulting limits were about 4 degrees of flexion and 71 degrees of extension. The five rigid digits could not curl.",
+  "reproduction": "Select 6 in the initial Leg Study. Hold A and then D to the stops. Measure the first metatarsal and proximal phalanx in the sagittal plane. LegControls.ToeBaseAngles and LegBones.ToePhalanges failed on the original rig.",
+  "severity": "medium",
+  "violated_obligation": "R574",
+  "primary_cause": "ESC-SPEC",
+  "secondary_causes": ["ESC-TEST"],
+  "exposure_class": "pre_release",
+  "state": "closed",
+  "disposition": "fixed",
+  "verification_link": "projects/LegStudy/StudyTests.cpp",
+  "evidence_refs": ["model/Orion.sysml", "verification/smt/R574.py", "src/orion/Skeleton.cpp", "tests/CoreSkeletonTests.cpp", "projects/LegStudy/Rig.cpp", "projects/LegStudy/Geometry.cpp", "projects/LegStudy/README.md"],
+  "prevention": "R574 did not identify the reference axis. The tests compared the control with its own constants and checked only the direction of lift. Convert measured limits to travel from the bind angle. Test zero and non-zero references, the visible bone axes, all fourteen rigid segments and the continuous skin through the curl."
+}

@@ -16,6 +16,16 @@ struct JointLimit final {
     std::optional<glm::vec3> axis { }; ///< Local hinge direction, normalised on construction.
     float minimum = -std::numbers::pi_v<float>; ///< Minimum hinge angle in radians.
     float maximum = std::numbers::pi_v<float>; ///< Upper angle in radians.
+
+    /// @brief Convert measured hinge limits to rotations from the bind pose.
+    /// @details Use one signed reference for all three angles. Throw std::invalid_argument for
+    /// an invalid axis, non-finite angles, an excluded bind pose or travel above half a turn either way.
+    /// @param direction Local hinge axis.
+    /// @param bindAngle Measured angle at rest in radians.
+    /// @param lower Lowest measured angle in radians.
+    /// @param upper Highest measured angle in radians.
+    /// @return Normalised hinge with limits relative to rest.
+    static JointLimit calibratedHinge(glm::vec3 direction, float bindAngle, float lower, float upper);
 };
 
 /// @brief Define one joint of a parent-first skeleton.

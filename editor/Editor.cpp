@@ -48,7 +48,8 @@ void Editor::serveHidden()
         Clock::time_point now = Clock::now();
         if (running && m_simulation.active() && !m_simulation.paused()) {
             try {
-                m_simulation.advance(std::chrono::duration<double>(now - last).count(), { });
+                m_simulation.advance(
+                    std::chrono::duration<double>(now - last).count(), { }, { }, m_renderer.poseDevice());
             } catch (const std::exception& error) {
                 m_simulation.stop();
                 std::cerr << "Preview stopped: " << error.what() << '\n';
@@ -492,7 +493,7 @@ void Editor::draw(double seconds, Orion::Desktop& desktop)
             if (std::exchange(m_singleStep, false))
                 m_simulation.step(movement, controls);
             else
-                m_simulation.advance(seconds, movement, controls);
+                m_simulation.advance(seconds, movement, controls, m_renderer.poseDevice());
             if (!m_simulation.world().sounds.empty())
                 desktop.updateAmbience(m_simulation);
         } catch (const std::exception& error) {

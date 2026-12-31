@@ -1,5 +1,6 @@
 #include "orion/graphics/Renderer.h"
 #include "RendererImpl.h"
+#include "orion/Deformation.h"
 #include "orion/Frame.h"
 #include "orion/World.h"
 #include <GL/glcorearb.h>
@@ -17,6 +18,11 @@ Renderer::Renderer()
 }
 
 Renderer::~Renderer() = default;
+
+PoseDevice* Renderer::poseDevice()
+{
+    return m_impl->device.get();
+}
 
 void Renderer::setSamples(int count)
 {

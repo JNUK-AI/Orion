@@ -1,3 +1,4 @@
+#include "orion/Identity.h"
 #include "orion/PhysicalProfile.h"
 #include "orion/World.h"
 #include <algorithm>
@@ -138,7 +139,7 @@ void Simulation::stop()
     *this = Simulation();
 }
 
-void Simulation::advance(double seconds, glm::vec3 input, Controls controls)
+void Simulation::advance(double seconds, glm::vec3 input, Controls controls, PoseDevice* device)
 {
     if (!m_world || paused() || !std::isfinite(seconds) || (seconds <= 0)) {
         return;
@@ -161,7 +162,7 @@ void Simulation::advance(double seconds, glm::vec3 input, Controls controls)
     controls.actions = m_pendingActions;
     m_pendingActions = 0;
     for (int i = 0; i < ticks; ++i) {
-        update(input, controls);
+        update(input, controls, i + 1 == ticks, device);
         controls.actions = 0;
     }
 }
@@ -170,11 +171,11 @@ void Simulation::step(glm::vec3 input, Controls controls)
 {
     if (m_world.has_value() && paused()) {
         m_world->sounds.clear();
-        update(input, controls);
+        update(input, controls, true, nullptr);
     }
 }
 
-void Simulation::update(glm::vec3 input, Controls controls)
+void Simulation::update(glm::vec3 input, Controls controls, bool present, PoseDevice* const device)
 {
     if (!m_world) {
         throw std::bad_optional_access();
@@ -183,7 +184,9 @@ void Simulation::update(glm::vec3 input, Controls controls)
     Step tick { .input = input,
         .time          = static_cast<double>(m_ticks) * Step::seconds,
         .worldToParent = glm::mat3(1),
-        .controls      = controls };
+        .controls      = controls,
+        .present       = present,
+        .device        = device };
     tick.manual                  = paused();
     tick.physics                 = physics();
     tick.clock                   = PhysicalClock { .tick = m_ticks };

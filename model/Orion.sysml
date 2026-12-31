@@ -2374,6 +2374,7 @@ package OrionDesign {
         attribute wastewaterDeps : String = "";
         attribute courageousDeps : String = "";
         attribute armstudyDeps : String = "";
+        attribute legstudyDeps : String = "";
         attribute puttingchallengeDeps : String = "";
         attribute workbenchDeps : String = "";
         attribute bmcDeps : String = "";
@@ -4265,7 +4266,7 @@ package OrionDesign {
     }
     verification def Raster {
         subject sut : Orion;
-        doc /* Check that interior illumination changes colour within its bounds while preserving IDs. Vary daylight weights across frames.
+        doc /* Check that ordinary unlit and lit edges preserve the same sample coverage and picking. Check that interior illumination changes colour within its bounds while preserving IDs. Vary daylight weights across frames.
                Track a dark receiver while moving past a narrow daylight band
                and bound the change in consecutive pixel values.
                Lower a surface through a ceiling opening and compare consecutive
@@ -13998,7 +13999,7 @@ package OrionDesign {
     assert satisfy jointConstraints by player;
     verification def JointConstraints {
         subject sut : Orion;
-        doc /* Clamp rotation on both sides of a hinge. Reject invalid limits. Verify a cone bound and a free joint. */
+        doc /* Clamp rotation on both sides of a hinge. Check calibration at zero and non-zero bind angles. Reject invalid limits. Verify a cone bound and a free joint. */
         objective { verify jointConstraints; }
         @VerificationTrace {
             requirementId = "R559";
@@ -14397,6 +14398,482 @@ package OrionDesign {
             smtProof = "verification/smt/R573.py";
             component = "include/orion/Tissue.h, src/orion/SkinContact.cpp";
             runtimeTest = "tests/CoreTissueTests.cpp";
+        }
+    }
+
+    requirement <R574> legControls {
+        subject system : Orion;
+        doc /* The player shall limit right hip flexion, abduction, rotation, knee flexion and ankle motion. It shall limit each toe base relative to its metatarsal. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R574";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy legControls by player;
+    verification def LegControls {
+        subject sut : Orion;
+        doc /* Clamp each axis. Measure toe angles from the metatarsals at both limits. Reverse, preserve the other axes and reset the pose. */
+        objective { verify legControls; }
+        @VerificationTrace {
+            requirementId = "R574";
+            subsystem = "legControls";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Clamping relative to the bind angle preserves admissible angles and enforces both absolute limits.";
+            smtProof = "verification/smt/R574.py";
+            component = "projects/LegStudy/Controls.cpp, projects/LegStudy/Rig.cpp";
+            runtimeTest = "projects/LegStudy/StudyTests.cpp";
+        }
+    }
+
+    requirement <R575> legBones {
+        subject system : Orion;
+        doc /* The leg shall track the kneecap during knee flexion, retain bone lengths and coordinate flexion and extension of all fourteen toe phalanges. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R575";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy legBones by player;
+    verification def LegBones {
+        subject sut : Orion;
+        doc /* Measure the femur and shin through combined rotations. Track the patella relative to the thigh. Check each toe hinge, segment length and bone surface. */
+        objective { verify legBones; }
+        @VerificationTrace {
+            requirementId = "R575";
+            subsystem = "legBones";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A planar rotation with unit sine and cosine pair preserves squared segment length.";
+            smtProof = "verification/smt/R575.py";
+            component = "projects/LegStudy/Rig.cpp";
+            runtimeTest = "projects/LegStudy/StudyTests.cpp";
+        }
+    }
+
+    requirement <R576> legMuscles {
+        subject system : Orion;
+        doc /* The muscles shall follow their attachments and change thickness with path length. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R576";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy legMuscles by player;
+    verification def LegMuscles {
+        subject sut : Orion;
+        doc /* Compare flexor and extensor paths, attachments and transverse deformation through a knee bend. */
+        objective { verify legMuscles; }
+        @VerificationTrace {
+            requirementId = "R576";
+            subsystem = "legMuscles";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "At equal positive volume a shorter cylindrical muscle has a larger cross section.";
+            smtProof = "verification/smt/R576.py";
+            component = "projects/LegStudy/Muscles.cpp";
+            runtimeTest = "projects/LegStudy/StudyTests.cpp";
+        }
+    }
+
+    requirement <R577> legLayers {
+        subject system : Orion;
+        doc /* The study shall show bones, muscles and continuous skin across all joints, including the toes, at the same pose. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R577";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy legLayers by player;
+    verification def LegLayers {
+        subject sut : Orion;
+        doc /* Cycle the views without pose drift. Check connectivity and shared surface edges after combined rotations. Check that the skin follows each toe tip. */
+        objective { verify legLayers; }
+        @VerificationTrace {
+            requirementId = "R577";
+            subsystem = "legLayers";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Two identical weighted seam positions remain equal after a common displacement.";
+            smtProof = "verification/smt/R577.py";
+            component = "projects/LegStudy/Study.cpp, projects/LegStudy/Geometry.cpp";
+            runtimeTest = "projects/LegStudy/StudyTests.cpp";
+        }
+    }
+
+    requirement <R578> anatomyLayers {
+        subject system : Orion;
+        doc /* Orion shall control visibility and opacity independently for bones, muscles, tendons, fascia and skin. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R578";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy anatomyLayers by player;
+    verification def AnatomyLayers {
+        subject sut : Orion;
+        doc /* Check independent settings, invalid values and source mesh preservation. Check the product of layer opacity and vertex opacity. */
+        objective { verify anatomyLayers; }
+        @VerificationTrace {
+            requirementId = "R578";
+            subsystem = "anatomyLayers";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Layer opacity scales each unit coverage within its bounds and preserves it at full opacity.";
+            smtProof = "verification/smt/R578.py";
+            component = "include/orion/Anatomy.h, src/orion/Anatomy.cpp";
+            runtimeTest = "tests/CoreAnatomyTests.cpp";
+        }
+    }
+
+    requirement <R579> legDissection {
+        subject system : Orion;
+        doc /* Leg Study shall let the player select, toggle and fade each anatomical layer without changing the pose. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R579";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy legDissection by player;
+    verification def LegDissection {
+        subject sut : Orion;
+        doc /* Check the tissue surfaces, presets, reset and live deformation. Hide the iliotibial tract independently of tendons. Compare rendered pixels at different opacities. */
+        objective { verify legDissection; }
+        @VerificationTrace {
+            requirementId = "R579";
+            subsystem = "legDissection";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Toggling a selected layer twice restores its visibility and leaves the other layers unchanged.";
+            smtProof = "verification/smt/R579.py";
+            component = "projects/LegStudy/Study.cpp";
+            runtimeTest = "projects/LegStudy/LayerTests.cpp";
+        }
+    }
+
+    requirement <R580> muscleAttachments {
+        subject system : Orion;
+        doc /* Orion shall constrain muscle surface points to weighted attachment sites in the local frames of bones. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R580";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy muscleAttachments by player;
+    verification def MuscleAttachments {
+        subject sut : Orion;
+        doc /* Move a joint and check fixed, partial and free samples. Reject invalid weights. */
+        objective { verify muscleAttachments; }
+        @VerificationTrace {
+            requirementId = "R580";
+            subsystem = "muscleAttachments";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A convex attachment update reaches its target at unit weight and preserves the free position at zero weight.";
+            smtProof = "verification/smt/R580.py";
+            component = "include/orion/Attachment.h, src/orion/Attachment.cpp";
+            runtimeTest = "tests/CoreAttachmentTests.cpp";
+        }
+    }
+
+    requirement <R581> boneContact {
+        subject system : Orion;
+        doc /* Orion shall detect muscle penetration of a bone and displace contacting muscle vertices towards the exterior. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R581";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy boneContact by player;
+    verification def BoneContact {
+        subject sut : Orion;
+        doc /* Check outside, inside and crossing surfaces against a synthetic bone. Check rejection of invalid surfaces. */
+        objective { verify boneContact; }
+        @VerificationTrace {
+            requirementId = "R581";
+            subsystem = "boneContact";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A normal correction removes a negative signed gap and leaves a non-negative gap unchanged.";
+            smtProof = "verification/smt/R581.py";
+            component = "include/orion/Attachment.h, src/orion/BoneSurface.cpp";
+            runtimeTest = "tests/CoreAttachmentTests.cpp";
+        }
+    }
+
+    requirement <R582> tendonWrapping {
+        subject system : Orion;
+        doc /* Orion shall route a tendon around a spherical guide while retaining its endpoints and any unobstructed segment. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R582";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy tendonWrapping by player;
+    verification def TendonWrapping {
+        subject sut : Orion;
+        doc /* Check tangent clearance along each segment, a straight path, a diameter and invalid endpoints. */
+        objective { verify tendonWrapping; }
+        @VerificationTrace {
+            requirementId = "R582";
+            subsystem = "tendonWrapping";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "The squared distance along a tangent segment cannot decrease below the squared radius at its foot.";
+            smtProof = "verification/smt/R582.py";
+            component = "include/orion/Attachment.h, src/orion/Attachment.cpp";
+            runtimeTest = "tests/CoreAttachmentTests.cpp";
+        }
+    }
+
+    requirement <R583> hipAttachments {
+        subject system : Orion;
+        doc /* Leg Study shall retain the hamstring origin and keep muscle surfaces outside the pelvis during hip motion. If the bones cross or muscle contact cannot settle, the player shall retain the last clear pose. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R583";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy hipAttachments by player;
+    verification def HipAttachments {
+        subject sut : Orion;
+        doc /* Measure the rendered surfaces in neutral, flexed and rotated poses. Check transverse crossings independently. Check that a blocked hip rotation cannot move the bones. Reject unresolved muscle crossings at combined limits. */
+        objective { verify hipAttachments; }
+        @VerificationTrace {
+            requirementId = "R583";
+            subsystem = "hipAttachments";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Translation of a parent preserves the relative distance between a fixed origin and a rigid attachment sample.";
+            smtProof = "verification/smt/R583.py";
+            component = "projects/LegStudy/Hip.cpp, projects/LegStudy/Geometry.cpp, projects/LegStudy/Study.cpp";
+            runtimeTest = "projects/LegStudy/HipTests.cpp";
+        }
+    }
+
+    requirement <R584> hipDissection {
+        subject system : Orion;
+        doc /* Leg Study shall show six deep hip rotators independently of superficial muscles and display the wrapped obturator internus tendon. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R584";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy hipDissection by player;
+    verification def HipDissection {
+        subject sut : Orion;
+        doc /* Check individual rotator surfaces, separate controls, retained opacity and tendon routing during motion. */
+        objective { verify hipDissection; }
+        @VerificationTrace {
+            requirementId = "R584";
+            subsystem = "hipDissection";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A deep layer switch leaves the independent superficial coverage unchanged.";
+            smtProof = "verification/smt/R584.py";
+            component = "projects/LegStudy/Study.cpp, projects/LegStudy/Controls.cpp, projects/LegStudy/Hip.cpp";
+            runtimeTest = "projects/LegStudy/HipTests.cpp";
+        }
+    }
+
+    requirement <R585> poseDependencies {
+        subject system : Orion;
+        doc /* Orion shall reuse a surface only while all contributing joint transforms, response fields and contact frames remain unchanged. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R585";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy poseDependencies by player;
+    verification def PoseDependencies {
+        subject sut : Orion;
+        doc /* Change a contributor and a separate joint. Compare the retained immutable mesh and the recalculated mesh. */
+        objective { verify poseDependencies; }
+        @VerificationTrace {
+            requirementId = "R585";
+            subsystem = "poseDependencies";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A changed contributing bit prevents reuse of a pose.";
+            smtProof = "verification/smt/R585.py";
+            component = "include/orion/Deformation.h, src/orion/Deformation.cpp";
+            runtimeTest = "projects/LegStudy/PerformanceTests.cpp";
+        }
+    }
+
+    requirement <R586> contactReuse {
+        subject system : Orion;
+        doc /* Orion shall reuse an exact contact value only for the same point on the same bone. A conservative distance bound may exclude separated points. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R586";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy contactReuse by player;
+    verification def ContactReuse {
+        subject sut : Orion;
+        doc /* Compare warm and cold contact. Test motion inside and outside a clearance bound. Change one corner of a clear triangle and detect the new crossing. */
+        objective { verify contactReuse; }
+        @VerificationTrace {
+            requirementId = "R586";
+            subsystem = "contactReuse";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Matching bone identity and sample coordinate preserve a deterministic contact value.";
+            smtProof = "verification/smt/R586.py";
+            component = "src/orion/BoneSurface.cpp";
+            runtimeTest = "projects/LegStudy/PerformanceTests.cpp";
+        }
+    }
+
+    requirement <R587> parallelPose {
+        subject system : Orion;
+        doc /* Orion shall complete independent surface tasks before publication and propagate worker failures to the caller. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R587";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy parallelPose by player;
+    verification def ParallelPose {
+        subject sut : Orion;
+        doc /* Check independent outputs and an exception while other work remains. */
+        objective { verify parallelPose; }
+        @VerificationTrace {
+            requirementId = "R587";
+            subsystem = "parallelPose";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A failed or incomplete group cannot satisfy the publication condition.";
+            smtProof = "verification/smt/R587.py";
+            component = "src/orion/Deformation.cpp";
+            runtimeTest = "projects/LegStudy/PerformanceTests.cpp";
+        }
+    }
+
+    requirement <R588> poseCompute {
+        subject system : Orion;
+        doc /* Orion shall support compute shaders for weighted deformation, muscle displacement, normal reconstruction and bone queries with a processor fallback. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R588";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy poseCompute by player;
+    verification def PoseCompute {
+        subject sut : Orion;
+        doc /* Compare deformed positions, normals and bone queries with reference results. Compare the resolved pixels of a retained frame with an independent upload. Check optional alignment of unlit instrument graphics. Check the context without compute support. */
+        objective { verify poseCompute; }
+        @VerificationTrace {
+            requirementId = "R588";
+            subsystem = "poseCompute";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A weighted displacement with equal contributions preserves the common displacement.";
+            smtProof = "verification/smt/R588.py";
+            component = "src/orion/graphics/PoseCompute.cpp, src/orion/graphics/PoseShaders.cpp, src/orion/graphics/PoseShaders.h, src/orion/graphics/Program.h, src/orion/graphics/RendererImpl.h, src/orion/graphics/Shaders.cpp";
+            runtimeTest = "projects/LegStudy/PerformanceTests.cpp";
+        }
+    }
+
+    requirement <R589> posePublication {
+        subject system : Orion;
+        doc /* Orion shall mark the last fixed update for presentation while retaining all input steps. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R589";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy posePublication by player;
+    verification def PosePublication {
+        subject sut : Orion;
+        doc /* Drive eight ticks in one frame. Check one publication, paused steps and single ticks. */
+        objective { verify posePublication; }
+        @VerificationTrace {
+            requirementId = "R589";
+            subsystem = "posePublication";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "One index in a nonempty update batch equals the last index.";
+            smtProof = "verification/smt/R589.py";
+            component = "src/orion/Simulation.cpp";
+            runtimeTest = "projects/LegStudy/PerformanceTests.cpp";
+        }
+    }
+
+    requirement <R590> articulationRate {
+        subject system : Orion;
+        doc /* Leg Study shall sustain 60 distinct poses per second for each control on the reference graphics device. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R590";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy articulationRate by player;
+    verification def ArticulationRate {
+        subject sut : Orion;
+        doc /* Measure six moving series with synchronised rendering. Reject a stationary limb, an incomplete series and a slow series. */
+        objective { verify articulationRate; }
+        @VerificationTrace {
+            requirementId = "R590";
+            subsystem = "articulationRate";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "A complete timed sequence that meets its duration limit reaches the specified rate.";
+            smtProof = "verification/smt/R590.py";
+            component = "include/orion/Cadence.h, src/orion/Cadence.cpp, projects/LegStudy/Study.cpp";
+            runtimeTest = "projects/LegStudy/PerformanceTests.cpp";
         }
     }
 }

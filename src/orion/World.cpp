@@ -336,7 +336,8 @@ static bool sameSurfaceRuntime(const Surface& a, const Surface& b)
 
 bool Surface::operator==(const Surface& other) const
 {
-    return sameSurfaceAppearance(*this, other) && sameSurfaceRuntime(*this, other);
+    return sameSurfaceAppearance(*this, other) && sameSurfaceRuntime(*this, other)
+        && (alignOverlay == other.alignOverlay);
 }
 
 bool LightCone::accepts(double degrees) noexcept

@@ -261,6 +261,9 @@ struct Surface {
     float celShade { 0 }; ///< Runtime shadow strength for three light bands. Zero selects ordinary lighting.
     float outline { 0 }; ///< Runtime ink opacity for opaque contours. Zero disables the effect.
 
+    /// Runtime subpixel alignment for fully opaque, unlit overlay geometry.
+    bool alignOverlay { false };
+
     /// @brief Compare surface snapshots.
     /// @details Mesh identity avoids a scan of the shared vertex data.
     /// @param other Surface to compare.

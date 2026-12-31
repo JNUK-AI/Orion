@@ -114,6 +114,14 @@ Create an [orion::MusclePath](../include/orion/Muscle.h) from the bind skeleton 
 
 The result gives the sites in model space, the path length and a transverse scale. Multiply each radius by this scale to preserve the volume of a cylinder. The path rejects unrelated hierarchies, invalid indices and collapsed segments.
 
+For a muscle surface, use [orion::attach](../include/orion/Attachment.h) to blend a free vertex with a bone site. Give the site a joint index and a local offset in metres. Use a weight of one for a fixed attachment. Use zero to retain the free position.
+
+Use `orion::wrapTendon(start, end, guide)` for a spherical guide. Give the centre and positive radius in the same frame as the endpoints. Supply a transverse direction to select the side of a path through the centre. The route includes both endpoints. A clear path has two points.
+
+Build one `orion::BoneSurface` from each closed bone mesh with outward winding. Transform muscle samples into that bone frame. Use `sample(point)` for the signed gap in metres. Pass shared points, triangle indices and a non-negative margin to `separate`. An optional mask marks points that moved since the last contact check.
+
+Transform the corrected points back and calculate the normals. The solver uses discrete poses and a finite iteration count. Use `crosses(points, indices)` to check the final triangles for transverse crossings. A fully enclosed triangle can have a negative gap without a crossing.
+
 For elastic contact, supply one [orion::Tissue](../include/orion/Tissue.h) per body. Give it at least two sections and a positive transverse modulus in pascals. Put all bodies in one model frame. Each pair of adjacent sections bounds a span. Call `orion::tissueContacts(bodies)` for the indices, normal and projected depth of possible contacts between different bodies.
 
 Call `orion::settleTissues(bodies)` with the unloaded sections for the current pose. The result owns the deformed bodies and a pressure value in pascals for each section. The two attachment centres stay fixed. Use the result for the visible geometry and the skin envelope. Keep the unloaded input for the next pose.

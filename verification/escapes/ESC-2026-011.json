@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "escape_id": "ESC-2026-011",
+  "project": "Orion",
+  "observed_revision": "82bc234407863064dfe9318aa2805c51e5a09344",
+  "vanguard_revision": "929e0ef70f1894a70804e8ea76fa8ba9b658ed3d",
+  "environment": "Linux x86_64. The working tree included the Leg Study and the first five anatomical layers.",
+  "expected_behaviour": "The hamstrings must follow their pelvic attachment. Pelvic muscle surfaces must remain outside the bone as the femur moves.",
+  "actual_behaviour": "The path kept its origin. The nearest visible hamstring vertex moved to 23.57 mm from that origin. Adductor triangles crossed the pelvis. The rigid socket also crossed the femoral head in the neutral and reported poses.",
+  "reproduction": "Use 39 degrees of hip flexion, 15 degrees of adduction, 22 degrees of internal rotation and 12 degrees of knee flexion. Compare the displayed triangles with the pelvic mesh and the ischial marker. HipAttachments.StableOrigin and HipAttachments.PelvicClearance failed before the correction. HipAttachments.Socket detected the separate rigid overlap.",
+  "severity": "medium",
+  "violated_obligation": "R576",
+  "primary_cause": "ESC-TEST",
+  "secondary_causes": ["ESC-SPEC"],
+  "exposure_class": "pre_release",
+  "state": "closed",
+  "disposition": "fixed",
+  "verification_link": "projects/LegStudy/HipTests.cpp",
+  "evidence_refs": ["model/Orion.sysml", "verification/smt/R576.py", "verification/smt/R583.py", "src/orion/Attachment.cpp", "src/orion/BoneSurface.cpp", "tests/CoreAttachmentTests.cpp", "projects/LegStudy/Hip.cpp", "projects/LegStudy/Geometry.cpp", "projects/LegStudy/README.md"],
+  "prevention": "The first tests measured path endpoints and transverse change. They omitted the distance from the actual mesh to the attachment and the bone surface. R576 did not specify a contact test. Use weighted attachment sites and signed contact with crossing tests. Check an exterior triangle, an edge crossing with all vertices outside, a moving joint, the hip socket, the reported pose and independent controls. Reject combined rotations that would make the rigid bones intersect."
+}

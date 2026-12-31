@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "escape_id": "ESC-2026-012",
+  "project": "Orion",
+  "observed_revision": "82bc234407863064dfe9318aa2805c51e5a09344",
+  "vanguard_revision": "929e0ef70f1894a70804e8ea76fa8ba9b658ed3d",
+  "environment": "Linux x86_64. The working tree included Leg Study with the hip attachment solver. The Release build used the Radeon RX 9060 XT at 1440 by 900 pixels with four samples per pixel.",
+  "expected_behaviour": "The player must sustain 60 distinct poses per second as each leg control moves.",
+  "actual_behaviour": "Camera motion was smooth. The six moving series produced 19.08 to 20.88 completed poses per second. The simulation regenerated all surfaces at each fixed update. The revised solver passed all six timed series. Its slowest group of 60 completed frames ran at 71.82 poses per second.",
+  "reproduction": "Configure the Leg Study Release build. Run the check-articulation target with hardware rendering. Before the change, ArticulationRate.MovingFrames failed on each control over 600 samples.",
+  "severity": "medium",
+  "violated_obligation": "R574",
+  "primary_cause": "ESC-SPEC",
+  "secondary_causes": [
+    "ESC-TEST"
+  ],
+  "exposure_class": "pre_release",
+  "state": "closed",
+  "disposition": "fixed",
+  "verification_link": "projects/LegStudy/PerformanceTests.cpp",
+  "evidence_refs": [
+    "model/Orion.sysml",
+    "verification/smt/R590.py",
+    "src/orion/Cadence.cpp",
+    "projects/LegStudy/README.md",
+    "projects/LegStudy/Study.cpp"
+  ],
+  "prevention": "R574 specified manual control without a frame budget. The engine timing checks omitted articulation with contact. Apply R590 to a moving limb. Count completed frames with distinct geometry. Check each rolling group of 60 frames and the 95th percentile. Include a slow window and a stationary control."
+}

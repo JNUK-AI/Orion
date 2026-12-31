@@ -58,7 +58,8 @@ try {
             return 0;
         Clock::time_point now = Clock::now();
         double seconds        = smoke ? Orion::Step::seconds : std::chrono::duration<double>(now - last).count();
-        simulation.advance(seconds, desktop.movement(), desktop.controls(seconds, registry, simulation));
+        simulation.advance(
+            seconds, desktop.movement(), desktop.controls(seconds, registry, simulation), renderer.poseDevice());
         if (!simulation.world().sounds.empty())
             desktop.updateAmbience(simulation);
         last            = now;

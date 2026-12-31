@@ -1,0 +1,13 @@
+add_library(leg_study STATIC Controls.cpp Rig.cpp Muscles.cpp Geometry.cpp Hip.cpp Panel.cpp)
+target_link_libraries(leg_study PUBLIC Orion::Core PRIVATE orion_options)
+if(extension_source STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/Study.cpp")
+    target_link_libraries(project_module PRIVATE leg_study)
+else()
+    target_sources(leg_study PRIVATE Study.cpp)
+endif()
+
+file(GLOB atlas CONFIGURE_DEPENDS "atlas/*.obj" "atlas/ATTRIBUTION.md")
+foreach(asset IN LISTS atlas)
+    get_filename_component(name "${asset}" NAME)
+    configure_file("${asset}" "${CMAKE_BINARY_DIR}/LegStudy/${name}" COPYONLY)
+endforeach()

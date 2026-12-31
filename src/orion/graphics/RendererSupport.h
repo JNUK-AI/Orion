@@ -1,4 +1,6 @@
 #pragma once
+#include "PoseShaders.h"
+#include "Program.h"
 #include "Shaders.h"
 #include "VertexLayout.h"
 #include <orion/Renderer.h>
@@ -115,131 +117,6 @@ struct CameraDepth {
     /// @param other Source object.
     /// @return No result because assignment is deleted.
     CameraDepth& operator=(CameraDepth&& other) = delete;
-};
-
-/// @brief Compile one OpenGL shader stage.
-/// @details Deletes a failed shader and throws std::runtime_error containing the compiler log.
-/// @param type OpenGL stage enumeration.
-/// @param source Null-terminated GLSL source.
-/// @return Compiled shader handle whose deletion belongs to the caller.
-GLuint compile(GLenum type, const char* source)
-{
-    GLuint shader = glCreateShader(type);
-    glShaderSource(shader, 1, &source, nullptr);
-    glCompileShader(shader);
-    GLint ok = 0;
-    glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
-    if (!static_cast<bool>(ok)) {
-        char log[4096] { };
-        glGetShaderInfoLog(shader, static_cast<int>(sizeof(log)), nullptr, log);
-        glDeleteShader(shader);
-        throw std::runtime_error(log);
-    }
-    return shader;
-}
-
-/// @brief Own a linked program and its uniform cache.
-/// @details The creating context must remain current while using or destroying the program.
-class Program {
-public:
-    /// @brief Link vertex and fragment stages.
-    /// @details Releases intermediate handles on failure and reports shader diagnostics through
-    /// std::runtime_error.
-    /// @param vertex Null-terminated vertex shader source.
-    /// @param fragment Null-terminated fragment shader source.
-    Program(const char* vertex, const char* fragment)
-    {
-        GLuint program = glCreateProgram();
-        try {
-            for (auto [type, source] :
-                { std::pair(GL_VERTEX_SHADER, vertex), std::pair(GL_FRAGMENT_SHADER, fragment) }) {
-                GLuint stage = compile(static_cast<unsigned int>(type), source);
-                glAttachShader(program, stage);
-                glDeleteShader(stage);
-            }
-            glLinkProgram(program);
-            GLint ok = 0;
-            glGetProgramiv(program, GL_LINK_STATUS, &ok);
-            if (!static_cast<bool>(ok)) {
-                char log[4096] { };
-                glGetProgramInfoLog(program, static_cast<int>(sizeof(log)), nullptr, log);
-                throw std::runtime_error(log);
-            }
-            m_name = program;
-        } catch (...) {
-            glDeleteProgram(program);
-            throw;
-        }
-    }
-
-    /// @brief Release the linked program.
-    /// @details Deletes the OpenGL name on the current context.
-    ~Program()
-    {
-        glDeleteProgram(m_name);
-    }
-
-    /// @brief Disallow program copying.
-    /// @details One wrapper owns the linked program name.
-    /// @param other Source that would share the handle.
-    Program(const Program& other) = delete;
-
-    /// @brief Disallow program copy assignment.
-    /// @details Copying would duplicate ownership of the GL name.
-    /// @param other Proposed source program.
-    /// @return No result is available because assignment is deleted.
-    Program& operator=(const Program& other) = delete;
-
-    /// @brief Disable move construction.
-    /// @details The linked program belongs to one OpenGL context.
-    /// @param other Source object.
-    Program(Program&& other) = delete;
-    /// @brief Disable move assignment.
-    /// @details The linked program belongs to one OpenGL context.
-    /// @param other Source object.
-    /// @return No result because assignment is deleted.
-    Program& operator=(Program&& other) = delete;
-
-    /// @brief Activate the linked program.
-    /// @details Subsequent uniform updates and draws use this program until another is bound.
-    void use() const
-    {
-        glUseProgram(m_name);
-    }
-
-    /// @brief Look up a uniform location.
-    /// @details Queries the driver once per name and caches inactive locations as well.
-    /// @param key Uniform name in the linked shaders.
-    /// @return Uniform location or negative one for an inactive name.
-    GLint location(const std::string& key)
-    {
-        auto [it, added] = m_locations.try_emplace(key);
-        if (added)
-            it->second = glGetUniformLocation(m_name, key.c_str());
-        return it->second;
-    }
-
-    /// @brief Upload a matrix uniform.
-    /// @details The current program receives one column-major matrix without transposition.
-    /// @param key Shader uniform name.
-    /// @param matrix Matrix to upload.
-    void set(const std::string& key, const glm::mat4& matrix)
-    {
-        glUniformMatrix4fv(location(key), 1, GL_FALSE, glm::value_ptr(matrix));
-    }
-
-    /// @brief Upload a vector uniform.
-    /// @details Writes the three components to the currently bound program.
-    /// @param key Shader uniform name.
-    /// @param value Vector to upload.
-    void set(const std::string& key, glm::vec3 value)
-    {
-        glUniform3fv(location(key), 1, glm::value_ptr(value));
-    }
-
-private:
-    GLuint m_name; ///< Owned linked program name.
-    std::map<std::string, GLint> m_locations; ///< Cached locations including inactive uniforms.
 };
 
 /// @brief Cache one array of repeating material tiles on the current context.
@@ -436,12 +313,18 @@ public:
     /// @brief Upload and bind the mesh vertex inputs.
     /// @details The bound vertex array retains the buffer associations.
     /// @param mesh Immutable geometry borrowed during upload.
-    void uploadVertices(const Mesh& mesh)
+    /// @param streams Available device streams for this frame.
+    void uploadVertices(const Mesh& mesh, const PoseStreams& streams)
     {
         glGenVertexArrays(1, &m_array);
-        glGenBuffers(m_interleaved ? 1 : GLsizei(m_buffers.size()), m_buffers.data());
         glBindVertexArray(m_array);
-        if (m_interleaved) {
+        const PoseStreams::const_iterator ready = streams.find(mesh);
+        if (m_interleaved && (ready != streams.end())) {
+            glBindVertexBuffer(0, ready->second, 0, static_cast<int>(sizeof(Vertex)));
+        } else {
+            glGenBuffers(m_interleaved ? 1 : GLsizei(m_buffers.size()), m_buffers.data());
+        }
+        if (m_interleaved && (ready == streams.end())) {
             glBindBuffer(GL_ARRAY_BUFFER, m_buffers[0]);
             glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(mesh->size() * sizeof(Vertex)), mesh->data(), GL_STATIC_DRAW);
             glBindVertexBuffer(0, m_buffers[0], 0, static_cast<int>(sizeof(Vertex)));
@@ -471,7 +354,8 @@ public:
     /// transparent faces.
     /// @param mesh Non-null CPU mesh borrowed for upload.
     /// @param separateBinding Whether this context accepts numeric vertex offsets.
-    Geometry(const Mesh& mesh, bool separateBinding)
+    /// @param streams Prepared immutable vertex streams.
+    Geometry(const Mesh& mesh, bool separateBinding, const PoseStreams& streams)
         : m_interleaved(useInterleaved(mesh->size(), separateBinding))
     {
         // Partition once on upload. An all-opaque mesh keeps its single draw.
@@ -496,7 +380,7 @@ public:
             m_opaque.emplace_back(begin, count - begin);
 
         try {
-            uploadVertices(mesh);
+            uploadVertices(mesh, streams);
         } catch (...) {
             releaseBuffers();
             throw;

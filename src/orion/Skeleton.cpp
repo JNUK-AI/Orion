@@ -84,6 +84,13 @@ glm::quat bounded(glm::quat rotation, const JointLimit& limit)
 }
 }
 
+JointLimit JointLimit::calibratedHinge(glm::vec3 direction, float bindAngle, float lower, float upper)
+{
+    JointLimit limit { .axis = direction, .minimum = lower - bindAngle, .maximum = upper - bindAngle };
+    validateLimit(limit);
+    return limit;
+}
+
 Skeleton::Skeleton(std::vector<Joint> joints)
     : m_local(joints.size(), identity)
     , m_global(joints.size())

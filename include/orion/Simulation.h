@@ -6,6 +6,7 @@
 #include <set>
 
 namespace orion {
+class PoseDevice;
 /// @brief Immutable environment for a Play session.
 /// @details See Environment.h for sampling.
 class EnvironmentField;
@@ -40,6 +41,8 @@ struct Step {
     bool manual = false; ///< Explicit single step requested while paused.
     PhysicalClock clock { }; ///< Exact boundary for this update.
     PhysicalProfile physics = physicalProfileDefaultGravity(); ///< Frozen local conditions.
+    bool present            = true; ///< Last update before presentation or a manual step.
+    PoseDevice* device      = nullptr; ///< Optional device borrowed only during this tick.
 };
 
 /// @brief Update one runtime entity.
@@ -245,7 +248,8 @@ public:
     /// @param seconds Positive finite elapsed seconds, otherwise ignored.
     /// @param input Movement axes shared by the frame’s ticks.
     /// @param controls Frame look displacement and speed modifier.
-    void advance(double seconds, glm::vec3 input, Controls controls = { });
+    /// @param device Optional compute backend for this frame. The caller retains ownership.
+    void advance(double seconds, glm::vec3 input, Controls controls = { }, PoseDevice* device = nullptr);
 
     /// @brief Run one fixed tick while paused.
     /// @details Running and stopped sessions ignore this request.
@@ -267,7 +271,9 @@ private:
     /// incrementing time.
     /// @param input Movement axes for this tick.
     /// @param controls Look and speed for this tick.
-    void update(glm::vec3 input, Controls controls);
+    /// @param present True on the last fixed update before presentation.
+    /// @param device Borrowed pose device for this tick.
+    void update(glm::vec3 input, Controls controls, bool present, PoseDevice* device);
     unsigned m_pendingActions { 0 }; ///< Coalesced action presses awaiting a fixed tick.
     glm::vec2 m_pendingLook { 0 }; ///< Undispatched angular displacement in degrees.
     std::optional<PhysicalProfile> m_physics; ///< Immutable during Play.

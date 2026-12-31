@@ -18,19 +18,19 @@ find_package(OpenGL REQUIRED)
 
 add_library(orion_options INTERFACE)
 target_compile_options(orion_options INTERFACE -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor)
-add_library(orion_core STATIC
+add_library(orion_core STATIC src/orion/Cadence.cpp src/orion/Deformation.cpp
     src/orion/PhysicalProfile.cpp src/orion/PhysicalClock.cpp src/orion/PhysicalConstants.cpp
     src/orion/PhysicsEvidence.cpp src/orion/PhysicsReference.cpp src/orion/SolverLimits.cpp
     src/orion/World.cpp src/orion/Simulation.cpp src/orion/Utility.cpp src/orion/UtilityView.cpp src/orion/Hydraulics.cpp src/orion/HydraulicsValidate.cpp src/orion/Mesh.cpp
     src/orion/Project.cpp src/orion/Identity.cpp src/orion/Spatial.cpp src/orion/Schedule.cpp src/orion/FieldProvider.cpp src/orion/Evidence.cpp src/orion/Exchange.cpp src/orion/Residency.cpp src/orion/Replay.cpp src/orion/Assurance.cpp src/orion/Boundary.cpp src/orion/Scene.cpp src/orion/Measure.cpp src/orion/Envelope.cpp src/orion/Publication.cpp src/orion/Frame.cpp src/orion/Generation.cpp src/orion/GenerationFile.cpp src/orion/Routing.cpp src/orion/Supply.cpp src/orion/wastewater/Sewer.cpp src/orion/wastewater/Drainage.cpp src/orion/Operation.cpp src/orion/Works.cpp src/orion/OperatingBundle.cpp src/orion/Acceptance.cpp src/orion/Demand.cpp src/orion/Potable.cpp src/orion/wastewater/Foul.cpp src/orion/wastewater/Surface.cpp src/orion/wastewater/Treatment.cpp src/orion/Transfer.cpp src/orion/Continuity.cpp src/orion/WaterInterval.cpp src/orion/Commissioning.cpp src/orion/CommissioningReport.cpp src/orion/Validation.cpp src/orion/Assembly.cpp src/orion/Distribution.cpp src/orion/wastewater/Collection.cpp src/orion/wastewater/Storm.cpp
     src/orion/lettering/Glyph.cpp src/orion/Materials.cpp src/orion/texture/Sample.cpp
-    src/orion/Environment.cpp src/orion/EnvironmentRead.cpp src/orion/Transmission.cpp src/orion/Terrain.cpp src/orion/Character.cpp src/orion/Skeleton.cpp src/orion/Muscle.cpp src/orion/Tissue.cpp src/orion/SkinContact.cpp src/orion/Volume.cpp src/orion/Collision.cpp src/orion/CollisionReach.cpp src/orion/SurfaceCrossing.cpp src/orion/Motion.cpp src/orion/MeshBuilder.cpp src/orion/Navigation.cpp src/orion/Vehicle.cpp src/orion/VehicleDynamics.cpp)
+    src/orion/Environment.cpp src/orion/EnvironmentRead.cpp src/orion/Transmission.cpp src/orion/Terrain.cpp src/orion/Character.cpp src/orion/Skeleton.cpp src/orion/Anatomy.cpp src/orion/Attachment.cpp src/orion/BoneSurface.cpp src/orion/Muscle.cpp src/orion/Tissue.cpp src/orion/SkinContact.cpp src/orion/Volume.cpp src/orion/Collision.cpp src/orion/CollisionReach.cpp src/orion/SurfaceCrossing.cpp src/orion/Motion.cpp src/orion/MeshBuilder.cpp src/orion/Navigation.cpp src/orion/Vehicle.cpp src/orion/VehicleDynamics.cpp)
 target_compile_features(orion_core PUBLIC cxx_std_23)
 target_include_directories(orion_core PUBLIC include)
 target_link_libraries(orion_core PUBLIC orion_math PRIVATE yaml-cpp::yaml-cpp OpenSSL::Crypto orion_options)
 add_library(Orion::Core ALIAS orion_core)
 
-add_library(orion_graphics STATIC src/orion/graphics/Renderer.cpp src/orion/graphics/Shaders.cpp src/orion/graphics/ShadersLighting.cpp)
+add_library(orion_graphics STATIC src/orion/graphics/PoseCompute.cpp src/orion/graphics/PoseShaders.cpp src/orion/graphics/Renderer.cpp src/orion/graphics/Shaders.cpp src/orion/graphics/ShadersLighting.cpp)
 target_link_libraries(orion_graphics PUBLIC orion_core PRIVATE OpenGL::GL orion_options)
 add_library(Orion::Graphics ALIAS orion_graphics)
 
@@ -59,6 +59,9 @@ if(ORION_BUILD_HOSTS)
     target_link_libraries(project_module PUBLIC orion_core PRIVATE orion_options)
     if((BUILD_TESTING AND ORION_BUILD_DEMO_TESTS) OR extension_source STREQUAL "${PROJECT_SOURCE_DIR}/projects/ArmStudy/Study.cpp")
         add_subdirectory(projects/ArmStudy EXCLUDE_FROM_ALL)
+    endif()
+    if((BUILD_TESTING AND ORION_BUILD_DEMO_TESTS) OR extension_source STREQUAL "${PROJECT_SOURCE_DIR}/projects/LegStudy/Study.cpp")
+        add_subdirectory(projects/LegStudy EXCLUDE_FROM_ALL)
     endif()
     add_library(orion_desktop STATIC src/orion/desktop/Desktop.cpp)
     target_link_libraries(orion_desktop PUBLIC orion_graphics SDL2::SDL2 PRIVATE orion_options OpenGL::GL)
@@ -126,7 +129,7 @@ if(BUILD_TESTING)
     find_package(GTest CONFIG REQUIRED)
     include(GoogleTest)
     add_executable(core_tests tests/CoreTests.cpp tests/CorePhysics001Tests.cpp tests/CoreMotionTests.cpp tests/CoreVehicleTests.cpp tests/CoreTrafficTests.cpp tests/DataTests.cpp tests/ComponentTests.cpp tests/UtilityTests.cpp tests/HydraulicTests.cpp tests/ProcessTests.cpp tests/IncidentTests.cpp tests/GenerationTests.cpp tests/RoutingTests.cpp tests/SupplyTests.cpp tests/orion/wastewater/SewerTests.cpp tests/orion/wastewater/DrainageTests.cpp tests/OperationTests.cpp tests/ValidationTests.cpp tests/AssemblyTests.cpp tests/DistributionTests.cpp tests/orion/wastewater/CollectionTests.cpp tests/orion/wastewater/StormTests.cpp tests/WorksTests.cpp tests/OperatingBundleTests.cpp tests/AcceptanceTests.cpp tests/DemandTests.cpp tests/PotableTests.cpp tests/orion/wastewater/FoulTests.cpp tests/orion/wastewater/SurfaceTests.cpp tests/orion/wastewater/TreatmentTests.cpp tests/ContinuityTests.cpp tests/CommissioningTests.cpp tests/TransferTests.cpp)
-    target_sources(core_tests PRIVATE tests/CoreSkeletonTests.cpp tests/CoreTissueTests.cpp tests/CoreCollisionTests.cpp tests/CorePhysics002Tests.cpp tests/CoreLegacyTests.cpp tests/CoreIdentityTests.cpp tests/CoreSpatialTests.cpp tests/CoreScheduleTests.cpp tests/CoreFieldTests.cpp tests/CoreExchangeTests.cpp tests/CoreResidencyTests.cpp tests/CoreAssuranceTests.cpp tests/CoreBoundaryTests.cpp tests/CoreSceneTests.cpp)
+    target_sources(core_tests PRIVATE tests/CoreAnatomyTests.cpp tests/CoreAttachmentTests.cpp tests/CoreSkeletonTests.cpp tests/CoreTissueTests.cpp tests/CoreCollisionTests.cpp tests/CorePhysics002Tests.cpp tests/CoreLegacyTests.cpp tests/CoreIdentityTests.cpp tests/CoreSpatialTests.cpp tests/CoreScheduleTests.cpp tests/CoreFieldTests.cpp tests/CoreExchangeTests.cpp tests/CoreResidencyTests.cpp tests/CoreAssuranceTests.cpp tests/CoreBoundaryTests.cpp tests/CoreSceneTests.cpp)
     target_link_libraries(core_tests PRIVATE orion_core GTest::gtest_main orion_options)
     gtest_discover_tests(core_tests DISCOVERY_MODE PRE_TEST PROPERTIES LABELS "unit")
     if(ORION_BUILD_DEMO_TESTS AND EXISTS "${PROJECT_SOURCE_DIR}/projects/Courageous/CMakeLists.txt")
@@ -141,6 +144,13 @@ if(BUILD_TESTING)
         if(ORION_BUILD_DEMO_TESTS)
             target_sources(graphics_tests PRIVATE projects/ArmStudy/StudyTests.cpp projects/ArmStudy/PressureTests.cpp)
             target_link_libraries(graphics_tests PRIVATE arm_study)
+            target_sources(graphics_tests PRIVATE projects/LegStudy/StudyTests.cpp projects/LegStudy/LayerTests.cpp projects/LegStudy/HipTests.cpp projects/LegStudy/PerformanceTests.cpp)
+            target_link_libraries(graphics_tests PRIVATE leg_study)
+            add_custom_target(check-articulation
+                COMMAND "${CMAKE_COMMAND}" -E env SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy
+                    ORION_ARTICULATION_BENCHMARK=1 $<TARGET_FILE:graphics_tests>
+                    "--gtest_filter=ArticulationRate.*:PoseCompute.*:PosePublication.*:PoseDependencies.*:ParallelPose.*:ContactReuse.*"
+                DEPENDS graphics_tests player USES_TERMINAL VERBATIM)
         endif()
         if(ORION_PUTTING_LIVE)
             target_sources(graphics_tests PRIVATE projects/PuttingChallenge/PlaybackTests.cpp)

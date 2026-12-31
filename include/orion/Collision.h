@@ -75,6 +75,17 @@ struct ReachGoal final {
 /// @return True when the accepted pose meets every separation and the requested tolerance.
 bool reachAvoiding(Skeleton& pose, const ReachGoal& goal, std::span<const CollisionPair> pairs);
 
+/// @brief Represent a triangle in a common frame.
+/// @details Each corner uses Cartesian coordinates in metres.
+using CollisionTriangle = std::array<glm::vec3, 3>;
+
+/// @brief Test a pair of triangles for a transverse crossing.
+/// @details Exclude coplanar contact and common edges.
+/// @param first First triangle in metres.
+/// @param second Second triangle in the same frame.
+/// @return True for a common interior segment.
+bool trianglesCross(const CollisionTriangle& first, const CollisionTriangle& second);
+
 /// @brief Capture transformed triangles for surface intersection queries.
 /// @details The snapshot owns its triangles. Queries detect transverse crossings.
 /// Coplanar contact and complete containment are outside this surface test.
@@ -107,9 +118,24 @@ private:
     /// @brief Cache one facet and its spatial bounds.
     /// @details Corners use the common frame in metres.
     struct Face final {
-        std::array<glm::vec3, 3> points; ///< Triangle corners.
+        CollisionTriangle points; ///< Triangle corners.
         Bounds bounds; ///< Conservative bounds.
     };
+    /// @brief Group adjacent triangles for conservative rejection.
+    /// @details The half-open index range remains valid when the surface is copied.
+    struct Group final {
+        Bounds bounds; ///< Combined extent.
+        std::size_t first; ///< First face.
+        std::size_t end; ///< Past the last face.
+    };
+    /// @brief Check the faces in two overlapping groups.
+    /// @details Retain the exact crossing predicate for every candidate pair.
+    /// @param group Face range in this surface.
+    /// @param other Opposing surface.
+    /// @param range Face range in the opposing surface.
+    /// @return True for a transverse crossing.
+    [[nodiscard]] bool intersects(const Group& group, const CollisionSurface& other, const Group& range) const;
+    std::vector<Group> m_groups; ///< Bounds of consecutive face groups.
     Bounds m_bounds { }; ///< Bounds of the full surface.
     std::vector<Face> m_faces; ///< Transformed triangles in source order.
 };

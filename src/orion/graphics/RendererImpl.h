@@ -1,10 +1,14 @@
 #pragma once
+#include "PoseShaders.h"
 #include "RendererTargets.h"
 
 namespace orion::graphics {
 /// @brief Manage context-local renderer resources.
 /// @details Keeps OpenGL types, shader programs and mesh caches inside the graphics implementation.
 struct Renderer::Impl {
+    PoseStreams streams; ///< Context-local streams for immutable pose frames.
+    std::unique_ptr<PoseDevice> device = makeCompute(streams); ///< Optional compute shaders.
+
     const bool separateBinding
         = supportsFeature(3, "GL_ARB_vertex_attrib_binding"); ///< Numeric vertex offsets available.
     const bool nativeDepth
@@ -194,7 +198,7 @@ struct Renderer::Impl {
             const Mesh& mesh = item.surface.mesh;
             if (!mesh)
                 continue;
-            const Geometry& geometry = cache.try_emplace(mesh, mesh, separateBinding).first->second;
+            const Geometry& geometry = cache.try_emplace(mesh, mesh, separateBinding, streams).first->second;
             if ((item.surface.celShade <= 0) && (geometry.casts() || !geometry.translucent().empty()))
                 needsLighting = true;
             if (geometry.casts()) {
@@ -311,6 +315,12 @@ struct Renderer::Impl {
     void bindSurface(const Draw& item, const Geometry& geometry)
     {
         material.set("model", item.model);
+        // In normalised device coordinates the viewport spans two units.
+        constexpr float halfGrid = 8;
+        const float scale
+            = item.surface.alignOverlay && !geometry.casts() && geometry.translucent().empty() ? halfGrid : 0.F;
+        glUniform2f(
+            material.location("subpixelGrid"), static_cast<float>(width) * scale, static_cast<float>(height) * scale);
         glUniform4fv(material.location("foliageFade"), 1, glm::value_ptr(item.surface.foliageFade));
         glUniform2fv(material.location("coverageBand"), 1, glm::value_ptr(item.coverageBand));
         material.set("albedo", item.surface.color);
@@ -648,7 +658,7 @@ struct Renderer::Impl {
         if (inspecting) {
             for (const Draw& item : *frame.inspection) {
                 if (item.surface.mesh)
-                    cache.try_emplace(item.surface.mesh, item.surface.mesh, separateBinding);
+                    cache.try_emplace(item.surface.mesh, item.surface.mesh, separateBinding, streams);
             }
             glDepthRange(split, 1);
             drawSurfaces(*frame.inspection, view);

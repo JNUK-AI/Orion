@@ -54,6 +54,12 @@ See [Model control](docs/ModelControl.md) for the MCP protocol, client setup and
 
 Run the [interactive arm study](projects/ArmStudy/README.md) in the player. Flex the elbow and turn the forearm. Press **3** to inspect the radius, ulna and muscle attachments. Press **3** three times from reset to see tissue pressure through the skin. The scale and peak reading use kilopascals. Remove the sleeve and compare the skinning methods, volume and contact limit.
 
+Run the [right leg study](projects/LegStudy/README.md) to pose the hip, knee, ankle and toes. Select an axis with **1** to **6**. Hold **A** or **D** to change the angle. Press **Q** or **E** to compare presets at the same pose. Use **Shift** with **1** to **6** to select bones, superficial muscles, tendons, fascia, skin or deep muscles. Repeat the shortcut to toggle the layer.
+
+Press **Shift+2** twice from the initial pose to see the six deep hip rotators.
+
+Hold **A** or **D** to adjust the opacity of the selected layer. For example, press **Shift+4** twice to hide the iliotibial tract and inspect the muscle below it.
+
 Press **5** in the surface view and hold **Q** or **E** to inspect skin pressure, shear force and slip at the elbow.
 
 ## Explore HMS Courageous
