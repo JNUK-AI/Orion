@@ -17,12 +17,18 @@ import sys
 
 assert sys.executable == os.environ["EXPECTED_PYTHON"]
 assert sys.argv[1:] == ["hook-run", "pre-push", os.getcwd()]
+assert os.environ.get("CTEST_PARALLEL_LEVEL") == os.environ["EXPECTED_JOBS"]
+assert os.environ.get("LP_NUM_THREADS") == os.environ["EXPECTED_MESA"]
 sys.exit(int(os.environ["GATE_RESULT"]))
 PY
 
 export EXPECTED_PYTHON="$python" GATE_RESULT=0
+unset CTEST_PARALLEL_LEVEL LP_NUM_THREADS
+export EXPECTED_JOBS=3 EXPECTED_MESA=2
 printf '%s\n%s\n' "$python" "$fixture/tools/vanguard/vanguard.py" >build/dev/pre-push.paths
+cp "$(dirname "$hook")/../vanguard.toml" .
 "$hook"
+export CTEST_PARALLEL_LEVEL=1 LP_NUM_THREADS=1 EXPECTED_JOBS=1 EXPECTED_MESA=1
 export GATE_RESULT=17
 result=0
 "$hook" || result=$?
@@ -33,3 +39,6 @@ grep -q 'cmake --preset dev' error
 mv build/dev/saved.paths build/dev/pre-push.paths
 export GATE_RESULT=0
 "$hook"
+sed -i '/^\[code_standards\]/,/^\[ste100\]/s/^enforce_in_sysml_verify = true/enforce_in_sysml_verify = false/' vanguard.toml
+if "$hook" 2>error; then exit 1; fi
+grep -q 'code-standards' error

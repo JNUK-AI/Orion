@@ -105,6 +105,23 @@ The hooks use the `[hooks]` policy in [vanguard.toml](vanguard.toml). The instal
 
 The pre-push hook reads the Python and Vanguard paths from `build/dev/pre-push.paths`. CMake refreshes this file whenever you configure the dev preset. Select a Python environment with NumPy and Shapely for the feature tests. For example, run `cmake --preset dev -DPython3_EXECUTABLE=/path/to/venv/bin/python`. You can then push from any shell without activating that environment.
 
+### Incremental verification
+
+Build the current sources before you verify them. For a local change, run the focused tests in [AGENTS.md](AGENTS.md). Run the complete checks before handoff. To check the push locally without contacting a remote, run `bash .git/hooks/pre-push` from the repository root.
+
+The hook defaults to three CTest jobs and two Mesa threads per process. Set `CTEST_PARALLEL_LEVEL` and `LP_NUM_THREADS` to change these limits. Vanguard uses eight workers for Clang analysis, proofs and instrumented builds. The push runs the full standards scan inside `sysml-verify`. The launcher rejects a configuration that omits this check. The pre-commit and standalone checks remain independent.
+
+The hook can reuse the last passing test matrix when Vanguard validates the manifest, source revision and changes, configuration, toolchain, gate list and report hashes. A commit changes the source identity. To reuse the matrix on push, verify **after** the commit. Changes to build options or external dependencies can fall outside this identity. In that case rebuild the affected targets and run a fresh check.
+
+Vanguard stores successful proof results in `build/dev/.vanguard_cache`. The [compiler launcher](tools/verification/compiler) uses the system GCC and Clang. If `/usr/bin/ccache` is available, it caches individual objects under `build/ccache` by default. It always runs the linker and recompiles multi-source fuzz targets. The coverage, sanitiser and fuzz tests still run on each fresh matrix.
+
+For a fresh matrix with proof and compiler caches disabled, use the build target directly. Run these commands in sequence because the gates share reports.
+
+```sh
+cmake --build --preset dev
+CTEST_PARALLEL_LEVEL=3 LP_NUM_THREADS=2 VANGUARD_NO_CACHE=1 cmake --build --preset dev --target verify_all
+```
+
 Use the Vanguard CLI commands directly during development.
 
 ```sh

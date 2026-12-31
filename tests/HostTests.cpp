@@ -162,6 +162,13 @@ TEST(SourceChecks, ChecksProjectInventory)
     EXPECT_EQ(run(CMAKE_PATH, "-DCASE=inventory", "-P" SOURCE_FIXTURE), 0);
 }
 
+/// @brief Check the push policy and the inputs of incremental verification builds.
+/// @details Exercise the configured compilers with a library and two source files in a temporary directory.
+TEST(SourceChecks, VerificationPolicy)
+{
+    EXPECT_EQ(run(PYTHON_PATH, "-B", ORION_ROOT "/tests/test_verification_policy.py"), 0);
+}
+
 /// @brief Check deduction rules in a newly added source.
 /// @details Exercises permitted declarations, invalid uses and a subsequent repair in the same build tree.
 TEST(SourceChecks, RejectsAmbiguousAutoAndAcceptsRepairs)

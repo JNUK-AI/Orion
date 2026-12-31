@@ -7,5 +7,16 @@ if [[ ! -r "$paths" ]] || ! mapfile -t tools <"$paths" ||
     echo 'Missing Orion verification tools. Run cmake --preset dev with a Python environment containing NumPy and Shapely.' >&2
     exit 1
 fi
-export PYTHONDONTWRITEBYTECODE=1
+export PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+export CTEST_PARALLEL_LEVEL=${CTEST_PARALLEL_LEVEL:-3} LP_NUM_THREADS=${LP_NUM_THREADS:-2}
+# The mandatory standards check runs inside sysml-verify, even on a matrix cache hit.
+"${tools[0]}" - <<'PY'
+import tomllib
+
+with open("vanguard.toml", "rb") as manifest:
+    policy = tomllib.load(manifest)
+if (policy["code_standards"].get("enforce_in_sysml_verify") is not True
+        or "sysml-verify" not in policy["hooks"]["pre_push"]["gates"]):
+    raise SystemExit("Orion requires code-standards inside sysml-verify before push.")
+PY
 exec "${tools[0]}" "${tools[1]}" hook-run pre-push "$PWD"

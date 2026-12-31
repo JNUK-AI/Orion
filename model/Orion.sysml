@@ -3339,6 +3339,9 @@ package OrionDesign {
                Require explicit types except for obvious typed initializers,
                iterators, structured bindings and lambda closures.
                The source checks shall detect public headers outside the documentation compiler input.
+               Each push shall check all first-party source files against the coding standards once.
+               The verification build shall link the current libraries and compile all inputs
+               of each test that uses more than one source file in a single compiler command.
                Embedded consumers shall have no build-time checking dependency. */
         @NormativeRef {
             'standard' = "Orion Architecture";
@@ -3802,6 +3805,8 @@ package OrionDesign {
                inside comments and string literals.
                Compare the build and style inventories. Include proof sources
                and reject files from the separate Vanguard repository.
+               Check that the push runs the standards gate once. Change only a library or
+               a second source file and check that the test executable uses the new value.
                Compare all public headers with the compiler dependencies of the documentation profile. */
         objective { verify sourceChecks; }
         @VerificationTrace {
@@ -3811,7 +3816,7 @@ package OrionDesign {
             targetPhase = "Model invariant";
             proofScope = "Missing parameter documentation prevents a declaration from passing the source gate.";
             smtProof = "verification/smt/R19.py";
-            component = "cmake/CheckSource.py, cmake/SourceChecks.cmake, tests/doxygen/IncludeUmbrella.cpp, tests/test_header_inventory.py";
+            component = "cmake/CheckSource.py, cmake/SourceChecks.cmake, tests/doxygen/IncludeUmbrella.cpp, tests/test_header_inventory.py, tests/test_verification_policy.py, vanguard.toml";
             runtimeTest = "tests/HostTests.cpp";
         }
     }

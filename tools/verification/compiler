@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Preserve the system compiler for each gate. Cache single objects, never links.
+set -euo pipefail
+case ${0##*/} in
+    g++|clang++) compiler=/usr/bin/${0##*/} ;;
+    *) exit 2 ;;
+esac
+if [[ ${VANGUARD_NO_CACHE:-0} != 1 && -x /usr/bin/ccache ]]; then
+    for argument in "$@"; do
+        if [[ $argument == -c ]]; then
+            # Hash the preprocessed input and compiler contents, including header changes.
+            export CCACHE_DIR=${CCACHE_DIR:-"$PWD/build/ccache"}
+            export CCACHE_TEMPDIR=${CCACHE_TEMPDIR:-"$CCACHE_DIR/tmp"}
+            export CCACHE_COMPILERCHECK=content CCACHE_NODIRECT=1
+            exec /usr/bin/ccache "$compiler" "$@"
+        fi
+    done
+fi
+exec "$compiler" "$@"

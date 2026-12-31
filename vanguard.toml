@@ -66,6 +66,8 @@ cpp_enum = "UtilityBlock"
 ordinal_fallback = true
 
 [proofs]
+cache = true
+workers = 8
 forbid_shared_leaf_smt_proof = true
 require_formal_enum_coverage = true
 bmc_overflow_check = true
@@ -169,6 +171,7 @@ enforce_assignment_alignment = true
 cpp_assignment_align_min_run = 3
 cpp_standard = "c++23"
 use_clang_ast = true
+clang_workers = 8
 enforce_namespace_matches_directory = true
 namespace_strip_prefix = "orion"
 architecture_sysml = "model/Orion.sysml"
@@ -251,8 +254,11 @@ ast_profiles = [
 ]
 
 [coverage]
+# Relink against the current liborion_core.a even when all test objects are unchanged.
+cache = false
+workers = 8
 test_glob = "tests/Core*Tests.cpp"
-compiler = "/usr/bin/g++"
+compiler = "tools/verification/g++"
 gcov_bin = "/usr/bin/gcov"
 flags = ["-std=c++23", "--coverage", "-O0", "-g", "-Wall", "-Wextra", "-Wpedantic"]
 include_dirs = ["include", "build/dev/vendor/glm-9f3174561fd26904b23f0db5e560971cbf9b3cbda0b280f04d5c379d03bf234c/glm-1.0.1"]
@@ -266,8 +272,11 @@ min_file_line_pct = 90.0
 timeout_s = 120.0
 
 [sanitisers]
+# A single Clang depfile does not cover every source in a multi-source fuzz build.
+cache = false
+workers = 8
 forbid_ndebug_in_sanitisers = true
-compiler = "/usr/bin/clang++"
+compiler = "tools/verification/clang++"
 include_dirs = ["include", "build/dev/vendor/glm-9f3174561fd26904b23f0db5e560971cbf9b3cbda0b280f04d5c379d03bf234c/glm-1.0.1"]
 require_all_fuzz_globs = ["tests/fuzz/*.cpp"]
 require_fuzz_assertions = true
@@ -521,4 +530,5 @@ gates = ["format", "ste100", "code-standards", "dag"]
 gates = ["commit-report"]
 
 [hooks.pre_push]
-gates = ["sysml-verify", "code-standards"]
+# sysml-verify runs code-standards and propagates failures. The launcher checks this policy.
+gates = ["sysml-verify"]

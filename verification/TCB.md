@@ -9,6 +9,14 @@ Reject unknown results, orphan proofs and vacuous controls.
 
 TLC must visit at least two distinct states. History exhaustion assumes that only undo and stuttering remain, with weak fairness for undo. It does not assume that users always undo.
 
+### Local verification caches
+
+Use only trusted local build directories. Vanguard checks the toolchain lock and audits proof hygiene before it reuses a passing proof. The cache key covers the lock, relevant proof settings and recognised proof inputs. Orion uses standalone Z3 modules, TLC specifications with standard modules and ESBMC harnesses with quoted local includes. Review input discovery before adding generated inputs, indirect Python imports or other dependencies. Use the [fresh verification command](../CONTRIBUTING.md#incremental-verification) after such changes or a verifier upgrade.
+
+The push can reuse a passing matrix with matching provenance. This check does not establish that a binary matches the current CMake options. Build the intended configuration first. The standards scan runs on every push. The `R19` runtime checks cover the push policy, a changed archive and a changed secondary source. Its SMT proof covers documentation only.
+
+Keep Vanguard's coverage and sanitiser build caches off at revision `929e0ef`. A link command can stay the same when the contents of an archive change. A single Clang dependency file can omit the other sources of a fuzz target. The compiler launcher limits optional cache use to individual objects and hashes the compiler and preprocessed input.
+
 ## What the matrix establishes
 
 Each requirement has one machine-checked property in its SysML `proofScope`. The [Z3 modules](smt/) encode those properties manually. A verified row applies to that scope. The solver checks the model under the listed `domain` assumptions. It does not derive the equations from the implementation or verify every clause of the natural-language requirement.
