@@ -11,6 +11,7 @@
 #include <glm/matrix.hpp>
 #include <memory>
 #include <numbers>
+#include <optional>
 #include <orion/Skeleton.h>
 #include <orion/World.h>
 #include <stdexcept>
@@ -120,6 +121,11 @@ void Skeleton::propagate(std::size_t first)
         m_positions.at(index)
             = joint.parent ? position(*joint.parent) + orientation(*joint.parent) * joint.offset : joint.offset;
     }
+}
+
+std::optional<std::size_t> Skeleton::parent(std::size_t index) const
+{
+    return m_joints->at(index).parent;
 }
 
 void Skeleton::reset()

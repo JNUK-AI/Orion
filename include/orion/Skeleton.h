@@ -42,6 +42,12 @@ public:
     /// @details Set all rotation deltas to the identity.
     void reset();
 
+    /// @brief Read the parent of a joint.
+    /// @details Return no index for the root. Throw std::out_of_range for an unknown joint.
+    /// @param index Joint to inspect.
+    /// @return Parent index or an empty optional.
+    std::optional<std::size_t> parent(std::size_t index) const;
+
     /// @brief Set a local rotation relative to rest.
     /// @details Enforce the joint limit and propagate the result. Reject an invalid quaternion with
     /// std::invalid_argument.

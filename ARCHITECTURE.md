@@ -80,6 +80,12 @@ Both hosts use [AmbientMixer](include/orion/Desktop.h). The device callback rend
 
 For `R558` to `R561`, [Skeleton](include/orion/Skeleton.h) owns the joint hierarchy and its current pose in Orion Core. The project supplies the bind pose, motion cues, targets and mesh weights. Forward kinematics composes constrained local rotations from parent to child. Inverse kinematics solves two links in the plane of a bend guide. Each solve returns the remaining target error in metres.
 
+For `R562` to `R565`, [collision queries](include/orion/Collision.h) operate in a common frame in Orion Core. The signed gap of two capsules includes their radii. A project selects pairs of joints or fixed obstacles and a clearance margin for each pair. Adjacent links can share a pivot.
+
+The solver checks each proposed pose against the selected pairs. It tries the preferred elbow direction first. If necessary, it searches around the target axis. A failed search leaves the pose unchanged.
+
+The [surface test](src/orion/SurfaceCrossing.cpp) stores transformed triangles. It checks the bounds of the surfaces and faces before it tests for a crossing. Two triangles can share a corner without crossing. Count a corner on the plane once when constructing the intersection interval. This test lets a project verify the final mesh independently of the capsules used for motion.
+
 [Skin](src/orion/Skeleton.cpp) combines the posed joint matrices with inverse bind matrices on the CPU. Each output mesh is an immutable snapshot. The renderer, shadows and picking all use the same vertices. No graphics context or change to the world file format is necessary. [Putting Challenge](projects/PuttingChallenge/Action.cpp) uses this path for the shirt and trousers. It uses joint transforms for rigid attachments.
 
 [Navigation](include/orion/Navigation.h) provides rectangular and convex footprint collision queries, stair flights with optional handrail clearance, sliding and hinged doors and passenger lifts. The world system owns each mechanism for one simulation session. A hinged door manages its own proximity thresholds and drive. A lift route coordinates a drive across successive landings. [Courageous](projects/Courageous/Portals.cpp) binds the drives to ship entities and controls, checks aircraft interlocks and publishes the resulting travel fractions for lighting and walking. Its [layout](projects/Courageous/Layout.h) defines the deck outlines, labelled stair routes and stepped lift wells.
@@ -563,6 +569,7 @@ Each requirement below has a scoped [symbolic proof](verification/smt/) and a ru
 | `R08` and linked module coverage for `R03` | [Real OpenGL readback and project behaviours](tests/GraphicsTests.cpp) |
 | `R556` and `R557` | [Light bands, contours and picking](tests/GraphicsLightingTests.cpp) |
 | `R558` to `R561` | [Rigid chains, limits, reach and weighted vertices](tests/CoreSkeletonTests.cpp) |
+| `R562` to `R565` | [Capsule gaps, surface crossings, pose clearance and constrained reach](tests/CoreCollisionTests.cpp) |
 | `R09`–`R10` and `R16` | [Editor interaction, independent player processes and launcher arguments](tests/HostTests.cpp) plus [device playback and recovery](tests/GraphicsTests.cpp) |
 | `R12`–`R16` | [Protocol, edits, preview, save scope and launcher](tests/ControlTests.cpp) and [end-to-end stdio](tests/Mcp.cmake) |
 | `R18` | [Desktop mouse capture](src/orion/desktop/Desktop.cpp) and [focus, camera and motion tests](tests/GraphicsTests.cpp) |

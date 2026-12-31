@@ -14036,4 +14036,112 @@ package OrionDesign {
             runtimeTest = "tests/CoreSkeletonTests.cpp";
         }
     }
+    requirement <R562> capsuleContact {
+        subject system : Orion;
+        doc /* Orion shall measure signed clearance between finite capsules including point axes. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R562";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy capsuleContact by player;
+    verification def CapsuleContact {
+        subject sut : Orion;
+        doc /* Check crossing, parallel, separated, touching and degenerate axes. Reject invalid input. */
+        objective { verify capsuleContact; }
+        @VerificationTrace {
+            requirementId = "R562";
+            subsystem = "capsuleContact";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "The signed gap is negative exactly when the centre distance is less than the sum of the radii.";
+            smtProof = "verification/smt/R562.py";
+            component = "include/orion/Collision.h, src/orion/Collision.cpp";
+            runtimeTest = "tests/CoreCollisionTests.cpp";
+        }
+    }
+    requirement <R563> surfaceCrossing {
+        subject system : Orion;
+        doc /* Orion shall detect transverse crossings between transformed triangle surfaces. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R563";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy surfaceCrossing by player;
+    verification def SurfaceCrossing {
+        subject sut : Orion;
+        doc /* Check proper crossings, transforms, disjoint surfaces, coplanar contact, shared vertices and invalid input. */
+        objective { verify surfaceCrossing; }
+        @VerificationTrace {
+            requirementId = "R563";
+            subsystem = "surfaceCrossing";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "Strictly separated projections of two intervals exclude a shared coordinate.";
+            smtProof = "verification/smt/R563.py";
+            component = "include/orion/Collision.h, src/orion/SurfaceCrossing.cpp";
+            runtimeTest = "tests/CoreCollisionTests.cpp";
+        }
+    }
+    requirement <R564> poseClearance {
+        subject system : Orion;
+        doc /* Orion shall measure the least clearance of selected capsule pairs attached to joints or fixed in model space. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R564";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy poseClearance by player;
+    verification def PoseClearance {
+        subject sut : Orion;
+        doc /* Check moving non-adjacent links, model obstacles and explicit clearance margins. */
+        objective { verify poseClearance; }
+        @VerificationTrace {
+            requirementId = "R564";
+            subsystem = "poseClearance";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "The smaller of two signed gaps is non-negative exactly when both gaps permit the pose.";
+            smtProof = "verification/smt/R564.py";
+            component = "include/orion/Collision.h, src/orion/Collision.cpp";
+            runtimeTest = "tests/CoreCollisionTests.cpp";
+        }
+    }
+    requirement <R565> collisionAwareReach {
+        subject system : Orion;
+        doc /* Orion shall search alternate bend directions for a constrained two-link reach and preserve the previous pose on failure. */
+        @NormativeRef {
+            'standard' = "Orion Architecture";
+            volume = "Character motion";
+            clause = "R565";
+            normType = "shall";
+            uri = "ARCHITECTURE.md";
+        }
+    }
+    assert satisfy collisionAwareReach by player;
+    verification def CollisionAwareReach {
+        subject sut : Orion;
+        doc /* Check self-collision avoidance, obstacle clearance, unchanged free motion and blocked or invalid requests. */
+        objective { verify collisionAwareReach; }
+        @VerificationTrace {
+            requirementId = "R565";
+            subsystem = "collisionAwareReach";
+            status = "verified";
+            targetPhase = "Model invariant";
+            proofScope = "An accepted candidate satisfies both the reach tolerance and the clearance bound. A rejected candidate preserves the previous coordinate.";
+            smtProof = "verification/smt/R565.py";
+            component = "include/orion/Collision.h, src/orion/CollisionReach.cpp";
+            runtimeTest = "tests/CoreCollisionTests.cpp";
+        }
+    }
 }

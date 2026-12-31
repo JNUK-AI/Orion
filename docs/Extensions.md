@@ -108,6 +108,29 @@ Assign `skin.deform(arm)` to the runtime surface mesh after each pose change. Th
 
 See the [garment panels](../projects/PuttingChallenge/Golfer.cpp), [joint hierarchy and poses](../projects/PuttingChallenge/Action.cpp) and [live mesh publication](../projects/PuttingChallenge/Live.cpp).
 
+## Avoid collisions during a reach
+
+Use [Collision.h](../include/orion/Collision.h) in the simulation. Define each capsule with two end points and a radius in metres. Use equal end points for a sphere. The signed gap from `capsuleGap` is negative for penetration and zero at contact.
+
+Attach a collider to a joint in its local frame. Omit the joint for a fixed obstacle in model coordinates. Include pairs on separate branches for self-collision checks. Leave adjacent links free to share their pivot. For the arm above, this example keeps the forearm away from a post.
+
+```cpp
+const orion::Collider forearm { .joint = 1,
+    .shape = { .end = { 0, -.29F, 0 }, .radius = .04F } };
+const orion::Collider post { .shape = { .start = { .1F, -.5F, .25F },
+    .end = { .1F, .2F, .25F }, .radius = .05F } };
+const std::array pairs { orion::CollisionPair {
+    .first = forearm, .second = post, .margin = .005F } };
+const orion::ReachGoal goal { .joint = 2,
+    .target = { .2F, -.4F, .1F }, .guide = { 0, 0, 1 } };
+const bool reached = orion::reachAvoiding(arm, goal, pairs);
+const double clearance = orion::poseClearance(arm, pairs);
+```
+
+Use `goal.approach` to limit the angle of the last link to a specified direction. Supply `goal.orientation` to turn the end joint subject to its limits. The solver samples bend directions at intervals of 5 degrees and refines the first clear result. On failure the arm keeps its previous pose. A narrow clear interval can fall between samples. Handle failure before moving an attachment to the requested target.
+
+For a separate mesh check, construct a `CollisionSurface` from each mesh and its model matrix after deformation. Call `first.crosses(second)` to detect a transverse crossing in the two snapshots. Shared points, tangency, coplanar faces and complete containment do not count as crossings. Neither query tests the motion between poses.
+
 ## Compose a walkable structure
 
 [Navigation.h](../include/orion/Navigation.h) uses metres, Y up and eye positions in world coordinates. Define a `WalkerShape` for eye height, horizontal radius, maximum step and required headroom. The collision queries assume short steps. Subdivide long moves to avoid skipping obstacles.

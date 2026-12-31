@@ -5,6 +5,7 @@
 #include <orion/Assembly.h>
 #include <orion/Character.h>
 #include <orion/Collection.h>
+#include <orion/Collision.h>
 #include <orion/Commissioning.h>
 #include <orion/Continuity.h>
 #include <orion/Control.h>

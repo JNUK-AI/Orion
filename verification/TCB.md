@@ -27,6 +27,10 @@ They do not certify a complete survey. Runtime tests check actual parsing, mesh 
 
 `R558` proves length preservation for one planar rotation with a unit sine and cosine pair. `R559` checks a scalar hinge interval. `R560` checks the attainable radius for two positive lengths before angular constraints. `R561` checks a common coordinate under four non-negative influences with positive total weight.
 
+`R562` assumes the minimum axis distance is known. It checks the sign of the surface gap for non-negative radii. `R563` checks that two disjoint closed intervals cannot share a coordinate. `R564` checks the minimum of two gaps with a common margin. `R565` checks the selection of one coordinate from the previous pose or the candidate after the position and clearance tests.
+
+[Collision tests](../tests/CoreCollisionTests.cpp) exercise segment distance, triangle intersection, joint transforms, wrist limits and the search for a clear pose. The proofs do not establish the accuracy of the capsules, the completeness of the search or clearance between simulation ticks.
+
 The proofs use real arithmetic. They do not model floating-point error, quaternion composition, mesh intersections or the appearance of a pose. [Core tests](../tests/CoreSkeletonTests.cpp) exercise the implementation. [Player tests](../projects/PuttingChallenge/PlaybackTests.cpp) measure real attachments and stance.
 
 ## Additional transition checks
